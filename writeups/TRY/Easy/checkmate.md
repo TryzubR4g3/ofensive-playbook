@@ -1,4 +1,4 @@
-# checkmate
+# Checkmate
 
 <!-- brain:report -->
 - **Platform** TryHackMe
@@ -7,7 +7,7 @@
 
 ## Report overview
 
-The source contains preliminary notes and does not provide enough evidence for a validated finding. Record the case scope, observations and supporting evidence when available.
+This is a placeholder for a future case record. The case scope, observations and supporting evidence are pending.
 
 ## Defensive takeaways
 
@@ -22,5 +22,6 @@ The source contains preliminary notes and does not provide enough evidence for a
 ---
 
 
-**Status:** WIP / not started yet.
-**Note:** Placeholder kept for recon, foothold and privesc documentation.
+**Status:** Documentation pending.
+
+**Note:** Placeholder for reconnaissance, initial access and privilege escalation notes.

@@ -3,8 +3,8 @@
 ## Language and source preservation
 
 - Write all repository prose in English. This includes writeups, documentation, note titles, CLI help, diagnostics and examples.
-- Proofread English prose when adding or editing it. Correct spelling, grammar, punctuation and word choice, and check technical terms and product names for correct spelling and consistent capitalization.
-- Correct spelling and unclear English in place when asked to copyedit. Preserve the author's meaning, the sequence and the detail of the existing writeup. Identify any uncertainty or missing evidence.
+- Proofread the English in every section of each writeup you review, including headings, explanations, lists and captions. Do this for every review, normalization or catalog extraction task. Correct spelling, grammar, punctuation and word choice, and check technical terms and product names for correct spelling and consistent capitalization.
+- Improve unclear prose in place so every section reads professionally and explains its technical details precisely. Preserve the author's meaning, sequence and full level of detail. Keep every original observation and technical fact, and mark any uncertainty or missing evidence.
 - Preserve every original step, explanation, command, script, output, screenshot, link and result in the visible body of the writeup. Keep code, captures and quoted material verbatim. Keep the lab record in ordinary Markdown.
 - Use [Ra](writeups/TRY/Hard/Ra.md) as the presentation reference. Choose headings, numbered sections and a table of contents to fit the material in each writeup. Preserve the original observations and evidence in the sections where they belong.
 - Use descriptive headings, short paragraphs and blank lines around lists and fenced blocks. Place a brief explanation beside each observation so readers can tell what the evidence shows and why it matters.
@@ -17,7 +17,7 @@
 
 - Read [CONVENTIONS.md](CONVENTIONS.md) before each writeup or catalog task. Apply the sections relevant to the files being edited, including the report format, naming and links.
 - Read and edit one writeup at a time. Apply the conventions by hand after reviewing the case in context. Correct the English and Markdown where needed, then complete the applicable catalog review and extraction in the same pass.
-- Review each diff against the relevant conventions before moving to the next writeup. Confirm that the original evidence remains visible, the section changes fit the case and the related notes are linked. Use read-only checks to verify formatting, links and coverage across the repository.
+- Review each diff against the relevant conventions before moving to the next writeup. Confirm that every section has been proofread, that the edits preserve all original information and visible evidence, and that related notes are linked. Use read-only checks to verify formatting, links and coverage across the repository.
 - Use the platform-specific directory and the case name. PortSwigger Web Security Academy writeups belong under `writeups/PortSwigger/`. Keep existing filenames unless a rename is part of the task.
 - For a new or updated writeup, check its platform's entry in `brain defense audit` and validate its defensive references with `brain defense check`. Use `Limited detail` for a placeholder or a documented stopping point.
 - Check Git status for new files before reporting completion. Describe local, tracked and published work accurately. When a group such as PortSwigger is the focus, list the files or link the directory and report that group's coverage explicitly.

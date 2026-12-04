@@ -7,7 +7,7 @@
 
 ## Report overview
 
-The observations in this case inform a review of Unix host privilege boundaries and evidence and artifact review.
+This case covers Unix host privilege boundaries and the artifacts that support those observations.
 
 ## Defensive takeaways
 
@@ -78,7 +78,7 @@ hydra -L meliodas -P /usr/share/wordlists/rockyou.txt ssh://$TARGET -t 4 -V
 1 of 1 target successfully completed, 1 valid password found
 Hydra (https://github.com/vanhauser-thc/thc-hydra) finished at 2026-05-23 12:11:20
 ```
-### We have SSH access
+### SSH access confirmed
 ### Enumeration
 ```bash
 ls 

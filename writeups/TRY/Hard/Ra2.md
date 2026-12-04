@@ -7,7 +7,7 @@
 
 ## Report overview
 
-The observations in this case inform a review of service and share exposure and evidence and artifact review.
+The record covers the initial port scan. A fuller assessment of exposed services and shares depends on the later observations.
 
 ## Defensive takeaways
 

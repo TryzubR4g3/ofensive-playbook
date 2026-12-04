@@ -15,7 +15,7 @@ five PortSwigger writeups. That snapshot included untracked files. The
 writeups retain the original text, links, screenshots, commands and captured
 output.
 
-Seven sources have limited detail. The PortSwigger parameter-pollution writeup and TryHackMe Checkmate are short placeholders. VariaType, res, VulnNet Roasted, Royal Router and Ra2 document preliminary observations or a stopping point.
+Seven sources had limited detail in that snapshot. The PortSwigger parameter-pollution writeup and TryHackMe Checkmate were short placeholders at the time. VariaType, res, VulnNet Roasted, Royal Router and Ra2 documented preliminary observations or a stopping point.
 
 The legacy link review found eight unresolved relative references in Silentium (1), Checkpoint (2), res (2), VulnNet Internal (1) and Marketplace (2). The report headers provide current defensive references and the audit continues to report the original links. Run `brain defense audit --json` for current counts and paths.
 
@@ -23,16 +23,18 @@ The legacy link review found eight unresolved relative references in Silentium (
 
 | Case topic | Catalog note | Review focus |
 |---|---|---|
-| Mass assignment | [API mass assignment](../defense/techniques/api-mass-assignment.md) | Permissions for writing properties |
+| Mass assignment in cart updates | [API mass assignment](../defense/techniques/api-mass-assignment.md) | Property write permissions, server-owned discounts and persisted totals |
 | Interactive API documentation | [Function authorization](../defense/techniques/api-function-authorization.md) | Server-side permissions for each operation |
 | Undocumented API operation | [API inventory](../defense/techniques/api-inventory.md) | Align routes, methods and versions with the contract |
-| Server-side parameter pollution | [Parameter boundaries](../defense/techniques/api-parameter-pollution.md) | Typed serialization and declared cardinality |
+| Server-side parameter pollution in account recovery | [Parameter boundaries](../defense/techniques/api-parameter-pollution.md) | Typed serialization, declared cardinality and reset credential delivery |
+| Server-side parameter pollution in a REST URL | [Parameter boundaries](../defense/techniques/api-parameter-pollution.md) and [API inventory](../defense/techniques/api-inventory.md) | Canonical route validation, field permissions across versions and public error schemas |
 | SQL injection in a product category filter | [Input and interpreter boundaries](../defense/techniques/input-boundaries.md) | Parameterized queries and server-side product visibility |
+| SQL injection in the login flow | [SQL injection in login queries](../defense/techniques/sql-login-query.md) | Bound account lookup, credential verification and session issuance |
 | File upload validation | [Upload validation and isolation](../defense/techniques/file-upload.md) | File validation and storage outside executable paths |
 
-The parameter-pollution source is marked `Limited detail`. Its related catalog
-note explains the general defensive control. The audit reports source status
-and coverage for the writeups present in each checkout.
+The updated local parameter-pollution writeup records recovery responses and
+the author's account of the lab outcome. The audit reports source status and
+coverage for the writeups present in each checkout.
 
 ## CLI architecture
 

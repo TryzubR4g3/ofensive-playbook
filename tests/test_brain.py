@@ -54,13 +54,19 @@ class CatalogTests(unittest.TestCase):
         audit = audit_writeups(ROOT, self.notes)
         self.assertEqual(audit["errors"], [])
         self.assertEqual(audit["missing_reports"], [])
-        self.assertEqual(audit["reports"], len(list((ROOT / "writeups").rglob("*.md"))))
+        writeups = list((ROOT / "writeups").rglob("*.md"))
+        self.assertEqual(audit["reports"], len(writeups))
         portswigger_count = len(list((ROOT / "writeups" / "PortSwigger").rglob("*.md")))
         self.assertEqual(
             audit["by_platform"]["PortSwigger"],
             {"writeups": portswigger_count, "reports": portswigger_count},
         )
-        self.assertTrue(any("parameter-pollution" in path for path in audit["limited_sources"]))
+        expected_limited = {
+            path.relative_to(ROOT).as_posix()
+            for path in writeups
+            if "- **Source status** Limited detail" in path.read_text(encoding="utf-8-sig").splitlines()
+        }
+        self.assertEqual(set(audit["limited_sources"]), expected_limited)
 
     def test_duplicate_ids_fail_validation(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -9,7 +9,8 @@
 - Use [Ra](writeups/TRY/Hard/Ra.md) as the presentation reference. Choose headings, numbered sections and a table of contents to fit the material in each writeup. Preserve the original observations and evidence in the sections where they belong.
 - Use descriptive headings, short paragraphs and blank lines around lists and fenced blocks. Place a brief explanation beside each observation so readers can tell what the evidence shows and why it matters.
 - Use inline code for parameter names and identifiers. Label fenced blocks according to what they contain. Use `text` for captured URLs and raw output, and the relevant language label for source code. Preserve the captured contents verbatim.
-- Keep case-specific details in the writeup. Capture reusable defensive observations, checks and mitigations in the corresponding catalog notes under `defense/`. Distinguish verified observations from suggestions for follow-up.
+- When a case includes a recorded payload, preserve it verbatim with the case evidence. Explain the affected trust boundary, the observed result and the defensive control supported by the evidence. Identify any mechanism the record leaves unverified.
+- Review the catalog for each writeup. Check whether its vulnerability classes, privilege boundaries, detection signals, mitigations, defensive commands, review playbooks and analysis tools are already covered. Add missing defensive notes where applicable, extend relevant entries and link them from the report. Keep case-specific commands, payloads and outcomes with the original evidence.
 - Mark incomplete source material explicitly. Record the evidence gap without inferring missing steps or outcomes.
 
 ## Writeup coverage and handoff
@@ -19,6 +20,36 @@
 - Use the platform-specific directory and the case name. PortSwigger Web Security Academy writeups belong under `writeups/PortSwigger/`. Keep existing filenames unless a rename is part of the task.
 - For a new or updated writeup, check its platform's entry in `brain defense audit` and validate its defensive references with `brain defense check`. Use `Limited detail` for a placeholder or a documented stopping point.
 - Check Git status for new files before reporting completion. Describe local, tracked and published work accurately. When a group such as PortSwigger is the focus, list the files or link the directory and report that group's coverage explicitly.
+
+## Repository map and extraction
+
+| Location | Role |
+|---|---|
+| `writeups/<platform>/` | Case records, with observations, raw commands, requests, payloads, outputs and outcomes in their original context |
+| `tools/` | Existing reference notes grouped by tool domain |
+| `techniques/` | Existing technical notes grouped by subject or platform |
+| `playbooks/` | Existing workflow notes grouped by phase |
+| `exploits/` | Existing vulnerability, lab and exploit references |
+| `payloads/` | Existing payload references by type, including SQL and XSS |
+| `privesc/` | Existing Linux and Windows privilege-escalation references |
+| `defense/techniques/` | Reusable notes on vulnerability classes, trust boundaries, detection and mitigations |
+| `defense/playbooks/` | Reusable review workflows, diagnostic checks and regression procedures |
+| `defense/tools/` | Analysis tool workflows and defensive command references |
+| `brain_core/` | CLI implementation, catalog loading, audits and advisory retrieval |
+| `docs/`, `tests/`, `.github/workflows/` | Maintenance documentation, regression tests and CI |
+
+When reviewing a writeup, identify its vulnerability class, trust boundary,
+tooling and verified outcome. Check for an existing catalog entry and link to
+it in the report. Record a reusable control or detection signal under
+`defense/techniques/`, a repeatable defensive check under
+`defense/playbooks/`, and a diagnostic command or analysis workflow under
+`defense/tools/`. Keep case-specific exploitation records and their exact
+commands in the source writeup.
+
+The legacy commands use the directory map in `brain_core/legacy.py` and
+the topic definitions in `brain_core/legacy_topics.py`. The catalog loader
+reads the three `defense/` subdirectories. The coverage audit scans all of
+`writeups/`, including PortSwigger.
 
 ## CLI
 

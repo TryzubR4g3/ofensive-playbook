@@ -16,6 +16,18 @@ Collect the OpenAPI contract, gateway routes, permission matrix, request schemas
 4. Verify that internal HTTP clients use structured serialization and apply the same cardinality rules as the gateway.
 5. Record the control, redacted evidence, owner and regression test for each finding.
 
+### Account recovery
+
+Use a synthetic account and a stub for the downstream service. Verify that the service receives only the parameter names allowed by the contract. Confirm that the public response and application logs omit reset credentials, and that the authorized recovery channel receives the expected message.
+
+### Internal REST routes
+
+Use synthetic accounts and a downstream stub to verify the canonical route for each approved operation. Check field permissions across supported API versions. Simulate an upstream error and assert that the public response follows its declared schema without returning the upstream body.
+
+### Cart updates and pricing
+
+Review the cart's response schema alongside its write schema. Use a synthetic cart and approved promotion in a regression test. Confirm that rejected property updates leave the persisted discount and total unchanged, and that a valid purchase uses the server's authoritative price.
+
 ## References
 
 - [Mass assignment](../techniques/api-mass-assignment.md)

@@ -15,8 +15,9 @@
 
 ## Writeup coverage and handoff
 
-- Read and edit one writeup at a time. Apply the [file conventions](CONVENTIONS.md#writeup-report-blocks) by hand after reviewing that writeup in context. Use read-only checks to verify formatting, links and coverage across the repository.
-- Review each diff before moving to the next writeup. Make sure every original detail and item of evidence remains visible and the section changes fit the case.
+- Read [CONVENTIONS.md](CONVENTIONS.md) before each writeup or catalog task. Apply the sections relevant to the files being edited, including the report format, naming and links.
+- Read and edit one writeup at a time. Apply the conventions by hand after reviewing the case in context. Correct the English and Markdown where needed, then complete the applicable catalog review and extraction in the same pass.
+- Review each diff against the relevant conventions before moving to the next writeup. Confirm that the original evidence remains visible, the section changes fit the case and the related notes are linked. Use read-only checks to verify formatting, links and coverage across the repository.
 - Use the platform-specific directory and the case name. PortSwigger Web Security Academy writeups belong under `writeups/PortSwigger/`. Keep existing filenames unless a rename is part of the task.
 - For a new or updated writeup, check its platform's entry in `brain defense audit` and validate its defensive references with `brain defense check`. Use `Limited detail` for a placeholder or a documented stopping point.
 - Check Git status for new files before reporting completion. Describe local, tracked and published work accurately. When a group such as PortSwigger is the focus, list the files or link the directory and report that group's coverage explicitly.

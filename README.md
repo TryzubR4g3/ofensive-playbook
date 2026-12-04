@@ -36,6 +36,7 @@ in this table.
 | `defense search "OpenAPI" --type tool --json` | Search tool notes and return structured results |
 | `defense search CWE-434 --type technique --limit 5` | Find up to five technique notes by CWE, title or keyword |
 | `defense show api-function-authorization` | Read the Markdown note for a search result ID |
+| `defense show login-query-review` | Review login query, password verification and session checks |
 | `defense advisory CVE-2021-44228` | Show official references and cached remediation details |
 | `defense advisory CVE-2021-44228 --refresh --json` | Refresh public advisory data and return structured results |
 | `defense audit --json` | Report coverage by platform, incomplete sources and historical link issues |
@@ -65,6 +66,10 @@ The [PortSwigger coverage table](docs/defense-cli-plan.md#portswigger-coverage)
 maps case topics to catalog notes for API access control, request and query
 boundaries, and file upload validation. Run `defense audit` for the writeups
 available in your checkout.
+
+The [API security review](defense/playbooks/api-security-review.md#review-checks)
+includes checks for downstream parameters, internal REST routes, recovery
+credential delivery and server-owned prices and discounts.
 
 ## Project layout
 

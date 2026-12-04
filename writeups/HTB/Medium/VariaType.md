@@ -1,4 +1,4 @@
-# VariaType — HackTheBox Writeup  WIP
+# VariaType — Hack The Box writeup (work in progress)
 
 <!-- brain:report -->
 - **Platform** Hack The Box
@@ -7,7 +7,7 @@
 
 ## Report overview
 
-The observations in this case inform a review of service and share exposure and evidence and artifact review.
+The notes record reconnaissance and web observations. They support a review of service exposure and the evidence collected so far.
 
 ## Defensive takeaways
 

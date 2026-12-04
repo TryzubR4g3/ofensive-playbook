@@ -310,7 +310,7 @@ dir Z:\
 net use Z: /delete
 ```
 
-### We have generic write in svc_deploy
+### `GenericWrite` permissions on `svc_deploy`
 ```bash
 # Check who has permissions over SVC_DEPLOY
 Get-DomainObjectAcl -Identity svc_deploy | Where-Object {$_.SecurityIdentifier -eq (Get-DomainUser -Identity ryan.brooks).objectsid}

@@ -7,7 +7,7 @@
 
 ## Report overview
 
-The observations in this case inform a review of container runtime isolation and service and share exposure.
+This case documents exposed services and container runtime access. The review focuses on service reachability, share permissions and workload isolation.
 
 ## Defensive takeaways
 
@@ -96,7 +96,7 @@ feroxbuster -u http://$TARGET:8081 -w /usr/share/seclists/Discovery/Web-Content/
 200      GET        1l        3w       20c http://10.128.177.252:8081/?:
 ```
 
-### We can see how to use some of the api endpoints
+### The client script shows how several API endpoints are called
 > http://10.128.177.252:31331/js/api.js
 ```bash
 sudo tcpdump -i tun0 icmp

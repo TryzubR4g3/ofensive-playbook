@@ -63,7 +63,7 @@ Hi smokey!!
 Welcome to the index page... 
 ```
 
-### We have a potential user (`smokey`)
+### Possible username `smokey`
 
 ### We notice a cookie where some parts are base64 encoded
 ```bash
@@ -101,7 +101,7 @@ j.v
 ssh smokey@$TARGET
 # password: My_P@ssW0rd123
 ```
-### We have access to the host 
+### Host access confirmed
 ___
 
 ## Privesc
@@ -130,7 +130,7 @@ su hazel
 # password: hazel
 ```
 
-### We have access as hazel since the user reused their username as the password 
+### Access confirmed as `hazel` after the account's username was reused as its password
 
 ```bash
 cat /home/hazel/user.txt

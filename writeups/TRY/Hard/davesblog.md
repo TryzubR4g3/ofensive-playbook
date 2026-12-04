@@ -7,7 +7,7 @@
 
 ## Report overview
 
-The observations in this case inform a review of Unix host privilege boundaries and authorization and account recovery.
+This case covers application authorization and account recovery, along with privilege boundaries on the Unix host.
 
 ## Defensive takeaways
 
@@ -94,7 +94,7 @@ curl -X POST http://$TARGET/admin \
  
 ---
 
-## And we got access with daves account to some type of panel 
+## Dave's account opened a panel
 
 ### Let's try some inputs in the input field
 ```bash
@@ -168,7 +168,7 @@ sudo -l
 (root) NOPASSWD: /uid_checker
 ```
 
-### Let's find out what this binary is
+### Identifying the binary
 ```bash
 strings /uid_checker
 ```

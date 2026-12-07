@@ -6,11 +6,18 @@ evidence intact. Use [Ra](writeups/TRY/Hard/Ra.md) as the presentation reference
 
 ## Writeup report blocks
 
+Read the complete case and its evidence before editing. Check the surrounding
+requests, responses and observations for context. Preserve clear original
+headings. Use a step heading for the purpose of a section and a result heading
+for an observed outcome. For example, `Let's map the surface` introduces an
+exploration step, and `The API returned a password reset token` names a result.
+
 Put the report block below the existing H1. Add the platform label and the
 difficulty when it is known. Use the exact source status `Documented` or
-`Limited detail`. Explain evidence gaps in the overview. Keep the complete
-lab record visible below the report block. Apply these conventions by hand
-after reading the individual case.
+`Limited detail`. Use a teaching tone for steps and state observations and
+completed outcomes directly, as specified in [AGENTS.md](AGENTS.md#language-and-source-preservation).
+Keep the complete lab record visible below the report block. Apply these
+conventions by hand after reading the individual case.
 
 ```markdown
 <!-- brain:report -->

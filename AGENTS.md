@@ -4,22 +4,27 @@
 
 - Write all repository prose in English. This includes writeups, documentation, note titles, CLI help, diagnostics and examples.
 - Proofread the English in every section of each writeup you review, including headings, explanations, lists and captions. Do this for every review, normalization or catalog extraction task. Correct spelling, grammar, punctuation and word choice, and check technical terms and product names for correct spelling and consistent capitalization.
-- Improve unclear prose in place so every section reads professionally and explains its technical details precisely. Preserve the author's meaning, sequence and full level of detail. Keep every original observation and technical fact, and mark any uncertainty or missing evidence.
+- Copyedit in place. Keep the original phrasing, headings, sequence, and level of detail wherever they are clear. Make the smallest edits needed for English, clarity, and technical accuracy. When a passage needs more explanation, add a short sentence that explains the purpose of the step or what the evidence means. Preserve every original observation and technical fact.
+- Write the entire writeup as a clear teaching guide, including the report overview, headings, captions, and conclusion. Use the imperative for routine lab steps and evidence checks. State observations and results directly. Reserve first person for an observation or decision that depends on the writer's perspective. Avoid repetitive openings such as "I signed in" and editorial narration such as "the author reports."
+- When the author says the lab is complete, state the completion directly and use `Documented`. Use a specific result heading or `Lab completion`. Never label it `Reported outcome` or qualify the completion with requests for separate proof.
+- Keep commentary beside captures focused on what happened and why it matters. If a password reset used a newly generated token, describe that directly. Preserve the captures verbatim and mention differences between tokens, timestamps, or other transient values only when they matter to the case.
 - Preserve every original step, explanation, command, script, output, screenshot, link and result in the visible body of the writeup. Keep code, captures and quoted material verbatim. Keep the lab record in ordinary Markdown.
 - Use [Ra](writeups/TRY/Hard/Ra.md) as the presentation reference. Choose headings, numbered sections and a table of contents to fit the material in each writeup. Preserve the original observations and evidence in the sections where they belong.
-- Use descriptive headings, short paragraphs and blank lines around lists and fenced blocks. Place a brief explanation beside each observation so readers can tell what the evidence shows and why it matters.
+- Preserve the purpose of each original heading. Keep a clear action heading such as `Let's map the surface` when the section explains how the attack surface was identified. Use short paragraphs and blank lines around lists and fenced blocks. Place a brief explanation beside each observation so readers can tell what the evidence shows and why it matters.
 - Use inline code for parameter names and identifiers. Label fenced blocks according to what they contain. Use `text` for captured URLs and raw output, and the relevant language label for source code. Preserve the captured contents verbatim.
-- When a case includes a recorded payload, preserve it verbatim with the case evidence. Explain the affected trust boundary, the observed result and the defensive control supported by the evidence. Identify any mechanism the record leaves unverified.
+- When a case includes a recorded payload, preserve it verbatim with the case evidence. Explain the affected trust boundary, the observed result, and the defensive control supported by the evidence. Preserve any technical uncertainty the author explicitly notes.
 - Review the catalog for each writeup. Check whether its vulnerability classes, privilege boundaries, detection signals, mitigations, defensive commands, review playbooks and analysis tools are already covered. Add missing defensive notes where applicable, extend relevant entries and link them from the report. Keep case-specific commands, payloads and outcomes with the original evidence.
-- Mark incomplete source material explicitly. Record the evidence gap without inferring missing steps or outcomes.
+- Use `Limited detail` for a placeholder or for a lab that stops before the author records an outcome. Describe the last recorded step directly. Do not invent missing steps or outcomes.
 
 ## Writeup coverage and handoff
 
 - Read [CONVENTIONS.md](CONVENTIONS.md) before each writeup or catalog task. Apply the sections relevant to the files being edited, including the report format, naming and links.
+- Before rewriting any part of a writeup, read the author's full record from start to finish, including the surrounding prose, requests, responses and results. Establish what happened in each section and use the exact technical term supported by the evidence when choosing a heading or explanation.
 - Read and edit one writeup at a time. Apply the conventions by hand after reviewing the case in context. Correct the English and Markdown where needed, then complete the applicable catalog review and extraction in the same pass.
+- Reread the complete edited writeup line by line before marking it complete. Check every title, heading, caption, list item, and sentence beside a capture for spelling, grammar, capitalization, and technical clarity. Confirm that the prose teaches the reader, that completed outcomes are stated directly, and that captured material remains verbatim.
 - Review each diff against the relevant conventions before moving to the next writeup. Confirm that every section has been proofread, that the edits preserve all original information and visible evidence, and that related notes are linked. Use read-only checks to verify formatting, links and coverage across the repository.
 - Use the platform-specific directory and the case name. PortSwigger Web Security Academy writeups belong under `writeups/PortSwigger/`. Keep existing filenames unless a rename is part of the task.
-- For a new or updated writeup, check its platform's entry in `brain defense audit` and validate its defensive references with `brain defense check`. Use `Limited detail` for a placeholder or a documented stopping point.
+- For a new or updated writeup, check its platform's entry in `brain defense audit` and validate its defensive references with `brain defense check`.
 - Check Git status for new files before reporting completion. Describe local, tracked and published work accurately. When a group such as PortSwigger is the focus, list the files or link the directory and report that group's coverage explicitly.
 
 ## Repository map and extraction
@@ -40,7 +45,7 @@
 | `docs/`, `tests/`, `.github/workflows/` | Maintenance documentation, regression tests and CI |
 
 When reviewing a writeup, identify its vulnerability class, trust boundary,
-tooling and verified outcome. Check for an existing catalog entry and link to
+tooling, and recorded outcome. Check for an existing catalog entry and link to
 it in the report. Record a reusable control or detection signal under
 `defense/techniques/`, a repeatable defensive check under
 `defense/playbooks/`, and a diagnostic command or analysis workflow under

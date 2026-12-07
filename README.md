@@ -59,17 +59,25 @@ Writeups live under `writeups/<platform>/`. The report block records the
 platform, source status, overview, defensive takeaways and catalog references.
 The lab record follows in visible Markdown. Use TryHackMe's `Ra.md` as the
 presentation reference and adapt the headings to the individual case.
-`Limited detail` identifies a source with incomplete evidence.
+`Limited detail` identifies a placeholder or a writeup that stops before the
+author records a lab outcome.
 
 PortSwigger Web Security Academy material is under `writeups/PortSwigger/`.
 The [PortSwigger coverage table](docs/defense-cli-plan.md#portswigger-coverage)
-maps case topics to catalog notes for API access control, request and query
-boundaries, and file upload validation. Run `defense audit` for the writeups
-available in your checkout.
+maps case topics to catalog notes for authentication, API access control,
+SQL injection, file upload isolation, and LLM tool and content security. Run
+`defense audit` for the writeups available in your checkout.
 
-The [API security review](defense/playbooks/api-security-review.md#review-checks)
+The [login failure response checks](defense/playbooks/login-query-review.md#compare-login-failure-responses)
+cover consistent error messages, HTTP responses, and login throttling.
+
+The [API security review](defense/playbooks/api-security-review.md#checks)
 includes checks for downstream parameters, internal REST routes, recovery
 credential delivery and server-owned prices and discounts.
+
+The [LLM tool and content security review](defense/playbooks/llm-integration-review.md)
+covers downstream authorization, tool privileges, retrieved content, and
+audit evidence.
 
 ## Project layout
 

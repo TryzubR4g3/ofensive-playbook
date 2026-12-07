@@ -17,6 +17,8 @@ Use an HTTP serializer with fixed parameter names and typed values. Define cardi
 
 For account recovery, keep the response fields under server control. Bind each reset credential to one account, expire it, invalidate it after use and deliver it through the intended recovery channel. Keep reset credentials out of ordinary API responses and diagnostic logs.
 
+Record validation failures and recovery events under a common request identifier. Include the operation and validation outcome in the audit event. Omit raw recovery credentials, session values, and unnecessary personal data.
+
 For REST paths, assemble the request from a fixed route template. Encode identifiers as individual path segments and check that the canonical route is the intended operation. Apply the same downstream field permissions across supported versions of the API.
 
 ## References

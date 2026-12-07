@@ -30,11 +30,15 @@ The legacy link review found eight unresolved relative references in Silentium (
 | Server-side parameter pollution in a REST URL | [Parameter boundaries](../defense/techniques/api-parameter-pollution.md) and [API inventory](../defense/techniques/api-inventory.md) | Canonical route validation, field permissions across versions and public error schemas |
 | SQL injection in a product category filter | [Input and interpreter boundaries](../defense/techniques/input-boundaries.md) | Parameterized queries and server-side product visibility |
 | SQL injection in the login flow | [SQL injection in login queries](../defense/techniques/sql-login-query.md) | Bound account lookup, credential verification and session issuance |
+| Username enumeration via different or subtly different login responses | [Username enumeration through authentication responses](../defense/techniques/username-enumeration.md) | Consistent failure responses, exact error text, and login throttling |
 | File upload validation | [Upload validation and isolation](../defense/techniques/file-upload.md) | File validation and storage outside executable paths |
+| Excessive agency in LLM tools | [LLM tool authorization](../defense/techniques/llm-tool-authorization.md) | Least-privilege service identities, downstream authorization, and audit correlation |
+| OS command injection through an LLM-connected API | [Input and interpreter boundaries](../defense/techniques/input-boundaries.md) | Structured service calls, process isolation, and downstream evidence |
+| Indirect prompt injection in product reviews | [Indirect prompt injection](../defense/techniques/llm-indirect-prompt-injection.md) | External content provenance and authorization for account mutations |
 
-The updated local parameter-pollution writeup records recovery responses and
-the author's account of the lab outcome. The audit reports source status and
-coverage for the writeups present in each checkout.
+The audit reports source status and coverage for the writeups present in each
+checkout. Each case guides the reader through the evidence and states the
+result directly.
 
 ## CLI architecture
 

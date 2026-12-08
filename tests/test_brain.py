@@ -172,3 +172,27 @@ class CommandTests(unittest.TestCase):
         self.assertIn("tar-wildcard-sudoers", listed)
         refs = self.invoke("--color=never", "backrefs", "tar-wildcard-sudoers.sh")
         self.assertIn("Skynet.md", refs)
+
+    def test_search_requires_every_term_on_the_line(self):
+        both = self.invoke("--color=never", "search", "kerberos asrep")
+        self.assertIn("AS-REP", both)
+        missing = self.invoke("--color=never", "search", "kerberos zzznotaterm")
+        self.assertIn("no text matches", missing)
+        self.assertNotIn("match(es) across", missing)
+
+    def test_search_json_reports_sections_and_matches(self):
+        payload = json.loads(self.invoke("--color=never", "search", "--json", "kerberos"))
+        self.assertEqual(payload["query"], "kerberos")
+        self.assertEqual(payload["terms"], ["kerberos"])
+        self.assertGreater(payload["total"], 0)
+        sections = {entry["section"] for entry in payload["files"]}
+        self.assertIn("tools", sections)
+        self.assertTrue(all(m["line"] > 0 for entry in payload["files"] for m in entry["matches"]))
+
+    def test_search_shows_section_badges_and_scopes(self):
+        output = self.invoke("--color=never", "search", "kerberos")
+        self.assertIn("[tools]", output)
+        self.assertIn("[exploits]", output)
+        docs = self.invoke("--color=never", "search", "docs", "advisory")
+        self.assertIn("[docs]", docs)
+        self.assertIn("defense-cli-plan.md", docs)

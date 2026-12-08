@@ -50,15 +50,27 @@ matching files with highlighted lines, plus the writeups that reference each
 note.
 
 ```bash
-bash brain search "nc -lvnp"              # everything: notes, payloads, scripts, writeups
-bash brain search "kerberos"              # AD tooling and technique notes
-bash brain search scripts "reverse shell" # only the extracted scripts
-bash brain search defense "openapi"       # only the defensive catalog
-bash brain cmd "find / -perm -4000"       # only fenced command blocks
+bash brain search "kerberos"                 # every section, best match first
+bash brain search "kerberos asrep"           # every word must appear on the line
+bash brain search scripts "reverse shell"    # only the extracted scripts
+bash brain search tools exploits kerberos   # several sections at once
+bash brain search --json kerberos | jq .    # structured output
+bash brain cmd "find / -perm -4000"          # only fenced command blocks
 ```
 
-Scope a search by naming a section first: `tools`, `techniques`, `exploits`,
-`payloads`, `privesc`, `playbooks`, `scripts`, `defense` or `writeups`.
+Every result starts with a coloured section badge (`[tools]`, `[scripts]`,
+`[writeups]` ...), the file path and its match count. Files are ranked by
+file-name match, then an exact phrase hit, then match density, so the best answer
+comes first. Multi-word queries are an AND: `kerberos asrep` returns lines that
+mention both terms, in any order and any case.
+
+Scope a search by naming one or more sections first: `tools`, `techniques`,
+`exploits`, `payloads`, `privesc`, `playbooks`, `scripts`, `defense`, `docs` or
+`writeups`. `brain search --json` returns the same results as JSON (section,
+path, line, text) for scripts and pipes.
+
+Colour is automatic on a terminal. Force it with `--color=always`, disable it
+with `--color=never`, or set `NO_COLOR`/`BRAIN_COLOR=never` in the environment.
 
 When you already know the note, open it directly:
 
@@ -162,8 +174,9 @@ From the CLI, `brain search scripts <term>` searches the extracts and
 
 | Command | Result |
 |---|---|
-| `search <terms>` | Search every section: notes, payloads, scripts, defensive catalog and writeups |
-| `search <section> <terms>` | Scope the search to one section |
+| `search <terms>` | Search every section: notes, payloads, scripts, defensive catalog, docs and writeups |
+| `search <section> <terms>` | Scope the search to one or more sections |
+| `search --json <terms>` | Structured results: section, path, line and text |
 | `cmd <terms>` | Search fenced command blocks only |
 | `<topic> [keyword]` | Search one phase scope such as `recon`, `privesc` or `web` |
 | `topics` | List every phase scope |
@@ -191,6 +204,7 @@ From the CLI, `brain search scripts <term>` searches the extracts and
 | `defense/techniques/` | Defensive observations and mitigations |
 | `defense/tools/` | Tool references and evidence review workflows |
 | `defense/playbooks/` | Repeatable review and remediation procedures |
+| `docs/` | Maintenance guide, coverage notes and advisory design |
 | `brain_core/` | CLI, catalog, writeup audit and advisory cache |
 | `tests/` | Regression tests for ranking, metadata and CLI behavior |
 

@@ -117,6 +117,8 @@ We restore it using the following Python script via impacket:
 
 Full technique: [AD Recycle Bin user restore](../../../exploits/ad/ad-recycle-bin-restore.md).
 
+The recorded code is stored as [checkpoint-restore-deleted-object.py](../../../scripts/cloud-and-directory/checkpoint-restore-deleted-object.py).
+
 ```python
 from impacket.ldap import ldap, ldapasn1
 
@@ -271,6 +273,8 @@ function deactivate() {}
 
 module.exports = { activate, deactivate };
 ```
+
+The recorded extension is stored as [checkpoint-vscode-extension.js](../../../scripts/cloud-and-directory/checkpoint-vscode-extension.js).
 
 ### Install vsce and create extension
 ```bash

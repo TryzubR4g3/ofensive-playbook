@@ -279,6 +279,8 @@ p.interactive()
 ```
 
 ```bash
+The recorded exploit is stored as [chronicle-ret2libc.py](../../../scripts/memory-corruption/chronicle-ret2libc.py).
+
 # What it does: execute the exploit and read the root flag.
 # Why here: complete the privilege escalation and capture the final proof.
 python3 payload.py

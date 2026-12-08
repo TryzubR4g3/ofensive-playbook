@@ -119,6 +119,8 @@ curl "http://$TARGET/index.php?option=com_fields&view=fields&layout=modal&list[f
 
 ### 3b. Custom extraction script
 
+The recorded code is stored as [dailybugle-joomla-error-based.py](../../../scripts/sql-injection/dailybugle-joomla-error-based.py).
+
 ```python
 # What it does: automate error-based SQL injection to extract Joomla users.
 # Why here: dump the admin username, bcrypt hash and email from the Joomla database.
@@ -222,6 +224,8 @@ sudo -l
 Full technique: [yum-sudo-plugin-injection.md](../../../privesc/linux/yum-sudo-plugin-injection.md).
 
 `yum` is a Python script that loads plugins from configured directories. A malicious plugin that runs `/bin/sh` inherits root privileges.
+
+The recorded code is stored as [yum-plugin-root-shell.sh](../../../scripts/host-privilege/yum-plugin-root-shell.sh).
 
 ```bash
 # What it does: create a temporary directory with a fake yum config and malicious plugin.

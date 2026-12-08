@@ -1,0 +1,22 @@
+# Login throttling and trusted client identity
+
+<!-- tags: authentication, login throttling, brute-force protection, account lockout, reverse proxy, forwarded headers, authentication logs -->
+
+Login throttling depends on trusted account and client signals and consistent failure accounting. Review how the edge and application exchange client identity and where the limiter stores its state.
+
+## Signals
+
+- The application makes throttling decisions from a client-supplied forwarding header.
+- Authentication events for one account change the failure counters for a different account.
+- Failed logins, limit decisions, and account lockouts lack a common request identifier in edge and application logs.
+
+## Mitigation
+
+At the ingress proxy, replace untrusted forwarding metadata with values derived from the connection and the configured proxy chain. Restrict direct access to the application. Apply limits using account and trusted network signals. Keep account counters isolated, define which events clear them, and return a failure response that preserves account privacy.
+
+## References
+
+- [OWASP login throttling](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#login-throttling)
+- [RFC 7239 header validity and integrity](https://www.rfc-editor.org/rfc/rfc7239.html#section-8.1)
+- [Login query security review](../playbooks/login-query-review.md#review-throttling-and-lockout)
+- [Username enumeration through authentication responses](username-enumeration.md)

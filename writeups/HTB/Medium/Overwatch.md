@@ -447,6 +447,8 @@ type C:\Users\sqlmgmt\Desktop\user.txt
 
 Standard `Get-Service` was restricted. Enumerated services directly through the registry instead.
 
+The recorded script is stored as [find-nssm-services.ps1](../../../scripts/windows-service-inventory/find-nssm-services.ps1).
+
 ```powershell
 Get-ChildItem -Path "HKLM:\SYSTEM\CurrentControlSet\Services" |
     Where-Object { $_.PSChildName -like "*nssm*" } |
@@ -544,6 +546,8 @@ $response = Invoke-RestMethod -Uri "http://localhost:8000/MonitorService" `
 Write-Host "[+] KillProcess executed!" -ForegroundColor Green
 ```
 
+The recorded request is stored as [overwatch-soap-killprocess.ps1](../../../scripts/windows-service-inventory/overwatch-soap-killprocess.ps1).
+
 **3. Verify notepad was killed:**
 ```powershell
 Start-Sleep -Seconds 2
@@ -590,6 +594,8 @@ curl.exe -X POST http://127.0.0.1:8000/MonitorService `
 **Result:** ✅ Root flag returned in the SOAP response.
 
 ### Alternative — PowerShell
+
+The recorded request is stored as [overwatch-soap-command-injection.ps1](../../../scripts/windows-service-inventory/overwatch-soap-command-injection.ps1).
 
 ```powershell
 $rootSoap = @"

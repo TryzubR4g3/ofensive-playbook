@@ -196,6 +196,8 @@ chamber lin
 CTF PLAYER(INACTIVE)
 ```
 ### Generate users list
+
+The recorded code is stored as [generate-ad-usernames.sh](../../../scripts/login-username-enumeration/generate-ad-usernames.sh).
 ```bash
 #!/bin/bash
 

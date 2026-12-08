@@ -13,7 +13,7 @@
 - Preserve the purpose of each original heading. Keep a clear action heading such as `Let's map the surface` when the section explains how the attack surface was identified. Use short paragraphs and blank lines around lists and fenced blocks. Place a brief explanation beside each observation so readers can tell what the evidence shows and why it matters.
 - Use inline code for parameter names and identifiers. Label fenced blocks according to what they contain. Use `text` for captured URLs and raw output, and the relevant language label for source code. Preserve the captured contents verbatim.
 - When a case includes a recorded payload, preserve it verbatim with the case evidence. Explain the affected trust boundary, the observed result, and the defensive control supported by the evidence. Preserve any technical uncertainty the author explicitly notes.
-- Review the catalog for each writeup. Check whether its vulnerability classes, privilege boundaries, detection signals, mitigations, defensive commands, review playbooks and analysis tools are already covered. Add missing defensive notes where applicable, extend relevant entries and link them from the report. Keep case-specific commands, payloads and outcomes with the original evidence.
+- Extract both offensive analysis and defensive guidance for every reviewed writeup. Check the existing notes for the vulnerability, attack surface, trust boundary, prerequisites, evidence, and impact, as well as detection, mitigations, regression checks, and analysis tools. Add missing coverage and link it from the writeup. Keep recorded attack commands, payloads, and outcomes with the original evidence.
 - Use `Limited detail` for a placeholder or for a lab that stops before the author records an outcome. Describe the last recorded step directly. Do not invent missing steps or outcomes.
 
 ## Writeup coverage and handoff
@@ -32,6 +32,7 @@
 | Location | Role |
 |---|---|
 | `writeups/<platform>/` | Case records, with observations, raw commands, requests, payloads, outputs and outcomes in their original context |
+| `scripts/<function>/` | Source code inventory and exact standalone extracts with native file extensions |
 | `tools/` | Existing reference notes grouped by tool domain |
 | `techniques/` | Existing technical notes grouped by subject or platform |
 | `playbooks/` | Existing workflow notes grouped by phase |
@@ -44,13 +45,20 @@
 | `brain_core/` | CLI implementation, catalog loading, audits and advisory retrieval |
 | `docs/`, `tests/`, `.github/workflows/` | Maintenance documentation, regression tests and CI |
 
-When reviewing a writeup, identify its vulnerability class, trust boundary,
-tooling, and recorded outcome. Check for an existing catalog entry and link to
-it in the report. Record a reusable control or detection signal under
-`defense/techniques/`, a repeatable defensive check under
-`defense/playbooks/`, and a diagnostic command or analysis workflow under
-`defense/tools/`. Keep case-specific exploitation records and their exact
+For each writeup, link the relevant notes from both parts of the review. Put
+offensive analysis under `techniques/`. Explain the underlying vulnerability,
+the signal that exposed it, and the difference between the observed impact
+and any prerequisites for further impact. Record a reusable control or
+detection signal under `defense/techniques/`, a repeatable defensive check
+under `defense/playbooks/`, and a diagnostic command or analysis workflow
+under `defense/tools/`. Keep case-specific attack records and their exact
 commands in the source writeup.
+
+When reviewing embedded code, identify the original case, language, purpose,
+and whether the text is source code, a fragment, a transcript, or an external
+reference. Group [the source code inventory](scripts/README.md) by function.
+Copy eligible standalone code verbatim with its native extension and record
+its provenance. Preserve all code and captures in the original writeup.
 
 The legacy commands use the directory map in `brain_core/legacy.py` and
 the topic definitions in `brain_core/legacy_topics.py`. The catalog loader

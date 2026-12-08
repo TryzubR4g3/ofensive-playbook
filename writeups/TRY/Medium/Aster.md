@@ -118,6 +118,8 @@ if 0:
     iii1I1I / O00oOoOoO0o0O.O0oo0OO0 + Oo0ooO0oo0oO.I1i1iI1i - II
 print o0OO00
 ```
+The recovered program is stored as [output.py](../../../scripts/bytecode-analysis/output.py).
+
 ### Save output to a .py file 
 ```bash
 python2 output.py

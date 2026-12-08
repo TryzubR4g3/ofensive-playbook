@@ -83,9 +83,9 @@ rpcclient $> lookupsids S-1-5-21-...-1001
 3. **Kerberoast prep** — once one valid account is found, run `GetUserSPNs` to pivot to service accounts.
 
 See also:
-- [Password spraying](password-spraying.md)
-- [AS-REP Roast & Kerberoast](kerberos-roasting.md)
-- [SMB anonymous enumeration](smb-anonymous-enum.md)
+- [Password spraying](../../exploits/ad/password-spraying.md)
+- [AS-REP Roast & Kerberoast](../../exploits/ad/kerberos-roasting.md)
+- [SMB anonymous enumeration](smb-anonymous.md)
 
 ---
 

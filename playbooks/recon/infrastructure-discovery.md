@@ -54,4 +54,4 @@ nmap -p <OPEN_PORTS> --script vuln <TARGET_IP>
 ```
 
 ## Related
-- [nmap.md](../../tools/network/nmap.md)
+- [nmap.md](../../tools/recon/nmap.md)

@@ -84,7 +84,7 @@ Quote all service paths, remove write permissions from service directories, and 
 
 ## Related
 
-- [windows-enumeration.md](../enumeration/windows-enumeration.md)
+- [windows-enumeration.md](../../playbooks/enumeration/windows.md)
 - [../tools/netcat.md](../../tools/pivot/netcat.md)
 
 

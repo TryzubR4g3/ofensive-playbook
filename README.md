@@ -56,6 +56,7 @@ bash brain search "kerberos asrep"           # every word must appear on the lin
 bash brain search scripts "reverse shell"    # only the extracted scripts
 bash brain search tools exploits kerberos   # several sections at once
 bash brain search --json kerberos | jq .    # structured output
+bash brain search kerberos -C 2             # two context lines around each hit
 bash brain cmd "find / -perm -4000"          # only fenced command blocks
 ```
 
@@ -63,7 +64,9 @@ Every result starts with a coloured section badge (`[tools]`, `[scripts]`,
 `[writeups]` ...), the file path and its match count. Files are ranked by
 file-name match, then an exact phrase hit, then match density, so the best answer
 comes first. Multi-word queries are an AND: `kerberos asrep` returns lines that
-mention both terms, in any order and any case.
+mention both terms, in any order and any case. Add `-C N` (or `-A N`/`-B N`)
+to show context lines around each hit; the default output is unchanged, and
+`--json` includes `before` and `after` arrays only when context is requested.
 
 Scope a search by naming one or more sections first: `tools`, `techniques`,
 `exploits`, `payloads`, `privesc`, `playbooks`, `scripts`, `defense`, `docs` or
@@ -178,6 +181,7 @@ From the CLI, `brain search scripts <term>` searches the extracts and
 | `search <terms>` | Search every section: notes, payloads, scripts, defensive catalog, docs and writeups |
 | `search <section> <terms>` | Scope the search to one or more sections |
 | `search --json <terms>` | Structured results: section, path, line and text |
+| `search <terms> -C N` | Search with N context lines (`-A`/`-B` for one side only) |
 | `cmd <terms>` | Search fenced command blocks only |
 | `<topic> [keyword]` | Search one phase scope such as `recon`, `privesc` or `web` |
 | `topics` | List every phase scope |
@@ -185,10 +189,31 @@ From the CLI, `brain search scripts <term>` searches the extracts and
 | `list [section\|all]` | List the files in a section |
 | `used-on <machine>` | Notes tagged with one machine |
 | `backrefs <note>` | Writeups that link to a note |
+| `orphans [--json]` | Notes that no Markdown file links to (README indexes excluded) |
+| `check [--json]` | Validate relative links, catalog notes and report headers |
+| `completion <shell>` | Print completion for bash, zsh or PowerShell |
 | `stats` | Counts for every section |
 | `open <path>` | Print or open a note with `$EDITOR` |
 | `defense search\|show\|advisory\|audit\|check` | Defensive catalog commands |
 | `guide` | Worked examples for both halves |
+
+Names resolve across spaces, hyphens, underscores and case, so
+`brain tool "blood hound"` opens the BloodHound note. A misspelled name prints
+a `quizá:` suggestion built from the nearest note names.
+
+### Shell completion
+
+```bash
+eval "$(brain completion bash)"        # add to ~/.bashrc
+eval "$(brain completion zsh)"         # add to ~/.zshrc
+```
+
+```powershell
+brain completion powershell | Out-String | Invoke-Expression   # add to $PROFILE
+```
+
+Completion covers commands, the ten sections, the topic scopes and the note
+names in every section.
 
 ## Project layout
 
@@ -225,6 +250,11 @@ The [maintenance guide](docs/defense-cli-plan.md) records review status,
 architecture and the verification workflow.
 
 ```bash
+python brain.py check
 python brain.py defense check
 python -m unittest discover -s tests
 ```
+
+`brain check` adds relative-link validation to the catalog and report checks.
+Run `brain orphans` to find reference notes that no writeup, note or script
+links to; it ignores section `README.md` indexes.

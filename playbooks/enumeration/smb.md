@@ -4,7 +4,7 @@ End-to-end SMB enumeration workflow: unauthenticated triage  authenticated share
 
 Used on: **Overwatch**, **SoupedeCode 01**, **VulnNet: Internal**, **Relevant**, **Wreath**
 
-For anonymous-specific tricks (null / guest), also see [smb-anonymous-enum.md](smb-anonymous-enum.md).
+For anonymous-specific tricks (null / guest), also see [smb-anonymous-enum.md](smb-anonymous.md).
 
 ---
 
@@ -151,7 +151,7 @@ netexec smb $TARGET -u guest -p '' --rid-brute              # [USED — SoupedeC
 impacket-lookupsid guest@$TARGET
 ```
 
-See [RID brute-force playbook](rid-brute-enumeration.md).
+See [RID brute-force playbook](rid-brute.md).
 
 ---
 
@@ -178,7 +178,7 @@ nxc smb $TARGET -u usernames.txt -p 'Summer2025!' --continue-on-success
 kerbrute passwordspray --dc $TARGET -d <DOMAIN> usernames.txt 'Welcome2026@'
 ```
 
-See [password-spraying.md](password-spraying.md).
+See [password-spraying.md](../../exploits/ad/password-spraying.md).
 
 ---
 
@@ -191,7 +191,7 @@ impacket-GetNPUsers -dc-ip $TARGET <DOMAIN>/ -usersfile usernames.txt -format ha
 impacket-GetUserSPNs <DOMAIN>/<USER>:'<PASS>' -dc-ip $TARGET -request -output hashes.txt      # [USED — SoupedeCode 01]
 ```
 
-See [kerberos-roasting.md](kerberos-roasting.md).
+See [kerberos-roasting.md](../../exploits/ad/kerberos-roasting.md).
 
 ---
 
@@ -245,7 +245,7 @@ strings -n 6 ./loot/*.exe | grep -iE 'pass|token|user'
 find ./loot -iname "*.xml" -o -iname "*.config" -o -iname "*.ini" -o -iname "*.env"
 ```
 
-See [binary-credential-hunting.md](../creds/binary-credential-hunting.md).
+See [binary-credential-hunting.md](../../techniques/creds/binary-credential-hunting.md).
 
 ---
 
@@ -299,13 +299,13 @@ bloodhound-python -u $USER -p "$PASS" -d $DOMAIN -dc <DC_FQDN> -ns $TARGET -c Al
 ---
 
 ## Related
-- [SMB anonymous enumeration](smb-anonymous-enum.md)
-- [RID brute-force](rid-brute-enumeration.md)
-- [Password spraying](password-spraying.md)
-- [AS-REP Roast & Kerberoast](kerberos-roasting.md)
-- [Shadow Credentials](shadow-credentials.md)
-- [NTLM capture & crack](ntlm-capture-crack.md)
-- [ADIDNS poisoning](adidns-poisoning.md)
-- [Windows enumeration](../enumeration/windows-enumeration.md)
+- [SMB anonymous enumeration](smb-anonymous.md)
+- [RID brute-force](rid-brute.md)
+- [Password spraying](../../exploits/ad/password-spraying.md)
+- [AS-REP Roast & Kerberoast](../../exploits/ad/kerberos-roasting.md)
+- [Shadow Credentials](../../exploits/ad/shadow-credentials.md)
+- [NTLM capture & crack](../../exploits/ad/ntlm-capture-crack.md)
+- [ADIDNS poisoning](../../exploits/ad/adidns-poisoning.md)
+- [Windows enumeration](windows.md)
 
 

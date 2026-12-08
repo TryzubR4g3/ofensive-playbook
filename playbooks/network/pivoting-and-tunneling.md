@@ -66,5 +66,5 @@ sudo ip link set ligolo up
 ```
 
 ## Related
-- [ssh.md](../../tools/network/ssh.md)
-- [chisel.md](../../tools/network/chisel.md)
+- [ssh.md](../../tools/pivot/ssh.md)
+- [chisel.md](../../tools/pivot/chisel.md)

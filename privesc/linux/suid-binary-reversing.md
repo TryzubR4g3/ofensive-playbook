@@ -124,6 +124,6 @@ If the binary execs `/bin/bash -p` (preserving EUID), you keep root. If it execs
 - [strings](../../tools/reversing/strings.md) -- step 3
 - [ltrace](../../tools/reversing/ltrace.md) -- step 4
 - [objdump](../../tools/reversing/objdump.md) -- step 5
-- [linux-enumeration.md](../enumeration/linux-enumeration.md) -- where the SUID hunt lives
+- [linux-enumeration.md](../../playbooks/enumeration/linux.md) -- where the SUID hunt lives
 
 

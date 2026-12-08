@@ -46,7 +46,7 @@ Require SSO/MFA, limit login attempts, and avoid exposing Jenkins beyond adminis
 
 ## Related
 
-- [../web-rce/jenkins-script-console-rce.md](../web-rce/jenkins-script-console-rce.md)
+- [../web-rce/jenkins-script-console-rce.md](../../exploits/web-rce/jenkins-script-console-rce.md)
 - [../../tools/creds/hydra.md](../../tools/creds/hydra.md)
 
 

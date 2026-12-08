@@ -60,6 +60,6 @@ Alert on local administrator group changes, Remote Management Users changes, and
 
 - [../tools/evil-winrm.md](../../tools/windows/evil-winrm.md)
 - [../tools/xfreerdp.md](../../tools/windows/xfreerdp.md)
-- [windows-enumeration.md](../enumeration/windows-enumeration.md)
+- [windows-enumeration.md](../../playbooks/enumeration/windows.md)
 
 

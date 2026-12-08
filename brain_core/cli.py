@@ -23,6 +23,9 @@ HELP = """Usage: brain [--color=auto|always|never] <command> [args]
   <topic> [keyword]         Search one phase scope (recon, privesc, web, ...)
   topics                    List every topic scope
   stats                     Count the notes in every section
+  check [--json]            Validate relative links, catalog notes and report headers
+  completion <shell>        Print completion for bash, zsh or powershell
+  orphans [--json]          Notes that no Markdown file links to
   used-on <machine>         Notes tagged with one machine
   backrefs <note>           Writeups that link to a note
   list <section|all>        List the files in a section
@@ -132,8 +135,75 @@ def defense(root: Path, argv: list[str]) -> int:
             print(f"[{note.type}] {note.title} ({note.id})\n  {note.summary}")
         print("\nRead a full note with brain defense show <id>.")
     else:
-        print("No matches. Try fewer terms or a broader note type.")
+        from .aliases import suggestions as name_suggestions
+
+        hints = name_suggestions(query, (note.id for note in notes.values()))
+        if hints:
+            print("No matches. Try fewer terms, a broader note type, or: "
+                  + ", ".join(f"brain defense show {hint}" for hint in hints))
+        else:
+            print("No matches. Try fewer terms or a broader note type.")
     return 0 if results else 1
+
+
+def check(root: Path, argv: list[str]) -> int:
+    """Validate links, catalog notes and writeup reports in one command."""
+    from .audit import audit_writeups
+    from .catalog import check_notes, load_notes
+    from .links import check_links
+
+    parser = argparse.ArgumentParser(prog="brain check", description="Validate links, catalog notes and reports.")
+    parser.add_argument("--json", action="store_true", help="print a structured report")
+    args = parser.parse_args(argv)
+
+    broken = check_links(root)
+    issues: list[str] = []
+    notes_count = 0
+    reports = 0
+    try:
+        notes = load_notes(root)
+        notes_count = len(notes)
+        issues.extend(check_notes(root, notes))
+        report = audit_writeups(root, notes)
+        reports = report["reports"]
+        issues.extend(report["errors"])
+        issues.extend(f"{name} has no report header" for name in report["missing_reports"])
+    except (OSError, ValueError) as error:
+        issues.append(f"catalog: {error}")
+
+    ok = not broken and not issues
+    if args.json:
+        print_json({
+            "ok": ok,
+            "broken_links": [link.metadata() for link in broken],
+            "issues": issues,
+            "notes": notes_count,
+            "reports": reports,
+        })
+    else:
+        for link in broken:
+            print(f"{link.path}:{link.line}  {link.target}")
+        for issue in issues:
+            print(issue)
+        print(
+            f"{len(broken)} broken link(s), {len(issues)} catalog issue(s), "
+            f"{notes_count} catalog notes and {reports} report headers."
+        )
+    return 0 if ok else 1
+
+
+def completion(root: Path, argv: list[str]) -> int:
+    from .completion import SHELLS, script
+
+    if not argv:
+        print("usage: brain completion " + "|".join(SHELLS), file=sys.stderr)
+        return 2
+    try:
+        print(script(argv[0], root), end="")
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 2
+    return 0
 
 
 def print_audit(report: dict) -> None:
@@ -157,6 +227,10 @@ def main(argv: list[str]) -> int:
     if not args or args[0] in {"--help", "-h", "help"}:
         print(HELP)
         return 0
+    if args[0] == "check":
+        return check(ROOT, args[1:])
+    if args[0] == "completion":
+        return completion(ROOT, args[1:])
     if args[0] in {"defense", "defensa"}:
         return defense(ROOT, args[1:])
 

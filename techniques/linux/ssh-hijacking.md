@@ -31,7 +31,7 @@ export SSH_AUTH_SOCK=/tmp/ssh-XXXXXX/agent.XXXX
 ssh target-user@target-host
 ```
 
-See [ssh.md](../../tools/network/ssh.md) for the full command reference.
+See [ssh.md](../../tools/pivot/ssh.md) for the full command reference.
 
 ## Variants
 | Variant | When | Notes |
@@ -43,4 +43,4 @@ See [ssh.md](../../tools/network/ssh.md) for the full command reference.
 Avoid using SSH Agent Forwarding (`-A`) unless absolutely necessary. Instead, use `ProxyJump` (`-J`) which does not expose the agent socket on the intermediate machine.
 
 ## Related
-- [ssh.md](../../tools/network/ssh.md) — tool used to connect via SSH
+- [ssh.md](../../tools/pivot/ssh.md) — tool used to connect via SSH

@@ -118,6 +118,6 @@ pkaction --action-id org.freedesktop.systemd1.manage-units --verbose 2>/dev/null
 
 - [sudo-bash-overwrite.md](sudo-bash-overwrite.md) — sibling primitive (writable script under sudo)
 - [cron-script-abuse.md](cron-script-abuse.md) — same idea on the cron side
-- [linux-enumeration.md](../enumeration/linux-enumeration.md) — recon to find sudo + writable units
+- [linux-enumeration.md](../../playbooks/enumeration/linux.md) — recon to find sudo + writable units
 
 

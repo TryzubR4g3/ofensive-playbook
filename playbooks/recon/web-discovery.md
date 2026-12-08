@@ -66,6 +66,5 @@ gospider -s "http://<TARGET>" -c 10 -d 5
 ```
 
 ## Related
-- [ffuf.md](../../tools/web/ffuf.md)
-- [feroxbuster.md](../../tools/web/feroxbuster.md)
-- [httpx.md](../../tools/web/httpx.md)
+- [ffuf.md](../../tools/fuzz/ffuf.md)
+- [feroxbuster.md](../../tools/fuzz/feroxbuster.md)

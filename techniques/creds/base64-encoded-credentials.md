@@ -102,7 +102,7 @@ xfreerdp /v:$TARGET /u:Bob /p:'!P@$$W0rD!123'
 evil-winrm -i $TARGET -u Bob -p '!P@$$W0rD!123'
 ```
 
-See [password-spraying.md](../ad/password-spraying.md).
+See [password-spraying.md](../../exploits/ad/password-spraying.md).
 
 ## Defensive Note
 
@@ -111,9 +111,9 @@ See [password-spraying.md](../ad/password-spraying.md).
 
 ## Related
 
-- [smb-anonymous-enum.md](../ad/smb-anonymous-enum.md) — getting access to the share that holds the file
-- [smb-write-iis-execution.md](../web-rce/smb-write-iis-execution.md) — Relevant chain: encoded creds gave write access, then RCE
-- [password-spraying.md](../ad/password-spraying.md) — what to do once you've decoded a list
+- [smb-anonymous-enum.md](../../playbooks/enumeration/smb-anonymous.md) — getting access to the share that holds the file
+- [smb-write-iis-execution.md](../../exploits/web-rce/smb-write-iis-execution.md) — Relevant chain: encoded creds gave write access, then RCE
+- [password-spraying.md](../../exploits/ad/password-spraying.md) — what to do once you've decoded a list
 - [bash-history-credentials.md](bash-history-credentials.md) — sibling: `.bash_history` style cred discovery
 
 

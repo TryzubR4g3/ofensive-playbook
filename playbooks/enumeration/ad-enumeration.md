@@ -60,5 +60,5 @@ smbmap -H <TARGET_IP> -u user -p password
 ```
 
 ## Related
-- [netexec.md](../../tools/ad/netexec.md)
-- [impacket.md](../../tools/ad/impacket.md)
+- [netexec.md](../../tools/recon/netexec.md)
+- [impacket.md](../../tools/windows/impacket.md)

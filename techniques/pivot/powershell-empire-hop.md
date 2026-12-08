@@ -65,6 +65,6 @@ Empire stager generation failed during the room, so Chisel was used for the actu
 ## Related
 
 - [../tools/powershell-empire.md](../../tools/windows/powershell-empire.md)
-- [chisel-pivoting.md](chisel-pivoting.md)
+- [chisel-pivoting.md](chisel.md)
 
 

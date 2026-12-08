@@ -46,6 +46,6 @@ Use unique DB passwords, restrict file permissions, and never store human accoun
 
 ## Related
 
-- [../enumeration/linux-enumeration.md](../enumeration/linux-enumeration.md)
+- [../enumeration/linux-enumeration.md](../../playbooks/enumeration/linux.md)
 
 

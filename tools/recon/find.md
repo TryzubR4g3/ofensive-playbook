@@ -65,4 +65,4 @@ Used on: **Binex**
 
 ## Related
 - [suid-find-escape.md](../../privesc/linux/suid-find-escape.md)
-- [linux-enumeration.md](../../exploits/enumeration/linux-enumeration.md)
+- [linux-enumeration.md](../../playbooks/enumeration/linux.md)

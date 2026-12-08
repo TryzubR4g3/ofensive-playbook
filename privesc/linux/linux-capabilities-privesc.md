@@ -75,7 +75,7 @@ The `-p` keeps EUID=0; without it bash silently resets EUID to UID and you're st
 
 ## How to Find It
 
-- `getcap -r / 2>/dev/null` -- always run this in your post-foothold sweep ([linux-enumeration.md](../enumeration/linux-enumeration.md)).
+- `getcap -r / 2>/dev/null` -- always run this in your post-foothold sweep ([linux-enumeration.md](../../playbooks/enumeration/linux.md)).
 - Containers often ship with surprising capabilities -- vendors carry over their dev defaults.
 - `find / -type f -newer /etc/passwd -executable 2>/dev/null` plus `getcap` on each finds custom-installed interpreters with caps.
 
@@ -86,7 +86,7 @@ The `-p` keeps EUID=0; without it bash silently resets EUID to UID and you're st
 
 ## Related
 - [getcap](../../tools/container/getcap.md) -- the discovery tool
-- [linux-enumeration.md](../enumeration/linux-enumeration.md) -- where capabilities live in the playbook
+- [linux-enumeration.md](../../playbooks/enumeration/linux.md) -- where capabilities live in the playbook
 - GTFOBins capabilities index: <https://gtfobins.org/#+capabilities>
 
 

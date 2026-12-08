@@ -161,7 +161,7 @@ chown root:root /usr/local/bin/main_backup.sh
 Avoid wildcards in privileged cron lines. If you must, use absolute file lists or `find ... -exec`.
 
 ## Related
-- [linux-enumeration.md](../enumeration/linux-enumeration.md) — where the cron sweep lives
-- [python-input-injection.md](../web-rce/python-input-injection.md) — bsidesgtdevelpy's foothold that fed into this privesc
+- [linux-enumeration.md](../../playbooks/enumeration/linux.md) — where the cron sweep lives
+- [python-input-injection.md](../../exploits/web-rce/python-input-injection.md) — bsidesgtdevelpy's foothold that fed into this privesc
 
 

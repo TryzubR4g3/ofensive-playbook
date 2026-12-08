@@ -46,9 +46,9 @@ smbclient -N -L //$TARGET/
 ## Related
 - [smbclient](smbclient.md) — file-level interaction
 - [netexec](netexec.md) — modern enumeration + exploitation
-- [SMB anonymous enumeration](../../exploits/ad/smb-anonymous-enum.md)
-- [SMB enumeration playbook](../../exploits/ad/smb-enumeration.md)
-- [RID brute-force](../../exploits/ad/rid-brute-enumeration.md)
+- [SMB anonymous enumeration](../../playbooks/enumeration/smb-anonymous.md)
+- [SMB enumeration playbook](../../playbooks/enumeration/smb.md)
+- [RID brute-force](../../playbooks/enumeration/rid-brute.md)
 
 
 

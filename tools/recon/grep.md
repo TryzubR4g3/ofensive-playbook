@@ -57,5 +57,5 @@ Used on: **MonitorsFour**
 - `-o` — prints only the matched (non-empty) parts of a matching line, rather than the entire line. Crucial when parsing JSON or long strings to pipe into `cut` or `awk`.
 
 ## Related
-- [linux-enumeration.md](../../exploits/enumeration/linux-enumeration.md)
+- [linux-enumeration.md](../../playbooks/enumeration/linux.md)
 - [find.md](find.md)

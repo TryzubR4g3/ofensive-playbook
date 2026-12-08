@@ -40,8 +40,9 @@ bash brain search "kerberos"
 bash brain defense search "mass assignment"
 ```
 
-The Bash launcher uses `python3` by default. Set `BRAIN_PYTHON` to the path of
-your Python executable when it is installed under a different name or location.
+The Bash launcher tries `python3`, then `python`, then `py`, and stops on the
+first working interpreter. Set `BRAIN_PYTHON` to the path of your Python
+executable when it is installed under a different name or location.
 
 ## Search everything
 

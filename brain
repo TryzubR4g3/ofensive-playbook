@@ -1,4 +1,20 @@
 #!/usr/bin/env bash
 # Thin bash wrapper so `./brain search foo` works without typing python3.
 HERE="$(cd "$(dirname "$0")" && pwd)"
-exec "${BRAIN_PYTHON:-python3}" "$HERE/brain.py" "$@"
+PYTHON="${BRAIN_PYTHON:-}"
+
+if [ -z "$PYTHON" ]; then
+  for candidate in python3 python py; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c "import sys" >/dev/null 2>&1; then
+      PYTHON="$candidate"
+      break
+    fi
+  done
+fi
+
+if [ -z "$PYTHON" ]; then
+  echo "brain: no working Python 3 found. Install Python 3 or set BRAIN_PYTHON." >&2
+  exit 127
+fi
+
+exec "$PYTHON" "$HERE/brain.py" "$@"

@@ -192,10 +192,14 @@ From the CLI, `brain search scripts <term>` searches the extracts and
 | `orphans [--json]` | Notes that no Markdown file links to (README indexes excluded) |
 | `machine <name> [--json]` | Notes, writeup and scripts used on one machine (`--list` for all) |
 | `coverage [--json] [--missing]` | Offensive families against the defensive catalog |
+| `path [name] [--json]` | Curated study route: `oscp`, `cpts`, `web` or `ad` |
 | `cve <CVE-ID> [--json]` | Every note, writeup and command that cites a CVE |
 | `cwe <CWE-ID> [--json]` | Every note that cites a CWE |
 | `code <language> <terms>` | Search extracted scripts by language |
 | `scripts check [--json]` | Syntax-check the extracted scripts |
+| `export [--out DIR]` | Build a static HTML site with client search |
+| `new writeup <path>` | Scaffold a writeup report block |
+| `lint <file\|--all>` | Validate report blocks, fences, links and `Used on` |
 | `check [--json]` | Validate relative links, catalog notes and report headers |
 | `completion <shell>` | Print completion for bash, zsh or PowerShell |
 | `stats` | Counts for every section |
@@ -274,4 +278,9 @@ bash brain coverage --missing          # offensive families without a control
 bash brain cve CVE-2021-44228          # notes, writeups and commands for a CVE
 bash brain code python requests        # search only Python extracts
 bash brain scripts check               # syntax-check the extracted scripts
+bash brain path oscp                   # ordered study route across the notes
+bash brain export --out dist/brain     # static site with client-side search
+bash brain new writeup TRY/Medium/NewBox --difficulty Medium
+bash brain lint writeups/TRY/Medium/NewBox.md
+bash brain lint --all                  # CI: every writeup report
 ```

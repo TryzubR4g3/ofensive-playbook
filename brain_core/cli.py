@@ -29,10 +29,14 @@ HELP = """Usage: brain [--color=auto|always|never] <command> [args]
   machine <name> [--json]   Notes, writeup and scripts used on one machine
   machine --list            List every machine with its note count
   coverage [--json]         Offensive families against defensive notes
+  path [name] [--json]      Curated study routes: oscp, cpts, web, ad
   cve <CVE-ID> [--json]     Every note and writeup that cites a CVE
   cwe <CWE-ID> [--json]     Every note that cites a CWE
   code <language> <terms>   Search extracted scripts by language
   scripts check [--json]    Syntax-check the extracted scripts
+  export [--out DIR]        Build a static HTML site with client search
+  new writeup <path>        Scaffold a writeup with its report block
+  lint <file|--all>         Validate report blocks, fences, links and Used on
   used-on <machine>         Notes tagged with one machine
   backrefs <note>           Writeups that link to a note
   list <section|all>        List the files in a section
@@ -160,6 +164,87 @@ def defense(root: Path, argv: list[str]) -> int:
     return 0 if results else 1
 
 
+def export_command(root: Path, argv: list[str]) -> int:
+    """Render the repository as a static HTML site."""
+    from .export import export_site
+
+    parser = argparse.ArgumentParser(prog="brain export", description="Build a static HTML site.")
+    parser.add_argument("--out", help="output directory (default: dist/brain)")
+    args = parser.parse_args(argv)
+    output = Path(args.out) if args.out else root / "dist" / "brain"
+    result = export_site(root, output)
+    print(f"Exported {result['pages']} pages and {result['index']} search entries to {result['out']}.")
+    return 0
+
+
+def new_writeup(root: Path, argv: list[str]) -> int:
+    """Create a writeup skeleton with a report block."""
+    from .writeups import create_writeup
+
+    parser = argparse.ArgumentParser(prog="brain new")
+    sub = parser.add_subparsers(dest="kind", required=True)
+    writeup = sub.add_parser("writeup", help="create a writeup skeleton")
+    writeup.add_argument("target", help="path under writeups/, without .md")
+    writeup.add_argument("--platform", help="platform label (default: first path segment)")
+    writeup.add_argument("--difficulty", default="Medium")
+    writeup.add_argument("--status", default="Documented", choices=["Documented", "Limited detail"])
+    writeup.add_argument("--title")
+    args = parser.parse_args(argv)
+    try:
+        destination = create_writeup(
+            root, args.target, platform=args.platform, difficulty=args.difficulty,
+            status=args.status, title=args.title,
+        )
+    except (FileExistsError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    print(destination.relative_to(root).as_posix())
+    return 0
+
+
+def lint_writeups(root: Path, argv: list[str]) -> int:
+    """Validate one writeup or the complete writeups tree."""
+    from .writeups import lint_all, lint_file
+
+    parser = argparse.ArgumentParser(prog="brain lint", description="Validate writeup structure.")
+    parser.add_argument("target", nargs="?", help="writeup path")
+    parser.add_argument("--all", action="store_true", help="lint every writeup")
+    parser.add_argument("--json", action="store_true", help="print a structured report")
+    args = parser.parse_args(argv)
+    if not args.all and not args.target:
+        parser.error("choose a writeup or --all")
+
+    if args.all:
+        issues = lint_all(root)
+    else:
+        path = Path(args.target)
+        if not path.is_absolute():
+            path = root / path
+        path = path.resolve()
+        try:
+            relative = path.relative_to(root.resolve()).as_posix()
+        except ValueError:
+            print("Writeup must stay inside the repository.", file=sys.stderr)
+            return 2
+        if not path.is_file():
+            print(f"Writeup not found: {path}", file=sys.stderr)
+            return 2
+        issues = [
+            {"path": relative, **issue}
+            for issue in lint_file(root, path)
+        ]
+
+    errors = sum(1 for issue in issues if issue["severity"] == "error")
+    warnings = len(issues) - errors
+    if args.json:
+        print_json({"ok": not errors, "errors": errors, "warnings": warnings, "issues": issues})
+    else:
+        for issue in issues:
+            print(f"{issue['path']}:{issue['line']}  {issue['severity']}  {issue['message']}")
+        print(f"{errors} error(s), {warnings} warning(s).")
+    return 1 if errors else 0
+
+
 def scripts_check(root: Path, argv: list[str]) -> int:
     """Run the available syntax checker over the extracted scripts."""
     from .scripts import check_scripts
@@ -270,6 +355,12 @@ def main(argv: list[str]) -> int:
         return completion(ROOT, args[1:])
     if args[0] == "scripts" and args[1:2] == ["check"]:
         return scripts_check(ROOT, args[2:])
+    if args[0] == "export":
+        return export_command(ROOT, args[1:])
+    if args[0] == "new":
+        return new_writeup(ROOT, args[1:])
+    if args[0] == "lint":
+        return lint_writeups(ROOT, args[1:])
     if args[0] in {"defense", "defensa"}:
         return defense(ROOT, args[1:])
 

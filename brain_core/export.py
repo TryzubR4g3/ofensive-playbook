@@ -144,14 +144,16 @@ def render_markdown(text: str, source: str = "") -> str:
         if re.match(r"^\s*[-*]\s+", line):
             items = []
             while index < len(lines) and re.match(r"^\s*[-*]\s+", lines[index]):
-                items.append(f"<li>{_inline(re.sub(r'^\s*[-*]\s+', '', lines[index]), source)}</li>")
+                item = re.sub(r"^\s*[-*]\s+", "", lines[index])
+                items.append(f"<li>{_inline(item, source)}</li>")
                 index += 1
             output.append("<ul>" + "".join(items) + "</ul>")
             continue
         if re.match(r"^\s*\d+\.\s+", line):
             items = []
             while index < len(lines) and re.match(r"^\s*\d+\.\s+", lines[index]):
-                items.append(f"<li>{_inline(re.sub(r'^\s*\d+\.\s+', '', lines[index]), source)}</li>")
+                item = re.sub(r"^\s*\d+\.\s+", "", lines[index])
+                items.append(f"<li>{_inline(item, source)}</li>")
                 index += 1
             output.append("<ol>" + "".join(items) + "</ol>")
             continue

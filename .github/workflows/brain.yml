@@ -7,21 +7,29 @@ permissions:
 
 jobs:
   check:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+        python: ['3.11', '3.12', '3.13']
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.12'
-      - name: Validate through Bash
-        if: runner.os == 'Linux'
-        run: bash brain defense check
-      - name: Validate through PowerShell
-        if: runner.os == 'Windows'
-        shell: pwsh
+          python-version: ${{ matrix.python }}
+      - name: Check links and catalog
+        run: python brain.py check
+      - name: Validate defensive notes
         run: python brain.py defense check
+      - name: Lint writeups
+        run: python brain.py lint --all
+      - name: Check extracted scripts
+        run: python brain.py scripts check
       - name: Run regression tests
         run: python -m unittest discover -s tests
+      - name: Smoke the Bash launcher
+        if: runner.os == 'Linux'
+        run: bash brain guide

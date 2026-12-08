@@ -254,7 +254,6 @@ command to refresh them.
 ## Maintaining the repository
 
 Use `Ra.md` from TryHackMe as the report presentation reference. Follow the
-[repository instructions](AGENTS.md) and
 [file conventions](CONVENTIONS.md) when updating writeups or catalog notes.
 The [maintenance guide](docs/defense-cli-plan.md) records review status,
 architecture and the verification workflow.
@@ -262,8 +261,14 @@ architecture and the verification workflow.
 ```bash
 python brain.py check
 python brain.py defense check
+python brain.py lint --all
+python brain.py scripts check
 python -m unittest discover -s tests
 ```
+
+The [Brain CLI workflow](.github/workflows/brain.yml) runs these checks on
+Python 3.11, 3.12 and 3.13 across Ubuntu and Windows, plus a
+`bash brain guide` smoke on Linux.
 
 `brain check` adds relative-link validation to the catalog and report checks.
 Run `brain orphans` to find reference notes that no writeup, note or script

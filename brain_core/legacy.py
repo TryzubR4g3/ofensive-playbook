@@ -1115,6 +1115,154 @@ def cmd_backrefs(argv: list[str]) -> int:
     return 0
 
 
+def cmd_machine(argv: list[str]) -> int:
+    """Show the notes, writeup and scripts recorded for one machine."""
+    from .machines import machine_listing, machine_report
+
+    argv = list(argv)
+    json_out = "--json" in argv
+    argv = [a for a in argv if a != "--json"]
+    listing = "--list" in argv
+    argv = [a for a in argv if a != "--list"]
+
+    if listing:
+        rows = machine_listing(ROOT)
+        if json_out:
+            print(json.dumps(rows, indent=2, ensure_ascii=False))
+        else:
+            for row in rows:
+                counts = dim(f"{row['notes']} notes, {row['writeups']} writeup(s)")
+                print(f"  {cyan(row['machine'])}  {counts}")
+            print(dim(f"\n{len(rows)} machine(s). Run: brain machine <name>"))
+        return 0
+
+    if not argv:
+        print(red("usage: brain machine <name> [--json] | brain machine --list")); return 2
+    name = " ".join(argv)
+    report = machine_report(ROOT, name)
+    if json_out:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0 if report["found"] else 1
+    if not report["found"]:
+        print(red(f"No machine tagged '{name}'."))
+        if report["suggestions"]:
+            print(dim("  quizá: " + " · ".join(report["suggestions"])))
+        return 1
+
+    print(bold(f"Machine: {report['machine']}") + dim(f"  ({len(report['entries'])} note(s))"))
+    if report["writeups"]:
+        print("  writeup: " + blue(", ".join(report["writeups"])))
+    current = None
+    for entry in report["entries"]:
+        if entry["section"] != current:
+            current = entry["section"]
+            print("\n" + _section_badge(current))
+        heading = f"  {entry['heading']}" if entry["heading"] else ""
+        print(f"  {cyan(entry['path'])}:{entry['line']}{dim(heading)}")
+    return 0
+
+
+def cmd_coverage(argv: list[str]) -> int:
+    """Show which offensive families have a defensive counterpart."""
+    from .coverage import coverage_report
+
+    argv = list(argv)
+    json_out = "--json" in argv
+    argv = [a for a in argv if a != "--json"]
+    missing_only = "--missing" in argv
+    argv = [a for a in argv if a != "--missing"]
+    if argv:
+        print(red("usage: brain coverage [--json] [--missing]")); return 2
+
+    rows = coverage_report(ROOT)
+    if missing_only:
+        rows = [row for row in rows if row.status == "missing"]
+    if json_out:
+        print(json.dumps([row.metadata() for row in rows], indent=2, ensure_ascii=False))
+        return 0
+
+    print(f"  {'family':32} {'notes':>5}  {'control':28} status")
+    print(dim("  " + "-" * 78))
+    colours = {"covered": green, "inferred": yellow, "missing": red}
+    for row in rows:
+        control = row.control or "-"
+        print(f"  {row.family:32} {row.notes:>5}  {control:28} {colours[row.status](row.status)}")
+    counts = {status: sum(1 for row in rows if row.status == status)
+              for status in ("covered", "inferred", "missing")}
+    print(dim(f"\n{counts['covered']} covered · {counts['inferred']} inferred · {counts['missing']} missing"))
+    return 0
+
+
+def cmd_identifier(argv: list[str], kind: str) -> int:
+    """Look up CVE or CWE identifiers across every section."""
+    from .identifiers import collect
+
+    argv = list(argv)
+    json_out = "--json" in argv
+    argv = [a for a in argv if a != "--json"]
+    if not argv:
+        print(red(f"usage: brain {kind} <{kind.upper()}-...>")); return 2
+    identifier = argv[0].upper()
+    if kind == "cve" and not re.fullmatch(r"CVE-\d{4}-\d{4,}", identifier):
+        print(red("expected CVE-YYYY-NNNN")); return 2
+    if kind == "cwe":
+        if identifier.isdigit():
+            identifier = f"CWE-{identifier}"
+        if not re.fullmatch(r"CWE-\d+", identifier):
+            print(red("expected CWE-NNN")); return 2
+
+    matches = collect(ROOT, identifier)
+    if json_out:
+        print(json.dumps(matches, indent=2, ensure_ascii=False))
+        return 0 if matches else 1
+    if not matches:
+        print(red(f"No references to {identifier}.")); return 1
+    print(bold(f"{identifier}") + dim(f"  {len(matches)} reference(s)"))
+    for match in matches:
+        print(f"  {_section_badge(match['section'])} {cyan(match['path'])}:{match['line']}  {dim(_shorten(match['text'], 110))}")
+    return 0
+
+
+def cmd_code(argv: list[str]) -> int:
+    """Search the extracted scripts of one language."""
+    languages = {
+        "python": (".py",), "py": (".py",),
+        "bash": (".sh",), "sh": (".sh",), "shell": (".sh",),
+        "javascript": (".js",), "js": (".js",), "node": (".js",),
+        "php": (".php",), "powershell": (".ps1",), "ps1": (".ps1",),
+        "c": (".c",), "sql": (".sql",), "asp": (".asp",),
+    }
+    if len(argv) < 2:
+        print(red("usage: brain code <language> <terms>")); return 2
+    language = argv[0].lower()
+    extensions = languages.get(language)
+    if not extensions:
+        print(red(f"Unknown language: {language}")); return 2
+    query = " ".join(argv[1:]).strip()
+    terms = Terms(query)
+    results = []
+    total = 0
+    for path in iter_category("scripts"):
+        if path.suffix not in extensions:
+            continue
+        hits = _grep_file(path, terms)
+        if hits:
+            results.append((path, hits))
+            total += len(hits)
+    if not results:
+        print(dim(f"(no {language} script matches for '{query}')"))
+        return 0
+    for path, hits in results:
+        print()
+        print(_result_header("scripts", relpath(path), len(hits)))
+        for number, line, in_code, platform in hits[:SEARCH_PREVIEW_LIMIT]:
+            print(_format_hit_line(number, line, terms.pattern, command_hint=True, platform=platform))
+        if len(hits) > SEARCH_PREVIEW_LIMIT:
+            print(dim(f"  ... (+{len(hits) - SEARCH_PREVIEW_LIMIT} more - run: brain open {relpath(path)})"))
+    print(dim(f"\n{total} match(es) in {len(results)} {language} file(s)"))
+    return 0
+
+
 def cmd_open(argv: list[str]) -> int:
     if not argv:
         print(red("usage: brain open <path>")); return 2
@@ -1147,6 +1295,11 @@ FIXED_COMMANDS = {
     "find":     lambda a: cmd_search(a, code_only=False),
     "buscar":   lambda a: cmd_search(a, code_only=False),
     "search":   lambda a: cmd_search(a, code_only=False),
+    "machine":  cmd_machine,
+    "coverage": cmd_coverage,
+    "cve":      lambda a: cmd_identifier(a, "cve"),
+    "cwe":      lambda a: cmd_identifier(a, "cwe"),
+    "code":     cmd_code,
     "cmd":      lambda a: cmd_search(a, code_only=True),
     "list":     cmd_list,
     "used-on":  cmd_used_on,

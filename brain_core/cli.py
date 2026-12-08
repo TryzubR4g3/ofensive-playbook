@@ -26,6 +26,13 @@ HELP = """Usage: brain [--color=auto|always|never] <command> [args]
   check [--json]            Validate relative links, catalog notes and report headers
   completion <shell>        Print completion for bash, zsh or powershell
   orphans [--json]          Notes that no Markdown file links to
+  machine <name> [--json]   Notes, writeup and scripts used on one machine
+  machine --list            List every machine with its note count
+  coverage [--json]         Offensive families against defensive notes
+  cve <CVE-ID> [--json]     Every note and writeup that cites a CVE
+  cwe <CWE-ID> [--json]     Every note that cites a CWE
+  code <language> <terms>   Search extracted scripts by language
+  scripts check [--json]    Syntax-check the extracted scripts
   used-on <machine>         Notes tagged with one machine
   backrefs <note>           Writeups that link to a note
   list <section|all>        List the files in a section
@@ -89,6 +96,13 @@ def defense(root: Path, argv: list[str]) -> int:
             print_json(record)
         else:
             print(format_advisory(record))
+            from .identifiers import collect
+
+            matches = collect(root, args.cve.upper())
+            if matches:
+                print(f"\nRepository notes for {args.cve.upper()}:")
+                for match in matches:
+                    print(f"  {match['path']}:{match['line']}  {match['text'][:100]}")
             for warning in record["warnings"]:
                 print(warning, file=sys.stderr)
         return int(args.refresh and not record["data"])
@@ -144,6 +158,29 @@ def defense(root: Path, argv: list[str]) -> int:
         else:
             print("No matches. Try fewer terms or a broader note type.")
     return 0 if results else 1
+
+
+def scripts_check(root: Path, argv: list[str]) -> int:
+    """Run the available syntax checker over the extracted scripts."""
+    from .scripts import check_scripts
+
+    parser = argparse.ArgumentParser(prog="brain scripts check", description="Syntax-check extracted scripts.")
+    parser.add_argument("--json", action="store_true", help="print a structured report")
+    args = parser.parse_args(argv)
+
+    results = check_scripts(root)
+    failed = [item for item in results if item["status"] == "failed"]
+    skipped = [item for item in results if item["status"] == "skipped"]
+    if args.json:
+        print_json({"ok": not failed, "results": results})
+    else:
+        for item in failed:
+            print(f"{item['path']}  {item['language']}  {item['detail']}")
+        print(
+            f"{len(results) - len(failed) - len(skipped)} checked, "
+            f"{len(failed)} failed, {len(skipped)} skipped."
+        )
+    return 1 if failed else 0
 
 
 def check(root: Path, argv: list[str]) -> int:
@@ -231,6 +268,8 @@ def main(argv: list[str]) -> int:
         return check(ROOT, args[1:])
     if args[0] == "completion":
         return completion(ROOT, args[1:])
+    if args[0] == "scripts" and args[1:2] == ["check"]:
+        return scripts_check(ROOT, args[2:])
     if args[0] in {"defense", "defensa"}:
         return defense(ROOT, args[1:])
 

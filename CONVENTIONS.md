@@ -1,8 +1,7 @@
 # File Format Conventions
 
-Follow [AGENTS.md](AGENTS.md) for repository workflow and use this document
-for file formats. Write repository prose in English and keep original writeup
-evidence intact. Use [Ra](writeups/TRY/Hard/Ra.md) as the presentation reference.
+Follow the repository workflow and use this document for file formats. Write
+repository prose in English and keep original writeup evidence intact. Use [Ra](writeups/TRY/Hard/Ra.md) as the presentation reference.
 
 ## Writeup report blocks
 
@@ -15,7 +14,7 @@ exploration step, and `The API returned a password reset token` names a result.
 Put the report block below the existing H1. Add the platform label and the
 difficulty when it is known. Use the exact source status `Documented` or
 `Limited detail`. Use a teaching tone for steps and state observations and
-completed outcomes directly, as specified in [AGENTS.md](AGENTS.md#language-and-source-preservation).
+completed outcomes directly, as specified by the repository preservation rules.
 Keep the complete lab record visible below the report block. Apply these
 conventions by hand after reading the individual case.
 

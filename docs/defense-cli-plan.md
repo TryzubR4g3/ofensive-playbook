@@ -121,20 +121,27 @@ cache directory is configured on other systems. The fallback is
 
 ## Verification workflow
 
-Run the checks from the repository root.
-
-```powershell
-python brain.py defense check
-$audit = python brain.py defense audit --json | ConvertFrom-Json
-$audit.by_platform.PortSwigger
-python -m unittest discover -s tests
-```
+Run the checks from the repository root. They mirror the CI steps, so a green
+local run should match a green workflow.
 
 ```bash
-bash brain defense check
-bash brain defense audit
-python3 -m unittest discover -s tests
+python brain.py check
+python brain.py defense check
+python brain.py lint --all
+python brain.py scripts check
+python -m unittest discover -s tests
+bash brain guide
 ```
+
+`brain check` fails on broken relative links or invalid catalog/report headers.
+`brain lint --all` exits 1 only for structural errors and reports existing
+unlabeled fences and malformed `Used on:` lines as warnings. `brain scripts
+check` runs the available Python, Bash, Node and PHP syntax checkers. The
+launcher smoke confirms that `brain guide` still starts through Bash.
+
+The [Brain CLI workflow](../.github/workflows/brain.yml) runs the same checks
+on Python 3.11, 3.12 and 3.13 for Ubuntu and Windows, with `fail-fast: false`
+so every matrix cell reports, plus a Linux-only `bash brain guide` smoke.
 
 When working on PortSwigger files, compare the local audit with Git's file
 status before reporting completion.
@@ -147,6 +154,5 @@ git ls-files -- writeups/PortSwigger/
 Use `defense audit` to review documented evidence gaps and historical links.
 Review the rendered writeup and its diff after editing. `defense check`
 validates catalog links and report metadata. The regression suite covers keyword
-ranking, reference queries, advisory caching and CLI behavior. The
-[Brain CLI workflow](../.github/workflows/brain.yml) defines checks for Windows
-and Linux.
+ranking, reference queries, advisory caching, writeup scaffolding, export and
+CLI behavior.

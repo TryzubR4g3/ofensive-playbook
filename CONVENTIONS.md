@@ -46,6 +46,9 @@ Resolve the link relative to the writeup's directory. Include at least one
 existing note from the defensive catalog. Keep the lab sequence and all
 substantive details visible. When copyediting is requested, correct the
 English in the existing prose and keep code, output and quotations verbatim.
+Link the relevant offensive analysis under `techniques/` from the visible lab
+record. Explain what the evidence revealed, why it mattered, and what outcome
+the case reached.
 
 ## Defensive catalog notes
 

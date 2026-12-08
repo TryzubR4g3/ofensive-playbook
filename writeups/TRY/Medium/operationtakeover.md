@@ -222,6 +222,8 @@ snmpwalk -v2c -c pr1v4t3 $TARGET .1.3.6.1.4.1.8072.1.3.2
 
 ### Bonus: Reverse Shell
 
+The recorded script is stored as [snmp-extend-reverse-shell.sh](../../../scripts/cloud-and-directory/snmp-extend-reverse-shell.sh).
+
 The `nsExtendArgs` field has a character limit. The practical workaround is to host a payload on an HTTP server and fetch it with `curl`.
 
 ```bash

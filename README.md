@@ -68,8 +68,8 @@ maps case topics to catalog notes for authentication, API access control,
 SQL injection, file upload isolation, and LLM tool and content security. Run
 `defense audit` for the writeups available in your checkout.
 
-The [login failure response checks](defense/playbooks/login-query-review.md#compare-login-failure-responses)
-cover consistent error messages, HTTP responses, and login throttling.
+The authentication labs link to [attack analysis of login response discrepancies](techniques/creds/login-response-discrepancies.md)
+and [defensive login failure checks](defense/playbooks/login-query-review.md#compare-login-failure-responses).
 
 The [API security review](defense/playbooks/api-security-review.md#checks)
 includes checks for downstream parameters, internal REST routes, recovery
@@ -79,11 +79,21 @@ The [LLM tool and content security review](defense/playbooks/llm-integration-rev
 covers downstream authorization, tool privileges, retrieved content, and
 audit evidence.
 
+## Scripts
+
+The [source code inventory](scripts/README.md) groups the code recorded in the
+writeups into 13 categories, from login testing and SQL extraction to
+web shells, reverse shells, memory corruption and host privilege. Each standalone
+extract is a verbatim copy in its native extension (`.py`, `.js`, `.php`, `.ps1`,
+`.sh`, `.c`, `.sql`, `.asp`), and every category table names the source writeup,
+the language and the role the code played.
+
 ## Project layout
 
 | Path | Purpose |
 |---|---|
 | `writeups/` | Original case material and English report blocks |
+| `scripts/` | Source code inventory and exact standalone extracts grouped by function |
 | `defense/techniques/` | Defensive observations and mitigations |
 | `defense/tools/` | Tool references and evidence review workflows |
 | `defense/playbooks/` | Repeatable review and remediation procedures |

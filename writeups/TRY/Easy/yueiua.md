@@ -258,6 +258,8 @@ if [[ "$feedback" != *"\`"* && "$feedback" != *")"* && "$feedback" != *"\$("* \
 fi
 ```
 
+The recorded filter is stored as [feedback-eval-filter.sh](../../../scripts/host-privilege/feedback-eval-filter.sh).
+
 Blacklist covers command substitution but **not `>>`**. Payload:
 
 ```bash

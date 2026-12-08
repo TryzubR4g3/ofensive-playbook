@@ -23,7 +23,7 @@ The login form exposed whether a username existed through differences in its fai
 
 ## Go to the login page and capture the request in Burp Suite
 
-The captured `POST /login` request shows the form fields sent to the server.
+The captured `POST /login` request shows the username and password fields sent to the server.
 
 ```http
 POST /login HTTP/1.1
@@ -76,6 +76,8 @@ The username checks in Burp Intruder showed a different response length for `aut
 <p class=is-warning>Incorrect password</p>
 ```
 
+The response length flagged the difference. The password error explained why it mattered by revealing that the application had recognized the username before granting access.
+
 ### Check the password responses
 
 With a valid username identified, the password checks also returned a response with a distinct length. The response for `ranger` had a length of 186.
@@ -84,3 +86,6 @@ With a valid username identified, the password checks also returned a response w
 
 The browser sign-in succeeded and completed the lab.
 
+## Related notes
+
+- [Attack analysis of login response discrepancies](../../../techniques/creds/login-response-discrepancies.md)

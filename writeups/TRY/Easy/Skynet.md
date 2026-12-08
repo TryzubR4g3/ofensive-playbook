@@ -206,6 +206,8 @@ Full technique: [tar-wildcard-injection.md](../../../privesc/linux/tar-wildcard-
 
 A root cron job ran `tar cf ... *` inside `/var/www/html`. The wildcard expansion allows injecting tar flags as filenames.
 
+The recorded payload is stored as [tar-wildcard-sudoers.sh](../../../scripts/host-privilege/tar-wildcard-sudoers.sh).
+
 ```bash
 # What it does: display the backup script run by root.
 # Why here: identify the wildcard expansion vulnerability in the tar command.

@@ -609,6 +609,8 @@ chmod 4755 /tmp/rootbash
 
 ### Bash Overwrite Technique
 
+The recorded steps are stored as [bash-binary-replacement.sh](../../../scripts/host-privilege/bash-binary-replacement.sh).
+
 ```bash
 # 1. Backup real bash
 # What it does: backup the original bash binary to a safe location.

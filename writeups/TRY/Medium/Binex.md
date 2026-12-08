@@ -144,6 +144,8 @@ ssh des@$TARGET
 
 ### Vulnerable Binary
 
+The recorded source is stored as [binex-stack-overflow.c](../../../scripts/memory-corruption/binex-stack-overflow.c).
+
 ```bash
 cat /home/kel/bof.c
 ```
@@ -265,7 +267,7 @@ Set a breakpoint at the `ret` instruction of `foo` to inspect the live stack:
                                               points into NOP sled
 ```
 
-**exploit.py:**
+**exploit.py** — stored as [binex-shellcode-payload.py](../../../scripts/memory-corruption/binex-shellcode-payload.py).
 
 ```python
 import struct
@@ -367,8 +369,9 @@ void main()
 `system("ps")` asks the shell to find `ps` by searching `$PATH` left to right.
 Because the binary sets UID/GID to 0 **before** calling `system()`, whatever
 program is found first in `$PATH` runs as **root**.
-An attacker who controls `$PATH` can plant a fake `ps` anywhere and have it
-executed with full root privileges.
+An attacker who controls `$PATH` can plant a fake `ps` anywhere and have it executed with full root privileges.
+
+The recorded program is stored as [path-hijack-ps.c](../../../scripts/host-privilege/path-hijack-ps.c).
 
 ```bash
 ./exe

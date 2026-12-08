@@ -33,6 +33,8 @@ The captured request was sent to Burp Intruder. The username checks used Sniper 
 
 After the username checks, the case-sensitive Grep - match filter used `Invalid username or password.`. One response differed for the username `asterix`.
 
+The different error exposed account existence before authentication. The later browser sign-in confirmed the separate impact of the predictable password.
+
 ## Review the password responses in Intruder
 
 The password checks used Grep - match with `Invalid username or password`. The password identified was `taylor`.
@@ -44,3 +46,7 @@ The browser sign-in succeeded.
 ## Lab completion
 
 The successful sign-in completed the lab.
+
+## Related notes
+
+- [Attack analysis of login response discrepancies](../../../techniques/creds/login-response-discrepancies.md)

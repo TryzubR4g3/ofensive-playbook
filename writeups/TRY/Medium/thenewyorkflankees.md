@@ -165,6 +165,8 @@ http.server.HTTPServer(('',80),H).serve_forever()
 "
 ```
 
+The recorded receiver is stored as [http-exfiltration-server.py](../../../scripts/cloud-and-directory/http-exfiltration-server.py).
+
 Then fuzzed common Linux files:
 
 ```bash

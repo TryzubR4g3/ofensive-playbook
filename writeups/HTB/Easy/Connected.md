@@ -230,7 +230,7 @@ if (file_exists($i)) {
 ```
 
 The `freepbx_ha` module was not installed, but `/var/www/html/admin/modules/` is
-writable by `asterisk`. This allows **PHP module hijacking**.
+writable by `asterisk`. This allows **PHP module hijacking**. The recorded module is stored as [connected-freepbx-incron.php](../../../scripts/web-application-code/connected-freepbx-incron.php).
 
 ### Exploitation
 

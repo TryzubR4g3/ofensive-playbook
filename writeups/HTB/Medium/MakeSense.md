@@ -329,6 +329,8 @@ draw.text((20, 70), text, fill='black', font=font)
 img.save('payload.png')
 ```
 
+The recorded generator is stored as [php-webshell-image-generator.py](../../../scripts/web-shells/php-webshell-image-generator.py).
+
 Convert to a data URI (as expected by the canvas form):
 
 ```bash

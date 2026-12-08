@@ -151,4 +151,24 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(offline["cve"], "CVE-2021-44228")
         self.assertEqual(offline["data"], {})
         self.invoke("defense", "advisory", "invalid", expected=2)
-        self.assertIn("writeups", self.invoke("--color=never", "stats"))
+        stats = self.invoke("--color=never", "stats")
+        self.assertIn("writeups", stats)
+        self.assertIn("scripts", stats)
+
+    def test_purple_search_covers_offensive_and_defensive_sections(self):
+        offensive = self.invoke("--color=never", "search", "kerberos")
+        self.assertIn("tools", offensive)
+        defensive = self.invoke("--color=never", "search", "defense", "mass assignment")
+        self.assertIn("api-mass-assignment.md", defensive)
+        extracts = self.invoke("--color=never", "search", "scripts", "reverse shell")
+        self.assertIn("reverse-shells", extracts)
+        labs = self.invoke("--color=never", "search", "writeups", "Broken brute-force")
+        self.assertIn("PortSwigger", labs)
+
+    def test_script_extract_dispatch_and_backrefs(self):
+        output = self.invoke("--color=never", "script", "broken-brute")
+        self.assertIn("VALID PASSWORD FOUND", output)
+        listed = self.invoke("--color=never", "list", "scripts")
+        self.assertIn("tar-wildcard-sudoers", listed)
+        refs = self.invoke("--color=never", "backrefs", "tar-wildcard-sudoers.sh")
+        self.assertIn("Skynet.md", refs)

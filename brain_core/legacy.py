@@ -15,7 +15,11 @@ Usage
   brain defense --help           Browse defensive techniques, tools and advisories.
 
   brain find <query>             Beginner-friendly alias for `search`.
-  brain search <query>           Case-insensitive grep across every .md.
+  brain search <query>           Case-insensitive grep across every note,
+                                 script and writeup, including defense/.
+  brain search <cat> <query>     Scope to one section: tools, techniques,
+                                 exploits, payloads, privesc, playbooks,
+                                 scripts, defense, writeups.
   brain cmd    <query>           Grep inside fenced ``` code blocks only.
                                  Lines below `Command:`, `CLI:` or
                                  `<!-- brain:command -->` also count.
@@ -27,7 +31,8 @@ Usage
   brain technique <name> search <kw>    Search keyword inside a technique note.
   brain writeup   <name> search <kw>    Search keyword inside a writeup.
   brain payload   [name]                Show a payload/snippet note (or list all).
-  brain list    [tools|exploits|payloads|writeups|all]
+  brain script    [name]                Show a script extract (or list all).
+  brain list    [tools|exploits|payloads|scripts|defense|writeups|all]
 
   brain used-on <Machine>        Every note tagged "Used on: <Machine>".
   brain backrefs <note>          Every writeup that links to <note>.
@@ -75,21 +80,9 @@ DIRS = {
     "playbooks": [ROOT / "playbooks"],
     "techniques": [ROOT / "techniques"],
     "payloads": [ROOT / "payloads"],
-    "writeups": [ROOT / "writeups" / "HTB" / "Easy",
-                 ROOT / "writeups" / "HTB" / "Medium",
-                 ROOT / "writeups" / "HTB" / "Hard",
-                 ROOT / "writeups" / "HTB" / "ProLabs",
-                 ROOT / "writeups" / "OffSec" / "Easy",
-                 ROOT / "writeups" / "OffSec" / "Medium",
-                 ROOT / "writeups" / "OffSec" / "Hard",
-                 ROOT / "writeups" / "TRY" / "Easy",
-                 ROOT / "writeups" / "TRY" / "Medium",
-                 ROOT / "writeups" / "TRY" / "Hard",
-                 ROOT / "writeups" / "TRY" / "Networks" / "Easy",
-                 ROOT / "writeups" / "TRY" / "Networks" / "Medium",
-                 ROOT / "writeups" / "TRY" / "Networks" / "Hard",
-                 ROOT / "writeups" / "Webverselabs" / "Challenges",
-                 ROOT / "writeups" / "Webverselabs" / "Labs" / "Easy"],
+    "scripts":  [ROOT / "scripts"],
+    "defense":  [ROOT / "defense"],
+    "writeups": [ROOT / "writeups"],
 }
 
 SEARCH_PREVIEW_LIMIT = 8
@@ -250,6 +243,8 @@ CATEGORY_COMMANDS = {
     "playbook": "playbooks", "playbooks": "playbooks",
     "technique": "techniques", "techniques": "techniques",
     "privesc": "privesc",
+    "script": "scripts", "scripts": "scripts",
+    "defense": "defense", "defensive": "defense",
     "writeup": "writeups", "writeups": "writeups",
 }
 
@@ -260,6 +255,10 @@ SEARCH_CATEGORY_ALIASES = {
 
 COMMAND_SEARCH_ALIASES = {"commands", "command", "cmd"}
 
+# Standalone extracts keep their native extension, so the scripts category is
+# indexed by suffix instead of only Markdown.
+CODE_SUFFIXES = (".py", ".sh", ".ps1", ".c", ".php", ".js", ".sql", ".asp")
+
 
 # ---- File walkers ----
 
@@ -267,16 +266,25 @@ def iter_category(cat: str) -> Iterable[Path]:
     for d in DIRS[cat]:
         if not d.is_dir():
             continue
-        patterns = ["*.md", "*.txt"] if cat == "payloads" else ["*.md"]
+        if cat == "payloads":
+            patterns = ["*.md", "*.txt"]
+        elif cat == "scripts":
+            patterns = ["*.md", *(f"*{suffix}" for suffix in CODE_SUFFIXES)]
+        else:
+            patterns = ["*.md"]
         seen: set[Path] = set()
         for pattern in patterns:
             for p in sorted(d.rglob(pattern)):
-                if p not in seen:
-                    seen.add(p)
-                    yield p
+                if p in seen:
+                    continue
+                # The scripts folder keeps its inventory indexes next to the code.
+                if cat == "scripts" and p.name == "README.md":
+                    continue
+                seen.add(p)
+                yield p
 
 def iter_all() -> Iterable[tuple[str, Path]]:
-    for cat in ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads", "writeups"):
+    for cat in ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads", "scripts", "defense", "writeups"):
         for p in iter_category(cat):
             yield cat, p
 
@@ -417,7 +425,7 @@ def topic_files(name: str) -> list[Path]:
 def _build_backref_index() -> dict[str, list[tuple[Path, int, str]]]:
     note_names = {
         p.name
-        for cat in ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads")
+        for cat in ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads", "scripts")
         for p in iter_category(cat)
     }
     index: dict[str, list[tuple[Path, int, str]]] = {name: [] for name in note_names}
@@ -440,8 +448,8 @@ def backrefs(target: Path) -> list[tuple[Path, int, str]]:
 # ---- Search primitives ----
 
 def _grep_file(p: Path, pat: re.Pattern, code_only: bool = False) -> list[tuple[int, str, bool, str | None]]:
-    # Plain-text payload lists: every line is a payload - treat as code-only content
-    if p.suffix == ".txt":
+    # Plain-text payload lists and standalone scripts: every line is code.
+    if p.suffix != ".md":
         hits = []
         for i, line in enumerate(read_text(p).splitlines(), 1):
             line = line.rstrip()
@@ -497,7 +505,10 @@ def cmd_stats(argv: list[str]) -> int:
                     if m:
                         for mac in m.group(1).split(","):
                             machines.add(mac.strip())
-    print(f"{counts.get('tools',0)} tools · {counts.get('exploits',0)} exploits · {counts.get('privesc',0)} privesc · {counts.get('techniques',0)} techniques · {counts.get('playbooks',0)} playbooks · {counts.get('payloads',0)} payloads · {counts.get('writeups',0)} writeups")
+    print(f"{counts.get('tools',0)} tools · {counts.get('exploits',0)} exploits · {counts.get('privesc',0)} privesc "
+          f"· {counts.get('techniques',0)} techniques · {counts.get('playbooks',0)} playbooks "
+          f"· {counts.get('payloads',0)} payloads · {counts.get('scripts',0)} scripts "
+          f"· {counts.get('defense',0)} defensive notes · {counts.get('writeups',0)} writeups")
     print(f"{topics_count} topics · {len(machines)} machines tracked")
     return 0
 
@@ -512,27 +523,40 @@ def cmd_topics(_: list[str]) -> int:
 
 
 def cmd_guide(_: list[str]) -> int:
-    print(bold("Brain quick guide\n"))
-    print(f"  {cyan('brain defense search api'):<34} defensive techniques, tools and playbooks")
+    print(bold("Brain quick guide — offensive and defensive in one place\n"))
+    print("Search everything at once (notes, commands, payloads, scripts, writeups):")
+    print(f"  {cyan('brain search kerberos'):<42} every section, highlighted hits")
+    print(f"  {cyan('brain cmd \"nc -lvnp\"'):<42} fenced command blocks only")
+    print(f"  {cyan('brain search privesc sudo'):<42} scope a search to one section")
+    print()
+    print("Offensive material:")
+    print(f"  {cyan('brain tool nmap'):<42} tool notes and their flags")
+    print(f"  {cyan('brain exploit shadow'):<42} exploit notes")
+    print(f"  {cyan('brain payload reverse-shell'):<42} payload snippets")
+    print(f"  {cyan('brain script broken-brute'):<42} extracted scripts, by case")
+    print(f"  {cyan('brain writeup Billing search meterpreter'):<42} grep inside one writeup")
+    print()
+    print("Defensive material:")
+    print(f"  {cyan('brain defense search api'):<42} ranked techniques, tools, playbooks")
+    print(f"  {cyan('brain defense show api-mass-assignment'):<42} read a defensive note")
+    print(f"  {cyan('brain defense advisory CVE-2021-44228'):<42} remediation details")
+    print(f"  {cyan('brain defense audit'):<42} coverage and link issues")
     print()
     print("If you know the phase:")
-    print(f"  {cyan('brain recon nmap'):<34} port scans and service discovery")
-    print(f"  {cyan('brain enum find'):<34} Linux/Windows enumeration commands")
-    print(f"  {cyan('brain privesc sudo'):<34} local privilege escalation notes")
-    print(f"  {cyan('brain creds password'):<34} credential hunting and cracking")
-    print(f"  {cyan('brain web curl'):<34} HTTP payloads and web exploitation")
+    print(f"  {cyan('brain recon nmap'):<42} port scans and service discovery")
+    print(f"  {cyan('brain enum find'):<42} Linux/Windows enumeration commands")
+    print(f"  {cyan('brain privesc sudo'):<42} local privilege escalation notes")
+    print(f"  {cyan('brain creds password'):<42} credential hunting and cracking")
+    print(f"  {cyan('brain web curl'):<42} HTTP payloads and web exploitation")
     print()
-    print("If you only remember one word:")
-    print(f"  {cyan('brain find nc -lvnp'):<34} search every markdown note")
-    print(f"  {cyan('brain cmd \"find /\"'):<34} search only fenced command blocks")
-    print(f"  {cyan('brain used-on Overwatch'):<34} all notes tagged with one machine")
+    print("If you remember one word:")
+    print(f"  {cyan('brain search \"nc -lvnp\"'):<42} broad search when unsure")
+    print(f"  {cyan('brain used-on Overwatch'):<42} every note tagged with one machine")
+    print(f"  {cyan('brain backrefs nmap'):<42} writeups that link to that note")
+    print(f"  {cyan('brain stats'):<42} counts for every section")
     print()
-    print("If you want the full note:")
-    print(f"  {cyan('brain tool nmap'):<34} show a tool note")
-    print(f"  {cyan('brain exploit shadow'):<34} show a technique note")
-    print(f"  {cyan('brain backrefs nmap'):<34} writeups that link to that note")
-    print()
-    print(dim("Tip: topic aliases work too: enum, docker, db, credenciales, privilegios."))
+    print(dim("Sections: tools, techniques, exploits, payloads, privesc, playbooks, scripts, defense, writeups."))
+    print(dim("Topic aliases work too: enum, docker, db, credenciales, privilegios."))
     return 0
 
 
@@ -630,7 +654,7 @@ def cmd_topic(topic: str, argv: list[str]) -> int:
 
 def cmd_list(argv: list[str]) -> int:
     which = argv[0] if argv else "all"
-    cats = ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads", "writeups") if which == "all" else (which,)
+    cats = ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads", "scripts", "defense", "writeups") if which == "all" else (which,)
     for cat in cats:
         if cat not in DIRS:
             print(red(f"Unknown category: {cat}")); return 2
@@ -704,7 +728,7 @@ def _resolve_file(cat: str, name: str, quiet: bool = False) -> Path | None:
     exact, partials = [], []
     for p in iter_category(cat):
         stem = p.stem.lower()
-        if stem == name_low:
+        if stem == name_low or p.name.lower() == name_low:
             exact.append(p)
         elif name_low in stem:
             partials.append(p)
@@ -793,7 +817,7 @@ def cmd_backrefs(argv: list[str]) -> int:
     target = argv[0]
     # Try to resolve by stem across reusable notes
     p: Path | None = None
-    for cat in ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads"):
+    for cat in ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads", "scripts"):
         p = _resolve_file(cat, target, quiet=True)
         if p:
             break

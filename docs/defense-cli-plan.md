@@ -63,11 +63,18 @@ the wrapper.
 | `brain_core/audit.py` | Validate writeup metadata and report source links |
 | `brain_core/advisories.py` | Fetch and cache public remediation metadata |
 | `brain_core/terminal.py` | Terminal encoding and the existing color options |
-| `brain_core/legacy.py`, `brain_core/legacy_topics.py` | Existing command behavior and topic definitions |
+| `brain_core/legacy.py`, `brain_core/legacy_topics.py` | Unified search over every section, note and script display, topic scopes and back-references |
 
 The [catalog note format](../CONVENTIONS.md#defensive-catalog-notes) describes
 the inputs to the catalog loader. The audit walks `writeups/` recursively
 and groups results by the first directory under that root.
+
+The unified index reads `tools/`, `techniques/`, `exploits/`, `payloads/`,
+`privesc/`, `playbooks/`, `scripts/`, `defense/` and `writeups/`. For `scripts/`
+it indexes Markdown plus the native code extensions and skips the category
+`README.md` files, so counts and search hits refer to code. The writeup index
+walks the whole `writeups/` tree, which covers every platform directory without
+maintaining a list of difficulties.
 
 ## Advisory data and cache
 

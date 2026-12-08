@@ -12,15 +12,27 @@ from .terminal import configure_color
 
 HELP = """Usage: brain [--color=auto|always|never] <command> [args]
 
-  defense search [terms]    Search defensive techniques, tools and playbooks
+  search <terms>            Search every note, command, payload, script and writeup
+  search <section> <terms>  Scope to tools, techniques, exploits, payloads,
+                            privesc, playbooks, scripts, defense or writeups
+  cmd <terms>               Search fenced command blocks only
+  tool|exploit|technique|payload|script|writeup <name>
+                            Read a note or script extract
+  <topic> [keyword]         Search one phase scope (recon, privesc, web, ...)
+  topics                    List every topic scope
+  stats                     Count the notes in every section
+  used-on <machine>         Notes tagged with one machine
+  backrefs <note>           Writeups that link to a note
+  list <section|all>        List the files in a section
+  open <path>               Print or open a note with $EDITOR
+  defense search [terms]    Ranked search over defensive techniques, tools and playbooks
   defense show <id>         Read a catalog note
   defense advisory <CVE>    Show official references and cached remediation data
   defense audit             Report writeup coverage and link issues
   defense check             Validate catalog notes and writeup reports
-  guide                     Show the repository guide
-  topics                    List legacy topic scopes
+  guide                     Show worked examples for both halves
 
-Use brain defense --help or open the README for examples."""
+Use brain guide for examples and open the README for the full map."""
 
 
 def positive_int(value: str) -> int:

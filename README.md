@@ -1,8 +1,25 @@
 # brain
 
-Brain is a local security knowledge base for lab writeups, defensive techniques,
-tool references and review playbooks. Use it to find a control, review the
-evidence behind it or check published remediation details for a CVE.
+Brain is a purple security knowledge base: offensive and defensive material in
+one searchable tree. Use it during an engagement to find a tool, a technique, a
+payload, a script or a playbook, and use the same evidence afterwards to review
+the control, the detection signal and the mitigation.
+
+Both halves share one index, so a single query returns tool notes, techniques,
+exploits, payloads, privilege-escalation references, playbooks, extracted
+scripts, defensive catalog notes and lab writeups.
+
+## What is in the repository
+
+| Half | Sections | What you find |
+|---|---|---|
+| Offensive | `tools/`, `techniques/`, `exploits/`, `payloads/`, `privesc/`, `playbooks/` | Command references, attack technique explanations, exploit walkthroughs, payloads, Linux and Windows privilege escalation, and phase workflows |
+| Offensive | `scripts/` | 39 standalone programs extracted verbatim from the writeups, in their native extension, grouped into 13 functional categories |
+| Offensive | `writeups/` | 103 Hack The Box, OffSec, PortSwigger, TryHackMe and Webverse Labs cases with commands, captures and outcomes |
+| Defensive | `defense/techniques/`, `defense/tools/`, `defense/playbooks/` | Vulnerability classes, trust boundaries, detection signals, mitigations, review procedures and remediation workflows |
+
+Every writeup carries a report block with the defensive references, so the same
+case can be read as an attack record and as a review checklist.
 
 ## Quick start
 
@@ -12,31 +29,76 @@ library. The test workflow uses Python 3.12.
 **PowerShell**
 
 ```powershell
+python brain.py search "kerberos"
 python brain.py defense search "mass assignment"
-python brain.py defense audit
 ```
 
 **Bash**
 
 ```bash
-bash brain defense search "file upload" --type playbook
-bash brain defense audit
+bash brain search "kerberos"
+bash brain defense search "mass assignment"
 ```
 
-The Bash launcher uses `python3` by default. Set `BRAIN_PYTHON` to the path
-of your Python executable when it is installed under a different name or location.
+The Bash launcher uses `python3` by default. Set `BRAIN_PYTHON` to the path of
+your Python executable when it is installed under a different name or location.
 
-## CLI reference
+## Search everything
 
-Use `python brain.py` in PowerShell or `bash brain` in Bash before the commands
-in this table.
+`search` is the purple entry point. It greps every section and prints the
+matching files with highlighted lines, plus the writeups that reference each
+note.
+
+```bash
+bash brain search "nc -lvnp"              # everything: notes, payloads, scripts, writeups
+bash brain search "kerberos"              # AD tooling and technique notes
+bash brain search scripts "reverse shell" # only the extracted scripts
+bash brain search defense "openapi"       # only the defensive catalog
+bash brain cmd "find / -perm -4000"       # only fenced command blocks
+```
+
+Scope a search by naming a section first: `tools`, `techniques`, `exploits`,
+`payloads`, `privesc`, `playbooks`, `scripts`, `defense` or `writeups`.
+
+When you already know the note, open it directly:
+
+```bash
+bash brain tool nmap                      # tool note with its flags
+bash brain technique login-response       # technique note
+bash brain exploit werkzeug               # exploit walkthrough
+bash brain payload php-tcp                # payload snippet
+bash brain script tar-wildcard            # extracted script from a case
+bash brain writeup Billing search meterpreter
+```
+
+Searching by phase uses the topic scopes, which map a workflow stage to the
+relevant tools and exploits:
+
+```bash
+bash brain topics                         # list every scope
+bash brain recon nmap                     # port scans and service discovery
+bash brain privesc sudo                   # local escalation notes
+bash brain web curl                       # HTTP payloads and web exploitation
+```
+
+`used-on` and `backrefs` connect the two directions of the index:
+
+```bash
+bash brain used-on Overwatch              # every note used on one machine
+bash brain backrefs nmap                  # writeups that link to a note
+bash brain stats                          # counts for every section
+```
+
+## Defensive reference
+
+The defensive catalog is curated: each note has typed tags, a summary and a
+References section, and the search ranks title and tag matches above prose.
 
 | Command | Result |
 |---|---|
 | `defense search "OpenAPI" --type tool --json` | Search tool notes and return structured results |
 | `defense search CWE-434 --type technique --limit 5` | Find up to five technique notes by CWE, title or keyword |
 | `defense show api-function-authorization` | Read the Markdown note for a search result ID |
-| `defense show login-query-review` | Review login query, password verification and session checks |
 | `defense advisory CVE-2021-44228` | Show official references and cached remediation details |
 | `defense advisory CVE-2021-44228 --refresh --json` | Refresh public advisory data and return structured results |
 | `defense audit --json` | Report coverage by platform, incomplete sources and historical link issues |
@@ -44,9 +106,9 @@ in this table.
 
 Search accepts multiple terms and identifiers such as `API5:2023`. It ignores
 case and accents, gives title and tag matches more weight than prose, and returns
-up to 20 results by default. Filters include `technique`, `tool` and
-`playbook`. Search exits with 0 for matches, 1 for an empty result and 2 for a
-usage or catalog read error.
+up to 20 results by default. Filters include `technique`, `tool` and `playbook`.
+Search exits with 0 for matches, 1 for an empty result and 2 for a usage or
+catalog read error. `brain search` has no filter flags: name the section instead.
 
 Advisory refresh combines NVD version criteria and CISA KEV information with
 version details from reviewed GitHub advisories. The output shows when each
@@ -91,8 +153,28 @@ web shells, reverse shells, memory corruption and host privilege. Each standalon
 extract is a verbatim copy in its native extension (`.py`, `.js`, `.php`, `.ps1`,
 `.sh`, `.c`, `.sql`, `.asp`), and every category table names the source writeup,
 the language and the role the code played. The inventory holds 39 programs drawn
-from 30 cases (8 December 2026), and each writeup links the extract beside the
-block it came from.
+from 30 cases, and each writeup links the extract beside the block it came from.
+
+From the CLI, `brain search scripts <term>` searches the extracts and
+`brain script <name>` opens one.
+
+## CLI reference
+
+| Command | Result |
+|---|---|
+| `search <terms>` | Search every section: notes, payloads, scripts, defensive catalog and writeups |
+| `search <section> <terms>` | Scope the search to one section |
+| `cmd <terms>` | Search fenced command blocks only |
+| `<topic> [keyword]` | Search one phase scope such as `recon`, `privesc` or `web` |
+| `topics` | List every phase scope |
+| `tool`, `technique`, `exploit`, `payload`, `playbook`, `script`, `writeup` | Open one note, or list the section when no name is given |
+| `list [section\|all]` | List the files in a section |
+| `used-on <machine>` | Notes tagged with one machine |
+| `backrefs <note>` | Writeups that link to a note |
+| `stats` | Counts for every section |
+| `open <path>` | Print or open a note with `$EDITOR` |
+| `defense search\|show\|advisory\|audit\|check` | Defensive catalog commands |
+| `guide` | Worked examples for both halves |
 
 ## Project layout
 
@@ -100,14 +182,24 @@ block it came from.
 |---|---|
 | `writeups/` | Original case material and English report blocks |
 | `scripts/` | Categorized source inventory and verbatim standalone extracts |
+| `tools/` | Tool references grouped by domain |
+| `techniques/` | Offensive technique notes grouped by subject |
+| `exploits/` | Vulnerability and exploit walkthroughs |
+| `payloads/` | Payload references by type |
+| `privesc/` | Linux and Windows privilege-escalation references |
+| `playbooks/` | Phase workflows for an engagement |
 | `defense/techniques/` | Defensive observations and mitigations |
 | `defense/tools/` | Tool references and evidence review workflows |
 | `defense/playbooks/` | Repeatable review and remediation procedures |
 | `brain_core/` | CLI, catalog, writeup audit and advisory cache |
 | `tests/` | Regression tests for ranking, metadata and CLI behavior |
 
-The older reference index uses the top-level notes directories. Its
-`guide`, `topics` and `stats` commands describe that index.
+## Coverage snapshot
+
+Counts from `brain stats` over this checkout on 8 December 2026: 87 tools, 107
+exploits, 39 privilege-escalation notes, 41 techniques, 16 playbooks, 22
+payloads, 39 scripts, 30 defensive catalog notes and 103 writeups. Run the
+command to refresh them.
 
 ## Maintaining the repository
 

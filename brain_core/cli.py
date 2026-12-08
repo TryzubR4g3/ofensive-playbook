@@ -13,8 +13,10 @@ from .terminal import configure_color
 HELP = """Usage: brain [--color=auto|always|never] <command> [args]
 
   search <terms>            Search every note, command, payload, script and writeup
+                            (every word must appear on the same line)
   search <section> <terms>  Scope to tools, techniques, exploits, payloads,
-                            privesc, playbooks, scripts, defense or writeups
+                            privesc, playbooks, scripts, defense, docs or writeups
+  search --json <terms>     Structured results: section, path, matches
   cmd <terms>               Search fenced command blocks only
   tool|exploit|technique|payload|script|writeup <name>
                             Read a note or script extract
@@ -24,6 +26,7 @@ HELP = """Usage: brain [--color=auto|always|never] <command> [args]
   used-on <machine>         Notes tagged with one machine
   backrefs <note>           Writeups that link to a note
   list <section|all>        List the files in a section
+                            (docs is searchable too)
   open <path>               Print or open a note with $EDITOR
   defense search [terms]    Ranked search over defensive techniques, tools and playbooks
   defense show <id>         Read a catalog note

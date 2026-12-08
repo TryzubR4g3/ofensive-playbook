@@ -70,11 +70,20 @@ the inputs to the catalog loader. The audit walks `writeups/` recursively
 and groups results by the first directory under that root.
 
 The unified index reads `tools/`, `techniques/`, `exploits/`, `payloads/`,
-`privesc/`, `playbooks/`, `scripts/`, `defense/` and `writeups/`. For `scripts/`
-it indexes Markdown plus the native code extensions and skips the category
-`README.md` files, so counts and search hits refer to code. The writeup index
-walks the whole `writeups/` tree, which covers every platform directory without
-maintaining a list of difficulties.
+`privesc/`, `playbooks/`, `scripts/`, `defense/`, `docs/` and `writeups/`. For
+`scripts/` it indexes Markdown plus the native code extensions and skips the
+category `README.md` files, so counts and search hits refer to code. The writeup
+index walks the whole `writeups/` tree, which covers every platform directory
+without maintaining a list of difficulties.
+
+A query is split into whitespace-separated terms and a line matches only when
+every term appears in it. Results are grouped per file, ranked by file-name
+match, exact phrase and match density, and each header carries a coloured
+section badge. `--json` returns the same data as structured records. Section
+names before the query scope the search and can be repeated.
+
+Back-references are derived with a single token pass over `writeups/` rather
+than comparing every note name against every line.
 
 ## Advisory data and cache
 

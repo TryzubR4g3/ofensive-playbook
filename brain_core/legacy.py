@@ -15,11 +15,13 @@ Usage
   brain defense --help           Browse defensive techniques, tools and advisories.
 
   brain find <query>             Beginner-friendly alias for `search`.
-  brain search <query>           Case-insensitive grep across every note,
-                                 script and writeup, including defense/.
+  brain search <query>           Case-insensitive search across every note,
+                                 script and writeup. Every word must appear
+                                 on the line: `kerberos asrep` is an AND.
   brain search <cat> <query>     Scope to one section: tools, techniques,
                                  exploits, payloads, privesc, playbooks,
-                                 scripts, defense, writeups.
+                                 scripts, defense, docs, writeups.
+  brain search --json <query>    Machine-readable results (section, path, matches).
   brain cmd    <query>           Grep inside fenced ``` code blocks only.
                                  Lines below `Command:`, `CLI:` or
                                  `<!-- brain:command -->` also count.
@@ -32,7 +34,7 @@ Usage
   brain writeup   <name> search <kw>    Search keyword inside a writeup.
   brain payload   [name]                Show a payload/snippet note (or list all).
   brain script    [name]                Show a script extract (or list all).
-  brain list    [tools|exploits|payloads|scripts|defense|writeups|all]
+  brain list    [tools|exploits|payloads|scripts|defense|docs|writeups|all]
 
   brain used-on <Machine>        Every note tagged "Used on: <Machine>".
   brain backrefs <note>          Every writeup that links to <note>.
@@ -55,6 +57,9 @@ Examples
   brain web curl                              # curl usage in web exploits
   brain ad kerberos                           # AD/Kerberos-specific commands
   brain find "nc -lvnp"                       # broad search when unsure
+  brain find "kerberos asrep"                 # both words on the same line
+  brain find scripts "reverse shell"          # one section only
+  brain find --json kerberos | jq .           # structured results
   brain cmd "find /"                          # command-block-only search
   brain tool metasploit search route          # search 'route' inside metasploit.md
   brain exploit eternalblue search nmap       # search inside a specific exploit note
@@ -62,6 +67,7 @@ Examples
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -71,7 +77,20 @@ from typing import Iterable, NamedTuple
 
 from . import ROOT
 from .legacy_topics import TOPIC_ALIASES, TOPICS
-from .terminal import blue, bold, cyan, dim, green, red, yellow
+from .terminal import (
+    blue,
+    bold,
+    bright_blue,
+    bright_cyan,
+    bright_green,
+    bright_magenta,
+    cyan,
+    dim,
+    green,
+    magenta,
+    red,
+    yellow,
+)
 
 DIRS = {
     "tools":    [ROOT / "tools"],
@@ -82,14 +101,65 @@ DIRS = {
     "payloads": [ROOT / "payloads"],
     "scripts":  [ROOT / "scripts"],
     "defense":  [ROOT / "defense"],
+    "docs":     [ROOT / "docs"],
     "writeups": [ROOT / "writeups"],
 }
 
 SEARCH_PREVIEW_LIMIT = 8
 
+# Each section keeps one colour everywhere it appears: badges, lists and stats.
+SECTION_STYLES = {
+    "tools": cyan,
+    "techniques": blue,
+    "exploits": red,
+    "payloads": magenta,
+    "privesc": yellow,
+    "playbooks": green,
+    "scripts": bright_magenta,
+    "defense": bright_green,
+    "docs": bright_cyan,
+    "writeups": bright_blue,
+}
 
-def _safe_regex(query: str) -> re.Pattern:
-    return re.compile(re.escape(query), re.IGNORECASE)
+CATEGORY_ORDER = {cat: i for i, cat in enumerate(SECTION_STYLES)}
+
+
+def _section_badge(cat: str) -> str:
+    return SECTION_STYLES.get(cat, cyan)(f"[{cat}]")
+
+
+class Terms:
+    """Query matcher where every whitespace-separated term must appear.
+
+    Multi-word queries behave like a search box: `kerberos asrep` returns lines
+    that mention both terms, in any order and any case. The pattern highlights
+    every term, longest first so `nc -lvnp` highlights the whole flag.
+    """
+
+    def __init__(self, query: str):
+        self.query = query.strip()
+        self.terms = [t for t in self.query.split() if t] or [self.query]
+        self.pattern = re.compile(
+            "|".join(re.escape(t) for t in sorted(self.terms, key=len, reverse=True)),
+            re.IGNORECASE,
+        )
+
+    def matches(self, line: str) -> bool:
+        low = line.lower()
+        return all(term.lower() in low for term in self.terms)
+
+    def is_phrase(self, line: str) -> bool:
+        return bool(self.query) and self.query.lower() in line.lower()
+
+
+def _line_matches(line: str, matcher: "Terms | re.Pattern") -> bool:
+    if isinstance(matcher, Terms):
+        return matcher.matches(line)
+    return bool(matcher.search(line))
+
+
+def _pattern_of(matcher: "Terms | re.Pattern") -> re.Pattern:
+    return matcher.pattern if isinstance(matcher, Terms) else matcher
 
 
 def _shorten(text: str, width: int = 140) -> str:
@@ -245,6 +315,7 @@ CATEGORY_COMMANDS = {
     "privesc": "privesc",
     "script": "scripts", "scripts": "scripts",
     "defense": "defense", "defensive": "defense",
+    "doc": "docs", "docs": "docs", "documentation": "docs",
     "writeup": "writeups", "writeups": "writeups",
 }
 
@@ -284,7 +355,7 @@ def iter_category(cat: str) -> Iterable[Path]:
                 yield p
 
 def iter_all() -> Iterable[tuple[str, Path]]:
-    for cat in ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads", "scripts", "defense", "writeups"):
+    for cat in ("tools", "techniques", "exploits", "payloads", "privesc", "playbooks", "scripts", "defense", "docs", "writeups"):
         for p in iter_category(cat):
             yield cat, p
 
@@ -422,7 +493,17 @@ def topic_files(name: str) -> list[Path]:
 
 # ---- Back-references ----
 
+_LINK_TOKEN = re.compile(
+    r"[\w./\\-]+\.(?:md|py|sh|ps1|c|php|js|sql|asp|txt)\b", re.IGNORECASE
+)
+
+
 def _build_backref_index() -> dict[str, list[tuple[Path, int, str]]]:
+    """Map reusable note file names to the writeup lines that link to them.
+
+    One regex pass per writeup line keeps this linear; the previous version
+    compared every note name against every line.
+    """
     note_names = {
         p.name
         for cat in ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads", "scripts")
@@ -431,10 +512,12 @@ def _build_backref_index() -> dict[str, list[tuple[Path, int, str]]]:
     index: dict[str, list[tuple[Path, int, str]]] = {name: [] for name in note_names}
     for p in iter_category("writeups"):
         for i, line in enumerate(read_text(p).splitlines(), 1):
-            stripped = line.strip()
-            for name in note_names:
-                if name in line:
-                    index[name].append((p, i, stripped))
+            linked = {
+                m.group(0).replace("\\", "/").rsplit("/", 1)[-1]
+                for m in _LINK_TOKEN.finditer(line)
+            }
+            for name in linked & note_names:
+                index[name].append((p, i, line.strip()))
     return index
 
 
@@ -447,20 +530,20 @@ def backrefs(target: Path) -> list[tuple[Path, int, str]]:
 
 # ---- Search primitives ----
 
-def _grep_file(p: Path, pat: re.Pattern, code_only: bool = False) -> list[tuple[int, str, bool, str | None]]:
+def _grep_file(p: Path, matcher: "Terms | re.Pattern", code_only: bool = False) -> list[tuple[int, str, bool, str | None]]:
     # Plain-text payload lists and standalone scripts: every line is code.
     if p.suffix != ".md":
         hits = []
         for i, line in enumerate(read_text(p).splitlines(), 1):
             line = line.rstrip()
-            if line and pat.search(line):
+            if line and _line_matches(line, matcher):
                 hits.append((i, line, True, None))
         return hits
     hits: list[tuple[int, str, bool, str | None]] = []
     for hit in scan_markdown(p):
         if code_only and not hit.in_code:
             continue
-        if pat.search(hit.text):
+        if _line_matches(hit.text, matcher):
             hits.append((hit.lineno, hit.text, hit.in_code, hit.platform))
     hits.sort(key=lambda x: (not x[2], x[0]))
     return hits
@@ -474,13 +557,13 @@ def _looks_command_like(query: str) -> bool:
     return bool(token and token in command_prefixes())
 
 
-def _topic_hits(p: Path, pat: re.Pattern, query: str) -> list[tuple[int, str, str | None]]:
+def _topic_hits(p: Path, matcher: "Terms | re.Pattern", query: str) -> list[tuple[int, str, str | None]]:
     scanned = scan_markdown(p)
     if not scanned:
         return []
 
-    code_hits = [(h.lineno, h.text, h.platform) for h in scanned if h.in_code and pat.search(h.text)]
-    prose_hits = [(h.lineno, h.text, None) for h in scanned if not h.in_code and pat.search(h.text)]
+    code_hits = [(h.lineno, h.text, h.platform) for h in scanned if h.in_code and _line_matches(h.text, matcher)]
+    prose_hits = [(h.lineno, h.text, None) for h in scanned if not h.in_code and _line_matches(h.text, matcher)]
 
     if _looks_command_like(query):
         return code_hits
@@ -505,11 +588,19 @@ def cmd_stats(argv: list[str]) -> int:
                     if m:
                         for mac in m.group(1).split(","):
                             machines.add(mac.strip())
-    print(f"{counts.get('tools',0)} tools · {counts.get('exploits',0)} exploits · {counts.get('privesc',0)} privesc "
-          f"· {counts.get('techniques',0)} techniques · {counts.get('playbooks',0)} playbooks "
-          f"· {counts.get('payloads',0)} payloads · {counts.get('scripts',0)} scripts "
-          f"· {counts.get('defense',0)} defensive notes · {counts.get('writeups',0)} writeups")
-    print(f"{topics_count} topics · {len(machines)} machines tracked")
+    parts = (
+        ("tools", "tools"),
+        ("exploits", "exploits"),
+        ("privesc", "privesc"),
+        ("techniques", "techniques"),
+        ("playbooks", "playbooks"),
+        ("payloads", "payloads"),
+        ("scripts", "scripts"),
+        ("defense", "defensive notes"),
+        ("writeups", "writeups"),
+    )
+    print(" · ".join(f"{SECTION_STYLES[cat](str(counts.get(cat, 0)))} {dim(label)}" for cat, label in parts))
+    print(f"{bold(str(topics_count))} {dim('topics')} · {bold(str(len(machines)))} {dim('machines tracked')}")
     return 0
 
 def cmd_topics(_: list[str]) -> int:
@@ -525,9 +616,12 @@ def cmd_topics(_: list[str]) -> int:
 def cmd_guide(_: list[str]) -> int:
     print(bold("Brain quick guide — offensive and defensive in one place\n"))
     print("Search everything at once (notes, commands, payloads, scripts, writeups):")
-    print(f"  {cyan('brain search kerberos'):<42} every section, highlighted hits")
+    print(f"  {cyan('brain search kerberos'):<42} every section, best match first")
+    print(f"  {cyan('brain search kerberos asrep'):<42} every word on the same line")
+    print(f"  {cyan('brain search scripts reverse'):<42} scope a search to one section")
+    print(f"  {cyan('brain search tools exploits kerberos'):<42} several sections at once")
+    print(f"  {cyan('brain search --json kerberos'):<42} structured output for scripts")
     print(f"  {cyan('brain cmd \"nc -lvnp\"'):<42} fenced command blocks only")
-    print(f"  {cyan('brain search privesc sudo'):<42} scope a search to one section")
     print()
     print("Offensive material:")
     print(f"  {cyan('brain tool nmap'):<42} tool notes and their flags")
@@ -555,7 +649,7 @@ def cmd_guide(_: list[str]) -> int:
     print(f"  {cyan('brain backrefs nmap'):<42} writeups that link to that note")
     print(f"  {cyan('brain stats'):<42} counts for every section")
     print()
-    print(dim("Sections: tools, techniques, exploits, payloads, privesc, playbooks, scripts, defense, writeups."))
+    print(dim("Sections: tools, techniques, exploits, payloads, privesc, playbooks, scripts, defense, docs, writeups."))
     print(dim("Topic aliases work too: enum, docker, db, credenciales, privilegios."))
     return 0
 
@@ -607,10 +701,11 @@ def cmd_topic(topic: str, argv: list[str]) -> int:
         return 0
     # Keyword grep within topic
     query = " ".join(argv)
-    pat = re.compile(re.escape(query), re.IGNORECASE)
+    terms = Terms(query)
+    pat = terms.pattern
     total = 0
     for p in files:
-        hits = _topic_hits(p, pat, query)
+        hits = _topic_hits(p, terms, query)
         if not hits:
             continue
         total += len(hits)
@@ -654,21 +749,45 @@ def cmd_topic(topic: str, argv: list[str]) -> int:
 
 def cmd_list(argv: list[str]) -> int:
     which = argv[0] if argv else "all"
-    cats = ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads", "scripts", "defense", "writeups") if which == "all" else (which,)
+    cats = tuple(CATEGORY_ORDER) if which == "all" else (which,)
     for cat in cats:
         if cat not in DIRS:
             print(red(f"Unknown category: {cat}")); return 2
-        print(bold(f"\n== {cat} =="))
-        for p in iter_category(cat):
+        files = list(iter_category(cat))
+        print("\n" + bold("==") + " " + SECTION_STYLES.get(cat, cyan)(cat)
+              + dim(f" ({len(files)})") + " " + bold("=="))
+        for p in files:
             print(f"  {cyan(p.stem)}  {dim('('+relpath(p)+')')}")
     return 0
 
 
-def cmd_search(argv: list[str], code_only: bool = False) -> int:
-    if not argv:
-        print(red("usage: brain search [category|commands] <query>")); return 2
+def _result_header(cat: str, path: str, count: int) -> str:
+    """Rule with a coloured section badge, the path and the match count."""
+    plural = "match" if count == 1 else "matches"
+    plain = f" [{cat}] {path}  ({count} {plural}) "
+    styled = f" {_section_badge(cat)} {bold(path)}  {dim(f'({count} {plural})')} "
+    return dim("--") + styled + dim("-" * max(2, 78 - len(plain) - 2))
 
-    target_cat = None
+
+def _result_score(cat: str, p: Path, hits: list, terms: Terms) -> int:
+    """Best matches first: file name, then exact phrase, then density."""
+    score = min(len(hits), 25)
+    if any(term.lower() in p.stem.lower() for term in terms.terms):
+        score += 100
+    if any(terms.is_phrase(line) for _, line, *_ in hits):
+        score += 40
+    return score
+
+
+def cmd_search(argv: list[str], code_only: bool = False) -> int:
+    argv = list(argv)
+    json_out = "--json" in argv
+    if json_out:
+        argv = [a for a in argv if a != "--json"]
+    if not argv:
+        print(red("usage: brain search [category|commands] [--json] <query>")); return 2
+
+    target_cats: set[str] = set()
 
     while argv and len(argv) > 1:
         first = argv[0].lower()
@@ -676,37 +795,69 @@ def cmd_search(argv: list[str], code_only: bool = False) -> int:
             code_only = True
             argv = argv[1:]
         elif first in SEARCH_CATEGORY_ALIASES:
-            target_cat = SEARCH_CATEGORY_ALIASES[first]
+            target_cats.add(SEARCH_CATEGORY_ALIASES[first])
             argv = argv[1:]
         else:
             break
 
     query = " ".join(argv).strip()
     if not query:
-        print(red("usage: brain search [category|commands] <query>")); return 2
+        print(red("usage: brain search [category|commands] [--json] <query>")); return 2
 
-    pat = _safe_regex(query)
+    terms = Terms(query)
+    results: list[tuple[str, Path, list]] = []
     total = 0
-    files_with_hits = 0
     for cat, p in iter_all():
-        if target_cat and cat != target_cat:
+        if target_cats and cat not in target_cats:
             continue
-        hits = _grep_file(p, pat, code_only=code_only)
-        if not hits:
-            continue
-        files_with_hits += 1
-        total += len(hits)
-        header = f"{relpath(p)}  ({len(hits)} match{'es' if len(hits) != 1 else ''})"
+        hits = _grep_file(p, terms, code_only=code_only)
+        if hits:
+            results.append((cat, p, hits))
+            total += len(hits)
+
+    if json_out:
+        payload = {
+            "query": query,
+            "terms": terms.terms,
+            "scope": sorted(target_cats) or "all",
+            "code_only": code_only,
+            "total": total,
+            "files": [
+                {
+                    "section": cat,
+                    "path": relpath(p).replace("\\", "/"),
+                    "matches": [
+                        {"line": i, "text": line, "code": in_code, "platform": platform}
+                        for i, line, in_code, platform in hits
+                    ],
+                }
+                for cat, p, hits in results
+            ],
+        }
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        return 0
+
+    if not results:
+        scope = "sections " + ", ".join(sorted(target_cats)) if target_cats else "any section"
+        kind = "command lines" if code_only else "text"
+        print(dim(f"(no {kind} matches for '{query}' in {scope})"))
+        if len(terms.terms) > 1:
+            print(dim(f"  every term must appear on one line - try: brain search {terms.terms[0]}"))
+        print(dim("  sections: brain list all  ·  phases: brain topics  ·  examples: brain guide"))
+        return 0
+
+    ranked = sorted(
+        results,
+        key=lambda r: (-_result_score(r[0], r[1], r[2], terms), CATEGORY_ORDER.get(r[0], 99), relpath(r[1])),
+    )
+    for cat, p, hits in ranked:
         print()
-        print(_separator(header))
-        shown = 0
-        for i, line, in_code, platform in hits:
-            if shown >= SEARCH_PREVIEW_LIMIT:
-                print(dim(f"  ... (+{len(hits) - SEARCH_PREVIEW_LIMIT} more - run: brain open {relpath(p)})"))
-                break
-            print(_format_hit_line(i, line, pat, command_hint=code_only, platform=platform))
-            shown += 1
-        if cat in ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads"):
+        print(_result_header(cat, relpath(p), len(hits)))
+        for i, line, in_code, platform in hits[:SEARCH_PREVIEW_LIMIT]:
+            print(_format_hit_line(i, line, terms.pattern, command_hint=code_only, platform=platform))
+        if len(hits) > SEARCH_PREVIEW_LIMIT:
+            print(dim(f"  ... (+{len(hits) - SEARCH_PREVIEW_LIMIT} more - run: brain open {relpath(p)})"))
+        if cat in ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads", "scripts"):
             refs = backrefs(p)
             if refs:
                 print(dim("  referenced by:"))
@@ -714,12 +865,7 @@ def cmd_search(argv: list[str], code_only: bool = False) -> int:
                     print(f"    {blue(relpath(rp))}:{rl}  {dim(_shorten(rline, 100))}")
                 if len(refs) > 5:
                     print(dim(f"    ... (+{len(refs) - 5} more - run: brain backrefs {p.stem})"))
-    if total == 0:
-        scope = target_cat if target_cat else "all files"
-        kind = "commands" if code_only else "text"
-        print(dim(f"(no {kind} matches for '{query}' in {scope})"))
-    else:
-        print(dim(f"\n{total} match(es) across {files_with_hits} file(s)"))
+    print(dim(f"\n{total} match(es) across {len(ranked)} file(s)"))
     return 0
 
 
@@ -752,8 +898,9 @@ def _cmd_file_search(p: Path, query: str) -> int:
     query = query.strip()
     if not query:
         print(red("usage: brain <category> <name> search <query>")); return 2
-    pat = _safe_regex(query)
-    hits = _grep_file(p, pat, code_only=False)
+    terms = Terms(query)
+    pat = terms.pattern
+    hits = _grep_file(p, terms, code_only=False)
     if not hits:
         print(dim(f"(no matches for '{query}' in {relpath(p)})"))
         print(dim(f"Try broader: brain search {query}"))

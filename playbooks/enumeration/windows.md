@@ -242,7 +242,7 @@ Look for `nssm.exe` in service PathName — NSSM wraps non-service binaries as W
 ```powershell
 Get-WmiObject win32_service | Where { $_.PathName -match 'nssm' }
 ```
-See [nssm-service-abuse.md](../privesc-windows/nssm-service-abuse.md).
+See [nssm-service-abuse.md](../../privesc/windows/nssm-service-abuse.md).
 
 ---
 
@@ -366,11 +366,11 @@ Avoid log clearing on HTB/THM boxes — it is not necessary and is loud / noisy 
 ---
 
 ## Related
-- [Linux enumeration playbook](linux-enumeration.md)
-- [SMB enumeration playbook](../ad/smb-enumeration.md)
-- [Binary credential hunting](../creds/binary-credential-hunting.md)
-- [Shadow Credentials](../ad/shadow-credentials.md)
-- [AS-REP Roast & Kerberoast](../ad/kerberos-roasting.md)
-- [NSSM-wrapped service abuse](../privesc-windows/nssm-service-abuse.md)
+- [Linux enumeration playbook](linux.md)
+- [SMB enumeration playbook](smb.md)
+- [Binary credential hunting](../../techniques/creds/binary-credential-hunting.md)
+- [Shadow Credentials](../../exploits/ad/shadow-credentials.md)
+- [AS-REP Roast & Kerberoast](../../exploits/ad/kerberos-roasting.md)
+- [NSSM-wrapped service abuse](../../privesc/windows/nssm-service-abuse.md)
 
 

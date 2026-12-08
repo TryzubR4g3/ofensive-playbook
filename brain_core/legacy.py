@@ -76,6 +76,7 @@ from pathlib import Path
 from typing import Iterable, NamedTuple
 
 from . import ROOT
+from .aliases import canonical as canonical_alias, key as name_key, suggestions as name_suggestions
 from .legacy_topics import TOPIC_ALIASES, TOPICS
 from .terminal import (
     blue,
@@ -779,13 +780,71 @@ def _result_score(cat: str, p: Path, hits: list, terms: Terms) -> int:
     return score
 
 
+def _context_option(argv: list[str]) -> tuple[list[str], int, int]:
+    """Strip -A/-B/-C from argv and return the remaining words and context."""
+    cleaned: list[str] = []
+    before = after = 0
+    index = 0
+    while index < len(argv):
+        arg = argv[index]
+        value = None
+        if arg in {"-A", "--after-context", "-B", "--before-context", "-C", "--context"}:
+            if index + 1 >= len(argv) or not argv[index + 1].isdigit():
+                raise ValueError(f"{arg} expects a line count")
+            value = int(argv[index + 1])
+            index += 2
+        elif arg.startswith("--context=") and arg.split("=", 1)[1].isdigit():
+            value = int(arg.split("=", 1)[1])
+            index += 1
+        elif len(arg) == 3 and arg[:2] in {"-A", "-B", "-C"} and arg[2].isdigit():
+            value = int(arg[2])
+            index += 1
+        else:
+            cleaned.append(arg)
+            index += 1
+            continue
+        if arg.startswith(("-A", "--after")):
+            after = value
+        elif arg.startswith(("-B", "--before")):
+            before = value
+        else:
+            before = after = value
+    return cleaned, before, after
+
+
+def _print_hits_with_context(
+    p: Path, hits: list, terms: Terms, code_only: bool, before: int, after: int
+) -> None:
+    """Print each hit with its surrounding lines, without repeating a line."""
+    lines = read_text(p).splitlines()
+    preview = hits[:SEARCH_PREVIEW_LIMIT]
+    hit_by_line = {number: hit for number, *rest in preview for hit in [(number, *rest)]}
+    window: dict[int, bool] = {}
+    for number, *_ in preview:
+        start = max(1, number - before)
+        end = min(len(lines), number + after)
+        for context_line in range(start, end + 1):
+            window.setdefault(context_line, context_line in hit_by_line)
+    for number in sorted(window):
+        if window[number]:
+            _, line, in_code, platform = hit_by_line[number]
+            print(_format_hit_line(number, line, terms.pattern, command_hint=code_only, platform=platform))
+        else:
+            print(dim(f"  {str(number).rjust(5)}  {_shorten(lines[number - 1].rstrip())}"))
+
+
 def cmd_search(argv: list[str], code_only: bool = False) -> int:
     argv = list(argv)
     json_out = "--json" in argv
     if json_out:
         argv = [a for a in argv if a != "--json"]
+    try:
+        argv, before, after = _context_option(argv)
+    except ValueError as error:
+        print(red(f"error: {error}"))
+        return 2
     if not argv:
-        print(red("usage: brain search [category|commands] [--json] <query>")); return 2
+        print(red("usage: brain search [category|commands] [--json] [-C N] <query>")); return 2
 
     target_cats: set[str] = set()
 
@@ -802,7 +861,7 @@ def cmd_search(argv: list[str], code_only: bool = False) -> int:
 
     query = " ".join(argv).strip()
     if not query:
-        print(red("usage: brain search [category|commands] [--json] <query>")); return 2
+        print(red("usage: brain search [category|commands] [--json] [-C N] <query>")); return 2
 
     terms = Terms(query)
     results: list[tuple[str, Path, list]] = []
@@ -816,20 +875,30 @@ def cmd_search(argv: list[str], code_only: bool = False) -> int:
             total += len(hits)
 
     if json_out:
+        def match_record(path: Path, number, line, in_code, platform):
+            record = {"line": number, "text": line, "code": in_code, "platform": platform}
+            if before or after:
+                lines = read_text(path).splitlines()
+                record["before"] = [
+                    lines[i - 1] for i in range(max(1, number - before), number)
+                ]
+                record["after"] = [
+                    lines[i - 1] for i in range(number + 1, min(len(lines), number + after) + 1)
+                ]
+            return record
+
         payload = {
             "query": query,
             "terms": terms.terms,
             "scope": sorted(target_cats) or "all",
             "code_only": code_only,
+            "context": {"before": before, "after": after},
             "total": total,
             "files": [
                 {
                     "section": cat,
                     "path": relpath(p).replace("\\", "/"),
-                    "matches": [
-                        {"line": i, "text": line, "code": in_code, "platform": platform}
-                        for i, line, in_code, platform in hits
-                    ],
+                    "matches": [match_record(p, *hit) for hit in hits],
                 }
                 for cat, p, hits in results
             ],
@@ -843,6 +912,9 @@ def cmd_search(argv: list[str], code_only: bool = False) -> int:
         print(dim(f"(no {kind} matches for '{query}' in {scope})"))
         if len(terms.terms) > 1:
             print(dim(f"  every term must appear on one line - try: brain search {terms.terms[0]}"))
+        hints = name_suggestions(query, (p.stem for _, p in iter_all()))
+        if hints:
+            print(dim("  quizá: " + " · ".join(f"brain search {hint}" for hint in hints)))
         print(dim("  sections: brain list all  ·  phases: brain topics  ·  examples: brain guide"))
         return 0
 
@@ -853,8 +925,11 @@ def cmd_search(argv: list[str], code_only: bool = False) -> int:
     for cat, p, hits in ranked:
         print()
         print(_result_header(cat, relpath(p), len(hits)))
-        for i, line, in_code, platform in hits[:SEARCH_PREVIEW_LIMIT]:
-            print(_format_hit_line(i, line, terms.pattern, command_hint=code_only, platform=platform))
+        if before or after:
+            _print_hits_with_context(p, hits, terms, code_only, before, after)
+        else:
+            for i, line, in_code, platform in hits[:SEARCH_PREVIEW_LIMIT]:
+                print(_format_hit_line(i, line, terms.pattern, command_hint=code_only, platform=platform))
         if len(hits) > SEARCH_PREVIEW_LIMIT:
             print(dim(f"  ... (+{len(hits) - SEARCH_PREVIEW_LIMIT} more - run: brain open {relpath(p)})"))
         if cat in ("tools", "exploits", "privesc", "playbooks", "techniques", "payloads", "scripts"):
@@ -870,13 +945,14 @@ def cmd_search(argv: list[str], code_only: bool = False) -> int:
 
 
 def _resolve_file(cat: str, name: str, quiet: bool = False) -> Path | None:
-    name_low = name.lower()
+    wanted = name_key(name)
     exact, partials = [], []
-    for p in iter_category(cat):
-        stem = p.stem.lower()
-        if stem == name_low or p.name.lower() == name_low:
+    files = list(iter_category(cat))
+    for p in files:
+        stem = name_key(p.stem)
+        if stem == wanted or name_key(p.name) == wanted:
             exact.append(p)
-        elif name_low in stem:
+        elif wanted and wanted in stem:
             partials.append(p)
     if exact:
         return exact[0]
@@ -887,9 +963,24 @@ def _resolve_file(cat: str, name: str, quiet: bool = False) -> Path | None:
             print(yellow(f"Ambiguous '{name}'. Candidates:"))
             for p in partials:
                 print(f"  {relpath(p)}")
+            hints = name_suggestions(name, (p.stem for p in partials))
+            if hints:
+                print(dim("  quizá: " + " · ".join(hints)))
         return None
+    alias = canonical_alias(name)
+    if alias != name:
+        alias_key = name_key(alias)
+        alias_exact = [p for p in files if name_key(p.stem) == alias_key]
+        if alias_exact:
+            return alias_exact[0]
+        alias_partial = [p for p in files if alias_key in name_key(p.stem)]
+        if len(alias_partial) == 1:
+            return alias_partial[0]
     if not quiet:
         print(red(f"No {cat[:-1]} matching '{name}'."))
+        hints = name_suggestions(name, (p.stem for p in files))
+        if hints:
+            print(dim("  quizá: " + " · ".join(hints)))
     return None
 
 
@@ -958,6 +1049,43 @@ def cmd_used_on(argv: list[str]) -> int:
     return 0
 
 
+def cmd_orphans(argv: list[str]) -> int:
+    """List reference notes that no Markdown file links to."""
+    from .links import NOTE_SECTIONS, orphan_counts, orphan_notes
+
+    argv = list(argv)
+    json_out = "--json" in argv
+    argv = [a for a in argv if a != "--json"]
+    section = None
+    if argv:
+        if argv[0] == "--section" and len(argv) > 1:
+            section = argv[1]
+        elif argv[0].startswith("--section="):
+            section = argv[0].split("=", 1)[1]
+        else:
+            print(red("usage: brain orphans [--json] [--section tools|techniques|...]")); return 2
+    if section and section not in NOTE_SECTIONS:
+        print(red(f"Unknown section: {section}")); return 2
+
+    items = orphan_notes(ROOT, section)
+    counts = orphan_counts(items)
+    if json_out:
+        print(json.dumps({"counts": counts, "orphans": items}, indent=2, ensure_ascii=False))
+        return 0
+    if not items:
+        print(dim("(every note has an inbound link)"))
+        return 0
+    for name in NOTE_SECTIONS:
+        group = [item for item in items if item["section"] == name]
+        if not group:
+            continue
+        print("\n" + _section_badge(name) + dim(f"  {len(group)} orphan(s)"))
+        for item in group:
+            print(f"  {cyan(item['path'])}  {dim(item['title'])}")
+    print(dim(f"\n{len(items)} note(s) with no inbound link. Add them to a writeup or a Related section."))
+    return 0
+
+
 def cmd_backrefs(argv: list[str]) -> int:
     if not argv:
         print(red("usage: brain backrefs <note-name-or-path>")); return 2
@@ -1022,6 +1150,7 @@ FIXED_COMMANDS = {
     "cmd":      lambda a: cmd_search(a, code_only=True),
     "list":     cmd_list,
     "used-on":  cmd_used_on,
+    "orphans":  cmd_orphans,
     "backrefs": cmd_backrefs,
     "open":     cmd_open,
     "help":     lambda a: (print(__doc__) or 0),

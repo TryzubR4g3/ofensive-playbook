@@ -240,7 +240,7 @@ DevDrop   READ, WRITE   VS Code extensions share — approved .vsix packages (VS
 ---
 
 ## Create a malicious .vsix extension
-Full technique: [Malicious VSIX extension RCE](../../../exploits/ad/malicious-vsix-extension-rce.md). Payload reference: [PowerShell reverse shell](../../../payloads/reverse-shells/powershell-tcp.md).
+Full technique: [Malicious VSIX extension RCE](../../../exploits/ad/malicious-vsix-extension-rce.md). Payload reference: [reverse-shell payloads](../../../payloads/reverse-shells/).
 
 ```bash
 mkdir evil-ext && cd evil-ext
@@ -462,4 +462,4 @@ type C:\Users\max.palmer\Desktop\root.txt
 - [Malicious VSIX extension RCE](../../../exploits/ad/malicious-vsix-extension-rce.md)
 - [BadSuccessor dMSA abuse](../../../exploits/ad/badsuccessor-dmsa.md)
 - [VM snapshot credential dump](../../../exploits/windows/vm-snapshot-credential-dump.md)
-- [PowerShell reverse shell](../../../payloads/reverse-shells/powershell-tcp.md)
+- [reverse-shell payloads](../../../payloads/reverse-shells/)

@@ -41,7 +41,7 @@ Do not store host credentials inside containers, use a secrets manager, and scop
 
 ## Related
 
-- [docker-container-enumeration.md](docker-container-enumeration.md)
-- [../enumeration/linux-enumeration.md](../enumeration/linux-enumeration.md)
+- [docker-container-enumeration.md](docker-enumeration.md)
+- [../enumeration/linux-enumeration.md](../../playbooks/enumeration/linux.md)
 
 

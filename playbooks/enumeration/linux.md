@@ -89,7 +89,7 @@ for p in 22 80 2375 2376 5985 5986 6443 8080 10250; do
 done       # [USED — ohmyweb]
 ```
 
-> Full container-from-the-inside checklist (capabilities decoded, mount inspection, breakout primitives by capability, sibling-container scan, the Docker socket pay-off): see [docker-container-enumeration.md](../container/docker-container-enumeration.md).
+> Full container-from-the-inside checklist (capabilities decoded, mount inspection, breakout primitives by capability, sibling-container scan, the Docker socket pay-off): see [docker-container-enumeration.md](../../techniques/container/docker-enumeration.md).
 
 ## 3. User & Privileges
 
@@ -130,7 +130,7 @@ find /etc/systemd /lib/systemd -writable -ls 2>/dev/null
 systemctl list-unit-files --state=enabled | head
 ```
 
-A NOPASSWD `systemctl` rule, a writable unit-file path, or membership in `wheel`/`systemd` group all map to a one-shot root primitive. Drop a `Type=oneshot ExecStart=/bin/bash -c "chmod +s /bin/bash"` unit and `systemctl enable /tmp/<unit>.service && systemctl start <unit>`. See [systemd-service-privesc.md](../privesc-linux/systemd-service-privesc.md).
+A NOPASSWD `systemctl` rule, a writable unit-file path, or membership in `wheel`/`systemd` group all map to a one-shot root primitive. Drop a `Type=oneshot ExecStart=/bin/bash -c "chmod +s /bin/bash"` unit and `systemctl enable /tmp/<unit>.service && systemctl start <unit>`. See [systemd-service-privesc.md](../../privesc/linux/systemd-service-privesc.md).
 
 ## 4. Password & Credential Hunting with `find`
 
@@ -219,7 +219,7 @@ tail -f /var/log/syslog | grep -i cron       # [USED — bsidesgtdevelpy]
 systemctl list-timers --all
 ```
 
-For every cron line that runs as root, ask: who owns the script Is it writable by me / a group I'm in Does the script call another (`bash run.sh`) Does it use a wildcard glob over a dir I can write to See [cron-script-abuse.md](../privesc-linux/cron-script-abuse.md).
+For every cron line that runs as root, ask: who owns the script Is it writable by me / a group I'm in Does the script call another (`bash run.sh`) Does it use a wildcard glob over a dir I can write to See [cron-script-abuse.md](../../privesc/linux/cron-script-abuse.md).
 
 Follow the leads — a cron that transfers data over HTTP is the CCTV credential-sniffing chain (see `tcpdump-credential-sniffing.md`).
 

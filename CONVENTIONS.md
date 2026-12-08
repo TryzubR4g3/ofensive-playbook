@@ -50,6 +50,29 @@ Link the relevant offensive analysis under `techniques/` from the visible lab
 record. Explain what the evidence revealed, why it mattered, and what outcome
 the case reached.
 
+## Relative links
+
+Resolve every relative Markdown link against the directory of the file that
+contains it. Count the `../` segments from that file, not from the repository
+root or from another note. Keep link targets inside the repository; use a full
+URL for external material. A link inside a fenced code block is sample text and
+is not validated.
+
+Run the checker after adding, moving or renaming a file:
+
+```bash
+python brain.py check
+# or: bash brain check
+```
+
+The checker reports `path:line  target` for every missing relative target and
+exits 1 when anything fails. It also runs the catalog and writeup-report
+validation, so one command covers links, notes and report headers.
+
+Use `brain orphans` to list reference notes with no inbound link. Section
+`README.md` indexes do not count as inbound links; a note should be reachable
+from a writeup or from a related note.
+
 ## Defensive catalog notes
 
 Place each note in `defense/techniques/`, `defense/tools/` or

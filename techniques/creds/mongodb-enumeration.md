@@ -125,7 +125,7 @@ Now you can use `mongo-express` / Compass GUI from your attacker side.
 ## Related
 - [ssh-tunneling.md](../pivot/ssh-tunneling.md) -- when mongo is loopback only
 - [mongo](../../tools/database/mongo.md) -- the legacy shell
-- [linux-enumeration.md](../enumeration/linux-enumeration.md) -- what to run before mongo to know mongo is even there
-- [cockpit-cms-rce.md](../web-rce/cockpit-cms-rce.md) -- the cmspit foothold that fed into this enumeration
+- [linux-enumeration.md](../../playbooks/enumeration/linux.md) -- what to run before mongo to know mongo is even there
+- [cockpit-cms-rce.md](../../exploits/web-rce/cockpit-cms-rce.md) -- the cmspit foothold that fed into this enumeration
 
 

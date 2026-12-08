@@ -306,7 +306,7 @@ cat /root/root.txt
 
 ## 10. Related Notes
 
-- [`../../tools/recon/nmap.md`](../../tools/recon/nmap.md)
-- [`../../tools/exploitation/metasploit.md`](../../tools/exploitation/metasploit.md)
-- [`../../exploits/web-disclosure/freepbx-extractvalue-sqli.md`](../../exploits/web-disclosure/freepbx-extractvalue-sqli.md)
-- [`../../privesc/linux/incron-module-hijacking.md`](../../privesc/linux/incron-module-hijacking.md)
+- [`../../../tools/recon/nmap.md`](../../../tools/recon/nmap.md)
+- [`../../../tools/exploitation/metasploit.md`](../../../tools/exploitation/metasploit.md)
+- [`../../../exploits/web-disclosure/freepbx-extractvalue-sqli.md`](../../../exploits/web-disclosure/freepbx-extractvalue-sqli.md)
+- [`../../../privesc/linux/incron-module-hijacking.md`](../../../privesc/linux/incron-module-hijacking.md)

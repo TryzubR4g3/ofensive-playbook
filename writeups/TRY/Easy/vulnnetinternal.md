@@ -441,7 +441,7 @@ cat /root/root.txt
 ### Related Notes
 - [ftp](../../../tools/recon/ftp.md) / [smbclient](../../../tools/recon/smbclient.md) / [enum4linux](../../../tools/recon/enum4linux.md) — initial SMB triage
 - [showmount + NFS abuse playbook](../../../exploits/network-services/nfs-share-abuse.md)
-- [Redis authenticated enumeration](../../../exploits/network-services/redis-auth-abuse.md)
+- [Redis webroot webshell](../../../exploits/network-services/redis-webroot-webshell.md)
 - [rsync module read/write abuse](../../../exploits/network-services/rsync-module-abuse.md)
 - [TeamCity super-user token RCE](../../../exploits/ci-cd/teamcity-superuser-token-rce.md)
 - [SSH port forwarding](../../../techniques/pivot/ssh-tunneling.md)

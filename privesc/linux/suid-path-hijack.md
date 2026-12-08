@@ -38,6 +38,6 @@ Use absolute paths inside privileged binaries, drop privileges before executing 
 ## Related
 
 - [suid-binary-reversing.md](suid-binary-reversing.md)
-- [../enumeration/linux-enumeration.md](../enumeration/linux-enumeration.md)
+- [../enumeration/linux-enumeration.md](../../playbooks/enumeration/linux.md)
 
 

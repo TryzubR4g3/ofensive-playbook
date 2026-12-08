@@ -8,7 +8,7 @@ Used on: **ohmyweb**, **MonitorsFour**, **Silentium**
 
 You popped a shell. Before chasing local privesc, figure out **whether you're in a container** and -- if you are -- **what you can reach from it**: capabilities, mounts, sibling containers, the host gateway, the Docker socket. Containers are leaky by default; the right two-line check often hands you root on the host.
 
-This is the focused container-from-the-inside checklist. The full Linux post-foothold sweep lives in [linux-enumeration.md](../enumeration/linux-enumeration.md); this note zooms in on the container-specific parts and the breakout primitives.
+This is the focused container-from-the-inside checklist. The full Linux post-foothold sweep lives in [linux-enumeration.md](../../playbooks/enumeration/linux.md); this note zooms in on the container-specific parts and the breakout primitives.
 
 ## 1. Am I In a Container
 
@@ -79,7 +79,7 @@ ls -la /                                    # any unexpected dirs (like /host, /
 Used on: **ohmyweb**
 
 What to look for:
-- `/var/run/docker.sock` mounted in -> [docker-api-unauthenticated.md](docker-api-unauthenticated.md), one-liner host root.
+- `/var/run/docker.sock` mounted in -> [docker-api-unauthenticated.md](../../exploits/container/docker-api-unauthenticated.md), one-liner host root.
 - `/` mounted from the host -- `--privileged` boxes, or developer mounts like `-v /:/host`.
 - `/etc/hosts`, `/etc/resolv.conf`, `/etc/hostname` mounted from `/dev/mapper/<host-vg>-<host-lv>` -> the host volume is **right there**, even if you can't read it directly the host VG name is leaking.
 - Any host-mounted dir under `/mnt`, `/host`, `/data`.
@@ -106,7 +106,7 @@ If the socket is mounted in (and we have `docker` installed or can drop a static
 ```bash
 docker -H unix:///var/run/docker.sock run --rm -it -v /:/mnt --privileged alpine chroot /mnt sh
 ```
-Full chain in [docker-api-unauthenticated.md](docker-api-unauthenticated.md) and [docker-group-escape.md](../privesc-linux/docker-group-escape.md).
+Full chain in [docker-api-unauthenticated.md](../../exploits/container/docker-api-unauthenticated.md) and [docker-group-escape.md](../../privesc/linux/docker-group-escape.md).
 
 ## 5. Network Reach
 
@@ -124,7 +124,7 @@ The standard map after this:
 - Gateway `172.17.0.1` = host. Often runs internal services not bound on the public IP (Docker API, OMI, kubelet, admin panels).
 - Sibling containers on `172.17.0.Y` (Y != X) reachable directly.
 
-Without `nmap`/`nc` installed, drop a static binary: see [container-network-pivoting.md](container-network-pivoting.md). Bash-only port check:
+Without `nmap`/`nc` installed, drop a static binary: see [container-network-pivoting.md](../../exploits/container/container-network-pivoting.md). Bash-only port check:
 <!-- cmd: linux -->
 ```bash
 for p in 22 80 2375 2376 5985 5986 8080 6443 10250; do
@@ -188,14 +188,14 @@ mount -t cgroup -o memory cgroup /tmp/cgrp 2>/dev/null && echo "cgroups v1 mount
 
 | Inside the container | Breakout |
 |----------------------|----------|
-| `/var/run/docker.sock` mounted | `docker run -v /:/host --privileged` -- [docker-api-unauthenticated.md](docker-api-unauthenticated.md) |
-| User in `docker` group on host (rare in-container, common on dev hosts) | same chain -- [docker-group-escape.md](../privesc-linux/docker-group-escape.md) |
+| `/var/run/docker.sock` mounted | `docker run -v /:/host --privileged` -- [docker-api-unauthenticated.md](../../exploits/container/docker-api-unauthenticated.md) |
+| User in `docker` group on host (rare in-container, common on dev hosts) | same chain -- [docker-group-escape.md](../../privesc/linux/docker-group-escape.md) |
 | `--privileged` (full caps + `/dev/sda` visible) | mount host disk and `chroot` |
 | `cap_sys_admin` only | cgroups v1 `release_agent` trick |
 | `cap_sys_module` | load a kernel module |
 | Host filesystem at `/host`, `/mnt/host`, `/rootfs` | edit `/etc/cron.d/` or drop SSH key |
-| Sibling container with the bug | [container-network-pivoting.md](container-network-pivoting.md) |
-| Privileged service on `172.17.0.1` | OMIGOD ([omigod-rce.md](../web-rce/omigod-rce.md)), Docker API, etc. |
+| Sibling container with the bug | [container-network-pivoting.md](../../exploits/container/container-network-pivoting.md) |
+| Privileged service on `172.17.0.1` | OMIGOD ([omigod-rce.md](../../exploits/web-rce/omigod-rce.md)), Docker API, etc. |
 
 ## When to Use
 
@@ -212,11 +212,11 @@ mount -t cgroup -o memory cgroup /tmp/cgrp 2>/dev/null && echo "cgroups v1 mount
 - User-namespaced Docker (`userns-remap`) makes the inevitable escape land as a fake-uid host user instead of root.
 
 ## Related
-- [linux-enumeration.md](../enumeration/linux-enumeration.md) -- the full Linux sweep this slots into
-- [container-network-pivoting.md](container-network-pivoting.md) -- once you've mapped the bridge
-- [linux-capabilities-privesc.md](../privesc-linux/linux-capabilities-privesc.md) -- inside-the-container privesc
-- [docker-api-unauthenticated.md](docker-api-unauthenticated.md) -- exposed Docker API breakout
-- [docker-group-escape.md](../privesc-linux/docker-group-escape.md) -- on the host side
+- [linux-enumeration.md](../../playbooks/enumeration/linux.md) -- the full Linux sweep this slots into
+- [container-network-pivoting.md](../../exploits/container/container-network-pivoting.md) -- once you've mapped the bridge
+- [linux-capabilities-privesc.md](../../privesc/linux/linux-capabilities-privesc.md) -- inside-the-container privesc
+- [docker-api-unauthenticated.md](../../exploits/container/docker-api-unauthenticated.md) -- exposed Docker API breakout
+- [docker-group-escape.md](../../privesc/linux/docker-group-escape.md) -- on the host side
 - [docker](../../tools/container/docker.md), [getcap](../../tools/container/getcap.md)
 
 

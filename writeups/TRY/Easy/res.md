@@ -56,7 +56,7 @@ gobuster dir -u http://$TARGET -w /usr/share/seclists/Discovery/Web-Content/big.
 
 ## Redis-cli
 ### Upload a web shell
-Tool note: [redis-cli](../../../tools/database/redis-cli.md). Full technique: [Redis webroot webshell](../../../exploits/network-services/redis-webroot-webshell.md).
+Full technique: [Redis webroot webshell](../../../exploits/network-services/redis-webroot-webshell.md).
 
 ```bash
 redis-cli -h $TARGET -p 6379
@@ -87,6 +87,5 @@ The writeup currently lands a shell through Redis writing into the Apache web ro
 
 - [nmap](../../../tools/recon/nmap.md)
 - [gobuster](../../../tools/fuzz/gobuster.md)
-- [redis-cli](../../../tools/database/redis-cli.md)
 - [Redis webroot webshell](../../../exploits/network-services/redis-webroot-webshell.md)
 - [bash reverse shell](../../../payloads/reverse-shells/bash-tcp.md)

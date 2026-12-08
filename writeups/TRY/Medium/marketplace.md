@@ -235,9 +235,9 @@ cat /root/root.txt
 ## Related Notes
 - [nmap](../../../tools/recon/nmap.md)
 - [feroxbuster](../../../tools/fuzz/feroxbuster.md)
-- [XSS-Payloads](../../../techniques/xss/XSS-Payloads.md)
+- [XSS-Payloads](../../../payloads/xss/XSS-Simple.md)
 - [sql-union-injection](../../../exploits/web-disclosure/sql-union-injection.md)
 - [hashcat](../../../tools/creds/hashcat.md)
-- [sshpass](../../../tools/shells/sshpass.md)
+- [sshpass](../../../tools/network-services/sshpass.md)
 - [tar-wildcard-injection](../../../privesc/linux/tar-wildcard-injection.md)
 - [docker-group-escape](../../../privesc/linux/docker-group-escape.md)

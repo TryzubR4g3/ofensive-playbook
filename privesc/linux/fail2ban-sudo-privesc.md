@@ -113,7 +113,7 @@ Restoring the exact `actionban` string requires reading `/etc/fail2ban/action.d/
 ---
 
 ## Related
-- [magnusbilling-rce.md](../web-rce/magnusbilling-rce.md) — common way to land the `asterisk` user on this configuration
-- [linux-enumeration.md](../enumeration/linux-enumeration.md) — `sudo -l` is step 4 of the playbook
+- [magnusbilling-rce.md](../../exploits/web-rce/magnusbilling-rce.md) — common way to land the `asterisk` user on this configuration
+- [linux-enumeration.md](../../playbooks/enumeration/linux.md) — `sudo -l` is step 4 of the playbook
 
 

@@ -190,6 +190,12 @@ From the CLI, `brain search scripts <term>` searches the extracts and
 | `used-on <machine>` | Notes tagged with one machine |
 | `backrefs <note>` | Writeups that link to a note |
 | `orphans [--json]` | Notes that no Markdown file links to (README indexes excluded) |
+| `machine <name> [--json]` | Notes, writeup and scripts used on one machine (`--list` for all) |
+| `coverage [--json] [--missing]` | Offensive families against the defensive catalog |
+| `cve <CVE-ID> [--json]` | Every note, writeup and command that cites a CVE |
+| `cwe <CWE-ID> [--json]` | Every note that cites a CWE |
+| `code <language> <terms>` | Search extracted scripts by language |
+| `scripts check [--json]` | Syntax-check the extracted scripts |
 | `check [--json]` | Validate relative links, catalog notes and report headers |
 | `completion <shell>` | Print completion for bash, zsh or PowerShell |
 | `stats` | Counts for every section |
@@ -258,3 +264,14 @@ python -m unittest discover -s tests
 `brain check` adds relative-link validation to the catalog and report checks.
 Run `brain orphans` to find reference notes that no writeup, note or script
 links to; it ignores section `README.md` indexes.
+
+Use the machine and coverage indexes to plan an engagement or review gaps:
+
+```bash
+bash brain machine Silentium           # every note and the writeup for one box
+bash brain machine --list              # machines and their note counts
+bash brain coverage --missing          # offensive families without a control
+bash brain cve CVE-2021-44228          # notes, writeups and commands for a CVE
+bash brain code python requests        # search only Python extracts
+bash brain scripts check               # syntax-check the extracted scripts
+```

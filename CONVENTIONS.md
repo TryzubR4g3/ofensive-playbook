@@ -50,6 +50,23 @@ Link the relevant offensive analysis under `techniques/` from the visible lab
 record. Explain what the evidence revealed, why it mattered, and what outcome
 the case reached.
 
+## CVE and CWE identifiers
+
+When a note cites a vulnerability identifier, add an `ids` comment directly
+below the H1 so the metadata is explicit:
+
+```markdown
+# Example RCE (CVE-2021-44228)
+
+<!-- ids: CVE-2021-44228, CWE-502 -->
+
+Used on: **Example**
+```
+
+Use uppercase identifiers and one comma-separated line. `brain cve` and
+`brain cwe` index the whole repository, including writeups and defensive
+notes; the comment keeps the primary identifiers visible beside the title.
+
 ## Relative links
 
 Resolve every relative Markdown link against the directory of the file that

@@ -63,6 +63,10 @@ the wrapper.
 | `brain_core/audit.py` | Validate writeup metadata and report source links |
 | `brain_core/advisories.py` | Fetch and cache public remediation metadata |
 | `brain_core/terminal.py` | Terminal encoding and the existing color options |
+| `brain_core/machines.py` | Group notes, headings and writeups by `Used on:` machine |
+| `brain_core/coverage.py` | Compare offensive families with defensive catalog notes |
+| `brain_core/identifiers.py` | Index CVE/CWE references and add `ids:` metadata |
+| `brain_core/scripts.py` | Syntax-check the extracted scripts with local tools |
 | `brain_core/legacy.py`, `brain_core/legacy_topics.py` | Unified search over every section, note and script display, topic scopes and back-references |
 
 The [catalog note format](../CONVENTIONS.md#defensive-catalog-notes) describes
@@ -84,6 +88,14 @@ names before the query scope the search and can be repeated.
 
 Back-references are derived with a single token pass over `writeups/` rather
 than comparing every note name against every line.
+
+`brain machine` groups the `Used on:` lines with their file, line and heading,
+and adds the writeup whose filename matches the machine. `brain coverage`
+compares each directory under `exploits/` and `techniques/` with the defensive
+catalog: a direct link marks the family `covered`, shared tags mark it
+`inferred`, and no overlap marks it `missing`. `brain cve` and `brain cwe`
+index identifiers across every section, and `brain scripts check` runs the
+available Python, Bash, Node and PHP syntax checkers.
 
 ## Advisory data and cache
 

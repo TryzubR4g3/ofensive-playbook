@@ -1263,6 +1263,47 @@ def cmd_code(argv: list[str]) -> int:
     return 0
 
 
+def cmd_path(argv: list[str]) -> int:
+    """Show the curated study routes."""
+    from .paths import names, route_report
+
+    argv = list(argv)
+    json_out = "--json" in argv
+    argv = [a for a in argv if a != "--json"]
+    if not argv:
+        from .paths import ROUTES
+
+        if json_out:
+            print(json.dumps([route.metadata() for route in ROUTES.values()], indent=2, ensure_ascii=False))
+            return 0
+        for name, route in ROUTES.items():
+            print(f"  {cyan(name):10}  {route.title}  {dim(f'({len(route.steps)} steps)')}")
+            print(f"              {dim(route.summary)}")
+        print(dim("\nRun: brain path <name> [--json]"))
+        return 0
+    if len(argv) > 1:
+        print(red("usage: brain path [name] [--json]")); return 2
+
+    report = route_report(ROOT, argv[0])
+    if json_out:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0 if report["found"] else 1
+    if not report["found"]:
+        print(red(f"Unknown path '{argv[0]}'."))
+        if report["suggestions"]:
+            print(dim("  quizá: " + " · ".join(report["suggestions"])))
+        print(dim("  available: " + ", ".join(names())))
+        return 1
+
+    print(bold(report["title"]))
+    print(dim(report["summary"]))
+    for number, step in enumerate(report["steps"], 1):
+        print(f"\n  {number}. {bold(step['title'])}")
+        print(f"     {cyan(step['path'])}")
+        print(f"     {step['why']}")
+    return 0
+
+
 def cmd_open(argv: list[str]) -> int:
     if not argv:
         print(red("usage: brain open <path>")); return 2
@@ -1296,6 +1337,7 @@ FIXED_COMMANDS = {
     "buscar":   lambda a: cmd_search(a, code_only=False),
     "search":   lambda a: cmd_search(a, code_only=False),
     "machine":  cmd_machine,
+    "path":     cmd_path,
     "coverage": cmd_coverage,
     "cve":      lambda a: cmd_identifier(a, "cve"),
     "cwe":      lambda a: cmd_identifier(a, "cwe"),

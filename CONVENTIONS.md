@@ -50,6 +50,31 @@ Link the relevant offensive analysis under `techniques/` from the visible lab
 record. Explain what the evidence revealed, why it mattered, and what outcome
 the case reached.
 
+## Writeup scaffold and lint
+
+Create a new case from the repository root so the report block starts valid:
+
+```bash
+python brain.py new writeup TRY/Medium/NewBox --platform TryHackMe --difficulty Medium
+```
+
+The command writes `writeups/TRY/Medium/NewBox.md` with the H1, the report
+block, the required sections and one existing defensive reference. Replace the
+placeholder overview, takeaways and original writeup with the lab record.
+
+Validate the result with:
+
+```bash
+python brain.py lint writeups/TRY/Medium/NewBox.md
+python brain.py lint --all
+```
+
+Errors cover the report block, missing relative links and defensive references
+outside the catalog. Warnings cover unlabeled fenced blocks and `Used on:` lines
+that do not contain bold machine names only; fix warnings when editing the
+file. `lint --all` exits 1 only for errors, so it can run in CI while the
+existing warning backlog is reviewed.
+
 ## CVE and CWE identifiers
 
 When a note cites a vulnerability identifier, add an `ids` comment directly

@@ -10,12 +10,13 @@ defensive checks and mitigations to catalog notes.
 
 ## Review snapshot
 
-The local audit on 19 November 2026 validated 92 report blocks, including
-five PortSwigger writeups. That snapshot included untracked files. The
-writeups retain the original text, links, screenshots, commands and captured
-output.
+The local audit on 8 December 2026 validated 103 report blocks, including 16
+PortSwigger writeups. The writeups retain the original text, links, screenshots,
+commands and captured output.
 
-Seven sources had limited detail in that snapshot. The PortSwigger parameter-pollution writeup and TryHackMe Checkmate were short placeholders at the time. VariaType, res, VulnNet Roasted, Royal Router and Ra2 documented preliminary observations or a stopping point.
+Nine sources were marked `Limited detail` in that snapshot. They are placeholders
+or stop before the author records an outcome; the audit reports their current
+paths.
 
 The legacy link review found eight unresolved relative references in Silentium (1), Checkpoint (2), res (2), VulnNet Internal (1) and Marketplace (2). The report headers provide current defensive references and the audit continues to report the original links. Run `brain defense audit --json` for current counts and paths.
 
@@ -67,6 +68,9 @@ the wrapper.
 | `brain_core/coverage.py` | Compare offensive families with defensive catalog notes |
 | `brain_core/identifiers.py` | Index CVE/CWE references and add `ids:` metadata |
 | `brain_core/scripts.py` | Syntax-check the extracted scripts with local tools |
+| `brain_core/paths.py` | Curated study routes over existing notes |
+| `brain_core/export.py` | Render Markdown as a static HTML site with search |
+| `brain_core/writeups.py` | Scaffold report blocks and lint writeup structure |
 | `brain_core/legacy.py`, `brain_core/legacy_topics.py` | Unified search over every section, note and script display, topic scopes and back-references |
 
 The [catalog note format](../CONVENTIONS.md#defensive-catalog-notes) describes
@@ -95,7 +99,12 @@ compares each directory under `exploits/` and `techniques/` with the defensive
 catalog: a direct link marks the family `covered`, shared tags mark it
 `inferred`, and no overlap marks it `missing`. `brain cve` and `brain cwe`
 index identifiers across every section, and `brain scripts check` runs the
-available Python, Bash, Node and PHP syntax checkers.
+available Python, Bash, Node and PHP syntax checkers. `brain path` prints the
+four curated routes, `brain export` writes `dist/brain` with one HTML page per
+note and a client-side search index, and `brain new`/`brain lint` scaffold and
+validate writeup report blocks. The linter reports report-block and link
+failures as errors and unlabeled fences or malformed `Used on:` lines as
+warnings, so `brain lint --all` can gate CI while the warning backlog is fixed.
 
 ## Advisory data and cache
 

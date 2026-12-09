@@ -24,7 +24,7 @@ case can be read as an attack record and as a review checklist.
 ## Quick start
 
 Run these commands from the repository root. The CLI uses Python's standard
-library. The test workflow uses Python 3.12.
+library. The test workflow uses Python 3.11, 3.12 and 3.13.
 
 **PowerShell**
 
@@ -185,6 +185,7 @@ From the CLI, `brain search scripts <term>` searches the extracts and
 | `search <terms>` | Search every section: notes, payloads, scripts, defensive catalog, docs and writeups |
 | `search <section> <terms>` | Scope the search to one or more sections |
 | `search --json <terms>` | Structured results: section, path, line and text |
+| `find <terms>` | Alias for `search` across every section |
 | `search <terms> -C N` | Search with N context lines (`-A`/`-B` for one side only) |
 | `cmd <terms>` | Search fenced command blocks only |
 | `<topic> [keyword]` | Search one phase scope such as `recon`, `privesc` or `web` |

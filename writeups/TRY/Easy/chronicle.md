@@ -34,7 +34,7 @@ The observations in this case inform a review of Unix host privilege boundaries 
 
 ## Attack Chain Overview
 
-```
+```text
 nmap → 22, 80 (Apache), 8081 (Werkzeug)
     →
 feroxbuster :80 → /old/note.txt, /old/.git
@@ -104,7 +104,7 @@ Key hits:
 - `:8081` → `/login`, `/api`, `/forgot`, `/static/js/forget.js` (API key removed from client-side code)
 
 Users discovered in the old site templates:
-```
+```text
 Jim Gorden, Peyton Warren, Craig Thompson
 ```
 

@@ -33,7 +33,7 @@ The observations in this case inform a review of Unix host privilege boundaries 
 
 ## Attack Chain Overview
 
-```
+```text
 Nmap Scan (Ports 22, 80, 8080, 8500, 8888)
     ↓
 Apache CXF Service Discovery (port 8080)
@@ -141,7 +141,7 @@ echo "<base64_output>" | base64 -d
 ```
 
 **Key Findings:**
-```
+```text
 root:x:0:0:root:/root:/bin/bash
 dev_ryan:x:1001:1001::/home/dev_ryan:/bin/bash
 hoverfly:x:1002:1002::/opt/HoverFly:/bin/false
@@ -314,7 +314,7 @@ sudo -l
 ```
 
 **Critical Finding:**
-```
+```text
 Matching Defaults entries for dev_ryan on devarea:
     env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin
 

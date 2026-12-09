@@ -2,7 +2,7 @@
 
 When `sudo -l` allows a non-root user to run `fail2ban-client` without a password, the ban-action template can be overwritten so the next ban runs arbitrary code as root. The canonical payload is `chmod +s /bin/bash`, turning bash into a SUID root shell.
 
-**Used on:** **Billing** (TryHackMe)
+Used on: **Billing**
 
 ---
 

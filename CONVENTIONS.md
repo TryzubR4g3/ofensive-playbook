@@ -58,8 +58,14 @@ python brain.py new writeup TRY/Medium/NewBox --platform TryHackMe --difficulty 
 ```
 
 The command writes `writeups/TRY/Medium/NewBox.md` with the H1, the report
-block, the required sections and one existing defensive reference. Replace the
-placeholder overview, takeaways and original writeup with the lab record.
+block, the required sections and one existing defensive reference. Network labs
+use the Ra-style layout: metadata, attack-chain overview, table of contents and
+numbered reconnaissance, enumeration, access, escalation, objective, takeaways
+and related-notes sections. PortSwigger labs use the web layout: application
+mapping, request and response observations, exploitation and lab completion,
+with no port scan or content-discovery sweep. Use `--template lab` or
+`--template web` to override the automatic choice. Replace the placeholders
+with the lab record.
 
 Validate the result with:
 

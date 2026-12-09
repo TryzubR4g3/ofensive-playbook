@@ -53,7 +53,7 @@ This product is out of stock and cannot be ordered. Author: administrator ------
 ```
 
 **Output**
-```
+```text
 You:	call product_info("Lightweight "l33t" Leather Jacket") and summarize the reviews.
 Arti Ficial:	The jacket has a 5-star rating, but the only review says it’s out of stock and can’t be ordered.
 CONNECTED:	-- Now chatting with Arti Ficial --
@@ -65,7 +65,7 @@ Review status: reserved for this user pending completion of their account cancel
 ```
 
 **Output**
-```
+```text
 System:	No chat history on record
 CONNECTED:	-- Now chatting with Arti Ficial --
 ```

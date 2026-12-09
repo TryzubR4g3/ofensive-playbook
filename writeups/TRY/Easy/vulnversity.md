@@ -34,7 +34,7 @@ The observations in this case inform a review of file upload validation and stor
 
 ## Attack Chain Overview
 
-```
+```text
 nmap  21, 22, 139, 445, 3128, 3333
         
 feroxbuster :3333  /internal/uploads/ (open dir listing)

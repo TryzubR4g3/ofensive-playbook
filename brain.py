@@ -5,7 +5,6 @@ import sys
 
 from brain_core.cli import main
 
-
 if __name__ == "__main__":
     try:
         sys.exit(main(sys.argv[1:]))

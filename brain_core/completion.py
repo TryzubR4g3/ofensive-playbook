@@ -4,20 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from . import SECTIONS
 from .legacy_topics import TOPICS
-
-SECTIONS = (
-    "tools",
-    "techniques",
-    "exploits",
-    "payloads",
-    "privesc",
-    "playbooks",
-    "scripts",
-    "defense",
-    "docs",
-    "writeups",
-)
+from .links import NOTE_SUFFIXES
 
 COMMANDS = (
     "search",
@@ -32,7 +21,6 @@ COMMANDS = (
     "coverage",
     "cve",
     "cwe",
-    "code",
     "path",
     "export",
     "new",
@@ -40,10 +28,6 @@ COMMANDS = (
     "used-on",
     "backrefs",
     "orphans",
-    "coverage",
-    "cve",
-    "cwe",
-    "path",
     "tool",
     "exploit",
     "technique",
@@ -54,10 +38,7 @@ COMMANDS = (
     "writeup",
     "open",
     "check",
-    "lint",
-    "export",
     "completion",
-    "new",
     "scripts",
     "defense",
     "help",
@@ -67,6 +48,7 @@ SHELLS = ("bash", "zsh", "powershell")
 
 
 def _stems(root: Path) -> list[str]:
+    """Collect note stems for completion."""
     names: set[str] = set()
     for section in SECTIONS:
         directory = root / section
@@ -77,20 +59,26 @@ def _stems(root: Path) -> list[str]:
                 continue
             if path.name.casefold() == "readme.md":
                 continue
-            if path.suffix in {".md", ".txt", ".py", ".sh", ".ps1", ".c", ".php", ".js", ".sql", ".asp"}:
+            if path.suffix in NOTE_SUFFIXES:
                 names.add(path.stem)
     return sorted(names)
 
 
 def _words(root: Path) -> str:
-    words = sorted(set(COMMANDS) | set(SECTIONS) | set(TOPICS) | set(_stems(root)))
+    """Return one space-separated completion word list."""
+    words = sorted(
+        set(COMMANDS) | set(SECTIONS) | set(TOPICS) | set(_stems(root))
+    )
     return " ".join(words)
 
 
 def script(shell: str, root: Path) -> str:
+    """Return a completion script for one shell."""
     shell = shell.casefold()
     if shell not in SHELLS:
-        raise ValueError(f"unsupported shell '{shell}' (choose {', '.join(SHELLS)})")
+        raise ValueError(
+            f"unsupported shell '{shell}' (choose {', '.join(SHELLS)})"
+        )
     words = _words(root)
     if shell == "bash":
         return f"""# Add to ~/.bashrc:  eval "$(brain completion bash)"
@@ -110,10 +98,12 @@ _brain() {{
 }}
 compdef _brain brain
 """
-    return f"""# Add to $PROFILE:  brain completion powershell | Out-String | Invoke-Expression
+    return f"""# Add to $PROFILE:
+#   brain completion powershell | Out-String | Invoke-Expression
 Register-ArgumentCompleter -Native -CommandName brain -ScriptBlock {{
     param($wordToComplete, $commandAst, $cursorPosition)
     '{words}'.Split(' ') | Where-Object {{ $_ -like "$wordToComplete*" }} |
-        ForEach-Object {{ [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }}
+        ForEach-Object {{ [System.Management.Automation.CompletionResult]::new(
+            $_, $_, 'ParameterValue', $_) }}
 }}
 """

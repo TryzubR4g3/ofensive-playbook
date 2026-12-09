@@ -34,7 +34,7 @@ The observations in this case inform a review of Unix host privilege boundaries 
 
 ## Attack Chain Overview
 
-```
+```text
 nmap  22, 80, 5000 (Werkzeug)
     
 feroxbuster :5000  /api/, /console (PIN-locked)
@@ -104,7 +104,7 @@ Two anchor endpoints on port 5000:
 - `/console` — Werkzeug debugger, PIN-locked.
 
 Login page comment leaks the pivot:
-```
+```text
 also the debugger pin is inside sid's bash history file
 ```
 

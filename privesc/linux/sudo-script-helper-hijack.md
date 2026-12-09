@@ -2,7 +2,7 @@
 
 When `sudo -l` grants a non-root user permission to run a script as root, and that script in turn shells out to a **second helper** that is writable by the current user (or by a group the user is in), the chain collapses: overwriting the helper makes the outer `sudo` run arbitrary code as root.
 
-**Used on:** **LazyAdmin** (TryHackMe)
+Used on: **LazyAdmin**
 
 ---
 

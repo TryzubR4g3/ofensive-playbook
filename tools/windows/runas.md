@@ -33,4 +33,3 @@ If an administrator has previously used `/savecred` and the credentials are stil
 ```cmd
 runas /savecred /user:administrator cmd.exe
 ```
-Used on: **Relevant privesc notes**

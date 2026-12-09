@@ -10,7 +10,7 @@ defensive checks and mitigations to catalog notes.
 
 ## Review snapshot
 
-The local audit on 8 December 2026 validated 103 report blocks, including 16
+The local audit on 9 December 2026 validated 107 report blocks, including 20
 PortSwigger writeups. The writeups retain the original text, links, screenshots,
 commands and captured output.
 
@@ -33,6 +33,10 @@ The legacy link review found eight unresolved relative references in Silentium (
 | SQL injection in the login flow | [SQL injection in login queries](../defense/techniques/sql-login-query.md) | Bound account lookup, credential verification and session issuance |
 | Username enumeration via login response text or timing | [Attack analysis](../techniques/creds/login-response-discrepancies.md) and [defensive controls](../defense/techniques/username-enumeration.md) | Account existence disclosure, exact error text, and timing comparisons |
 | Login throttling and account lockout | [Attack analysis](../techniques/creds/login-throttling-failures.md) and [defensive controls](../defense/techniques/login-throttling.md) | Trusted client identity, counter isolation, and consistent lockout responses |
+| Second-factor bypass after the password step | [Attack analysis](../techniques/creds/2fa-step-bypass.md) and [defensive controls](../defense/techniques/web-access-control.md) | Server-side second-factor state and account binding |
+| Four-digit 2FA code brute force | [Attack analysis](../techniques/creds/2fa-step-bypass.md) and [defensive controls](../defense/techniques/login-throttling.md) | Code entropy, attempt limits and partial-session handling |
+| Stay-logged-in cookie brute force | [Web authorization and account recovery](../defense/techniques/web-access-control.md) and [credential exposure prevention](../defense/techniques/secret-handling.md) | Opaque server-side session tokens, password-derived cookie risk and rate limits |
+| Offline password cracking through XSS | [Input and interpreter boundaries](../defense/techniques/input-boundaries.md) and [credential exposure prevention](../defense/techniques/secret-handling.md) | Context-aware output encoding, `HttpOnly` cookies and cookie contents |
 | File upload validation | [Upload validation and isolation](../defense/techniques/file-upload.md) | File validation and storage outside executable paths |
 | Excessive agency in LLM tools | [LLM tool authorization](../defense/techniques/llm-tool-authorization.md) | Least-privilege service identities, downstream authorization, and audit correlation |
 | OS command injection through an LLM-connected API | [Input and interpreter boundaries](../defense/techniques/input-boundaries.md) | Structured service calls, process isolation, and downstream evidence |
@@ -44,8 +48,8 @@ result directly.
 
 ## Source code inventory
 
-The 8 December 2026 extraction pass re-read all 103 writeups and their 1,558
-fenced blocks. It copied 39 standalone programs into 13 categories
+The 9 December 2026 extraction pass re-read all 107 writeups and their 1,584
+fenced blocks. It copied 41 standalone programs into 13 categories
 under [`scripts/`](../scripts/README.md), using the extension of the language that
 executes the code. Command sequences, request captures, decompiler output and
 source fragments stay in their writeup and are listed in the category tables.

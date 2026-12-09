@@ -26,7 +26,7 @@ it ran on.
 
 | Category | Scope | Files |
 |---|---|---|
-| [Login username enumeration and throttling](login-username-enumeration/README.md) | Credential attacks against a login form: enumeration, brute force, counter resets, session-cookie forging and username permutation | 3 |
+| [Login username enumeration and throttling](login-username-enumeration/README.md) | Credential attacks against a login form: enumeration, brute force, counter resets, session-cookie forging and username permutation | 5 |
 | [SQL injection](sql-injection/README.md) | Extraction scripts and read-only queries used to review a filter or dump records | 2 |
 | [Web shells](web-shells/README.md) | Uploaded or injected pages that execute commands on the server, plus a payload generator | 5 |
 | [Reverse shells](reverse-shells/README.md) | Payloads that connect back to a listener from Python, a Lambda handler or a one-liner | 3 |
@@ -44,7 +44,7 @@ it ran on.
 
 | Language | Files | Examples |
 |---|---|---|
-| Python | 17 | [brute-force driver](login-username-enumeration/broken-brute-force-reset.py), [payload builder](memory-corruption/binex-shellcode-payload.py), [LDAP restore](cloud-and-directory/checkpoint-restore-deleted-object.py) |
+| Python | 19 | [brute-force driver](login-username-enumeration/broken-brute-force-reset.py), [cookie brute force](login-username-enumeration/brute-force-stay-logged-in-cookie.py), [payload builder](memory-corruption/binex-shellcode-payload.py), [LDAP restore](cloud-and-directory/checkpoint-restore-deleted-object.py) |
 | Shell | 10 | [session-cookie brute force](login-username-enumeration/forge-session-cookie-brute.sh), [`LD_PRELOAD` shell](host-privilege/ld-preload-root-shell.sh), [yum plugin](host-privilege/yum-plugin-root-shell.sh) |
 | PHP | 4 | [secret reader](web-shells/php-secret-reader.php), [reverse-shell upload](web-shells/php-bash-reverse-shell-vulnversity.php), [FreePBX module](web-application-code/connected-freepbx-incron.php) |
 | PowerShell | 3 | [NSSM inventory](windows-service-inventory/find-nssm-services.ps1), [SOAP process control](windows-service-inventory/overwatch-soap-killprocess.ps1) |
@@ -55,11 +55,12 @@ it ran on.
 
 ## Review coverage
 
-The 8 December 2026 pass scanned 103 writeups and 1,558 fenced blocks, then
-extracted 39 standalone programs from 30 cases across 13 categories. It covered
-17 Hack The Box, one OffSec, 16 PortSwigger, 67 TryHackMe and two Webverse Labs
-writeups. Every other block is either a command sequence, a request capture or a
-source fragment; those stay in their writeup and appear in the category tables.
+The 9 December 2026 pass scanned 107 writeups and 1,584 fenced blocks, then
+extracted 41 standalone programs from the recorded cases across 13 categories.
+It covered 17 Hack The Box, one OffSec, 20 PortSwigger, 67 TryHackMe and two
+Webverse Labs writeups. Every other block is either a command sequence, a
+request capture or a source fragment; those stay in their writeup and appear in
+the category tables.
 
 A language label alone does not make an excerpt a program. Two extracts keep the
 recorded shorthand instead of a corrected payload: the PHP uploads from

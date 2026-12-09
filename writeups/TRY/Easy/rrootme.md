@@ -31,7 +31,7 @@ nmap -sVC -p22,80 $TARGET -oN service
 ```
 
 **Output**
-```
+```text
 
 PORT   STATE SERVICE VERSION
 22/tcp open  ssh     OpenSSH 8.2p1 Ubuntu 4ubuntu0.13 (Ubuntu Linux; protocol 2.0)
@@ -57,7 +57,7 @@ feroxbuster -u http://$TARGET -w /usr/share/seclists/Discovery/Web-Content/DirBu
 ```
 
 **Output**
-```
+```text
 http://10.128.129.128/js/maquina_de_escrever.js
 http://10.128.129.128/panel
 http://10.128.129.128/uploads
@@ -115,7 +115,7 @@ find / -perm -u=s -type f 2>/dev/null
 ```
 
 **Output**
-```
+```text
 /usr/bin/newgidmap
 /usr/bin/chsh
 /usr/bin/python2.7

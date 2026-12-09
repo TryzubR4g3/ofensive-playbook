@@ -33,7 +33,7 @@ silent-scan $TARGET
 nmap -sVC -p80 $TARGET -oN service
 ```
 **Output**
-```
+```text
 PORT   STATE SERVICE VERSION
 80/tcp open  http    nginx 1.29.8
 |_http-title: Did not follow redirect to http://app.gridmark.io/
@@ -55,7 +55,7 @@ ffuf -u http://app.gridmark.io/FUZZ \
 ```
 
 **Output**
-```
+```text
 account                 [Status: 302, Size: 271, Words: 18, Lines: 6, Duration: 122ms]
 admin                   [Status: 302, Size: 267, Words: 18, Lines: 6, Duration: 184ms]
 listings                [Status: 200, Size: 21409, Words: 7241, Lines: 517, Duration: 214ms]

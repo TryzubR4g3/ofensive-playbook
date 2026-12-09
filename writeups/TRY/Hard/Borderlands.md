@@ -31,7 +31,7 @@ nmap -sVC -p22,80 $TARGET -oN service
 ```
 
 **Output**
-```
+```text
 22/tcp open  ssh     OpenSSH 7.2p2 Ubuntu 4ubuntu2.8 (Ubuntu Linux; protocol 2.0)
 | ssh-hostkey: 
 |   2048 0f:9c:f3:31:fc:bd:54:34:23:18:d1:0d:f8:8c:a2:fa (RSA)
@@ -87,7 +87,7 @@ grep -r "encrypted_api_key" .
         this.apiPath = "/api.php?documentid={}&apikey=" + this.apiKey
 ```
 **Output**
-```
+```text
 ./res/values/strings.xml:    <string name="encrypted_api_key">CBQOSTEFZNL5U8LJB2hhBTDvQi2zQo</string>
 ```
 

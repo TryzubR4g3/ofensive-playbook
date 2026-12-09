@@ -35,7 +35,7 @@ The observations in this case inform a review of application input boundaries an
 
 ## Attack Chain Overview
 
-```
+```text
 nmap -> 22, 80 (Apache + Joomla), 3306 (MariaDB)
     ->
 curl /administrator/manifests/files/joomla.xml -> Joomla 3.7.0
@@ -153,7 +153,7 @@ def query(sql):
 ```
 
 Result:
-```
+```text
 user : jonah
 hash : $2y$10$0veO/JSFh4389Lluc4Xya.dfy2MF.bZhz0jVMw.V.d3p12kBtZutm
 email: jonah@tryhackme.com

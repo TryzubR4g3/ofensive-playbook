@@ -1,9 +1,7 @@
-"""Regression tests for defensive search, writeup coverage and remediation data."""
+"""Regression tests for defensive search, coverage and advisories."""
 
 import json
 import os
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,6 +12,7 @@ from brain_core.advisories import format_advisory, get_advisory
 from brain_core.audit import audit_writeups
 from brain_core.catalog import check_notes, load_notes, normalize, rank_notes
 from brain_core.markdown import relative_links
+from tests.support import CommandTestCase
 
 
 class CatalogTests(unittest.TestCase):
@@ -27,7 +26,11 @@ class CatalogTests(unittest.TestCase):
             ("BOPLA", None, "api-mass-assignment"),
             ("CWE-915", "technique", "api-mass-assignment"),
             ("API5:2023", "technique", "api-function-authorization"),
-            ("function level authorization", None, "api-function-authorization"),
+            (
+                "function level authorization",
+                None,
+                "api-function-authorization",
+            ),
             ("OpenAPI", "tool", "spectral"),
             ("shadow API", None, "api-inventory"),
             ("API9:2023", "technique", "api-inventory"),
@@ -56,7 +59,9 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(audit["missing_reports"], [])
         writeups = list((ROOT / "writeups").rglob("*.md"))
         self.assertEqual(audit["reports"], len(writeups))
-        portswigger_count = len(list((ROOT / "writeups" / "PortSwigger").rglob("*.md")))
+        portswigger_count = len(
+            list((ROOT / "writeups" / "PortSwigger").rglob("*.md"))
+        )
         self.assertEqual(
             audit["by_platform"]["PortSwigger"],
             {"writeups": portswigger_count, "reports": portswigger_count},
@@ -64,7 +69,8 @@ class CatalogTests(unittest.TestCase):
         expected_limited = {
             path.relative_to(ROOT).as_posix()
             for path in writeups
-            if "- **Source status** Limited detail" in path.read_text(encoding="utf-8-sig").splitlines()
+            if "- **Source status** Limited detail"
+            in path.read_text(encoding="utf-8-sig").splitlines()
         }
         self.assertEqual(set(audit["limited_sources"]), expected_limited)
 
@@ -75,79 +81,141 @@ class CatalogTests(unittest.TestCase):
                 directory = root / "defense" / folder
                 directory.mkdir(parents=True)
                 (directory / "same-id.md").write_text(
-                    "# Example\n\n<!-- tags: example -->\n\nOverview.\n", encoding="utf-8",
+                    "# Example\n\n<!-- tags: example -->\n\nOverview.\n",
+                    encoding="utf-8",
                 )
             with self.assertRaisesRegex(ValueError, "duplicate note ID"):
                 load_notes(root)
 
     def test_relative_links_skip_code_images_and_remote_links(self):
         lines = [
-            "````md", "[Ignored](example.md)", "```", "[Also ignored](a.md)", "````",
-            "[Real](<two%20words.md#section>)", "![Image](image.png)", "[Web](https://example.org)",
+            "````md",
+            "[Ignored](example.md)",
+            "```",
+            "[Also ignored](a.md)",
+            "````",
+            "[Real](<two%20words.md#section>)",
+            "![Image](image.png)",
+            "[Web](https://example.org)",
         ]
-        self.assertEqual(list(relative_links("\n".join(lines))), [(6, "two words.md")])
+        self.assertEqual(
+            list(relative_links("\n".join(lines))), [(6, "two words.md")]
+        )
 
 
 class AdvisoryTests(unittest.TestCase):
     def test_source_details_and_offline_cache(self):
         cve = "CVE-2030-1234"
-        nvd = {"vulnerabilities": [{"cve": {
-            "id": cve, "lastModified": "2030-01-02", "cisaExploitAdd": "2030-01-03",
-            "cisaRequiredAction": "Apply updates.", "references": [{"url": "https://example.invalid"}],
-            "configurations": [{"nodes": [{"cpeMatch": [
-                {"criteria": "cpe:2.3:a:vendor:example:*:*:*:*:*:*:*:*", "vulnerable": True,
-                 "versionEndExcluding": "2.0"},
-                {"criteria": "ignored-platform-condition", "vulnerable": False},
-            ]}]}],
-        }}]}
-        github = [{
-            "ghsa_id": "GHSA-abcd-1234-efgh", "cve_id": cve, "withdrawn_at": None,
-            "vulnerabilities": [{"package": {"ecosystem": "pip", "name": "example"},
-                                 "vulnerable_version_range": "< 2.0",
-                                 "first_patched_version": {"identifier": "2.0"}}],
-        }]
-        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, BRAIN_CACHE_DIR=temp):
-            with patch("brain_core.advisories.fetch_json", side_effect=[nvd, github]) as fetch:
+        nvd = {
+            "vulnerabilities": [
+                {
+                    "cve": {
+                        "id": cve,
+                        "lastModified": "2030-01-02",
+                        "cisaExploitAdd": "2030-01-03",
+                        "cisaRequiredAction": "Apply updates.",
+                        "references": [{"url": "https://example.invalid"}],
+                        "configurations": [
+                            {
+                                "nodes": [
+                                    {
+                                        "cpeMatch": [
+                                            {
+                                                "criteria": (
+                                                    "cpe:2.3:a:vendor:example:"
+                                                    "*:*:*:*:*:*:*:*"
+                                                ),
+                                                "vulnerable": True,
+                                                "versionEndExcluding": "2.0",
+                                            },
+                                            {
+                                                "criteria": "ignored-platform",
+                                                "vulnerable": False,
+                                            },
+                                        ]
+                                    }
+                                ]
+                            }
+                        ],
+                    }
+                }
+            ]
+        }
+        github = [
+            {
+                "ghsa_id": "GHSA-abcd-1234-efgh",
+                "cve_id": cve,
+                "withdrawn_at": None,
+                "vulnerabilities": [
+                    {
+                        "package": {"ecosystem": "pip", "name": "example"},
+                        "vulnerable_version_range": "< 2.0",
+                        "first_patched_version": {"identifier": "2.0"},
+                    }
+                ],
+            }
+        ]
+        with tempfile.TemporaryDirectory() as temp, patch.dict(
+            os.environ, BRAIN_CACHE_DIR=temp
+        ):
+            with patch(
+                "brain_core.advisories.fetch_json", side_effect=[nvd, github]
+            ) as fetch:
                 online = get_advisory(cve, refresh=True)
                 self.assertIn("cveId=" + cve, fetch.call_args_list[0].args[0])
                 self.assertIn("cve_id=" + cve, fetch.call_args_list[1].args[0])
             with patch("brain_core.advisories.fetch_json") as fetch:
                 offline = get_advisory(cve, refresh=False)
                 fetch.assert_not_called()
-            with patch("brain_core.advisories.fetch_json", side_effect=OSError("offline")):
+            with patch(
+                "brain_core.advisories.fetch_json",
+                side_effect=OSError("offline"),
+            ):
                 retry = get_advisory(cve, refresh=True)
                 self.assertEqual(retry["data"], online["data"])
                 self.assertEqual(len(retry["warnings"]), 2)
         self.assertEqual(offline["data"], online["data"])
-        self.assertEqual(online["data"]["nvd"]["details"]["kev_added"], "2030-01-03")
-        self.assertEqual(online["data"]["github"]["details"][0]["first_patched_version"], "2.0")
+        self.assertEqual(
+            online["data"]["nvd"]["details"]["kev_added"], "2030-01-03"
+        )
+        self.assertEqual(
+            online["data"]["github"]["details"][0]["first_patched_version"],
+            "2.0",
+        )
         text = format_advisory(offline)
         self.assertIn("versionEndExcluding=2.0", text)
         self.assertIn("first patched 2.0", text)
         self.assertNotIn("example.invalid", text)
 
 
-class CommandTests(unittest.TestCase):
-    def invoke(self, *args, expected=0):
-        with tempfile.TemporaryDirectory() as temp:
-            result = subprocess.run(
-                [sys.executable, "-B", str(ROOT / "brain.py"), *args], cwd=temp,
-                text=True, encoding="utf-8", capture_output=True, timeout=15,
-                env={**os.environ, "BRAIN_CACHE_DIR": temp, "PYTHONIOENCODING": "utf-8"},
-            )
-        self.assertEqual(result.returncode, expected, result.stderr)
-        return result.stdout
+class CommandTests(CommandTestCase):
 
     def test_search_show_and_exit_codes(self):
-        results = json.loads(self.invoke("defense", "search", "CWE-915", "--limit", "1", "--json"))
+        results = json.loads(
+            self.invoke(
+                "defense", "search", "CWE-915", "--limit", "1", "--json"
+            )
+        )
         self.assertEqual(results[0]["id"], "api-mass-assignment")
-        self.assertIn("## Mitigation", self.invoke("defense", "show", "api-mass-assignment"))
-        self.assertEqual(json.loads(self.invoke("defense", "search", "nomatch021", "--json", expected=1)), [])
+        self.assertIn(
+            "## Mitigation",
+            self.invoke("defense", "show", "api-mass-assignment"),
+        )
+        self.assertEqual(
+            json.loads(
+                self.invoke(
+                    "defense", "search", "nomatch021", "--json", expected=1
+                )
+            ),
+            [],
+        )
         self.invoke("defense", "search", "--limit", "0", expected=2)
         self.invoke("defense", "show", "../README", expected=1)
 
     def test_default_advisory_and_legacy_dispatch(self):
-        offline = json.loads(self.invoke("defense", "advisory", "cve-2021-44228", "--json"))
+        offline = json.loads(
+            self.invoke("defense", "advisory", "cve-2021-44228", "--json")
+        )
         self.assertEqual(offline["cve"], "CVE-2021-44228")
         self.assertEqual(offline["data"], {})
         self.invoke("defense", "advisory", "invalid", expected=2)
@@ -158,11 +226,17 @@ class CommandTests(unittest.TestCase):
     def test_purple_search_covers_offensive_and_defensive_sections(self):
         offensive = self.invoke("--color=never", "search", "kerberos")
         self.assertIn("tools", offensive)
-        defensive = self.invoke("--color=never", "search", "defense", "mass assignment")
+        defensive = self.invoke(
+            "--color=never", "search", "defense", "mass assignment"
+        )
         self.assertIn("api-mass-assignment.md", defensive)
-        extracts = self.invoke("--color=never", "search", "scripts", "reverse shell")
+        extracts = self.invoke(
+            "--color=never", "search", "scripts", "reverse shell"
+        )
         self.assertIn("reverse-shells", extracts)
-        labs = self.invoke("--color=never", "search", "writeups", "Broken brute-force")
+        labs = self.invoke(
+            "--color=never", "search", "writeups", "Broken brute-force"
+        )
         self.assertIn("PortSwigger", labs)
 
     def test_script_extract_dispatch_and_backrefs(self):
@@ -170,24 +244,152 @@ class CommandTests(unittest.TestCase):
         self.assertIn("VALID PASSWORD FOUND", output)
         listed = self.invoke("--color=never", "list", "scripts")
         self.assertIn("tar-wildcard-sudoers", listed)
-        refs = self.invoke("--color=never", "backrefs", "tar-wildcard-sudoers.sh")
+        refs = self.invoke(
+            "--color=never", "backrefs", "tar-wildcard-sudoers.sh"
+        )
         self.assertIn("Skynet.md", refs)
 
     def test_search_requires_every_term_on_the_line(self):
         both = self.invoke("--color=never", "search", "kerberos asrep")
         self.assertIn("AS-REP", both)
-        missing = self.invoke("--color=never", "search", "kerberos zzznotaterm")
+        missing = self.invoke(
+            "--color=never", "search", "kerberos zzznotaterm"
+        )
         self.assertIn("no text matches", missing)
         self.assertNotIn("match(es) across", missing)
 
     def test_search_json_reports_sections_and_matches(self):
-        payload = json.loads(self.invoke("--color=never", "search", "--json", "kerberos"))
+        payload = json.loads(
+            self.invoke("--color=never", "search", "--json", "kerberos")
+        )
         self.assertEqual(payload["query"], "kerberos")
         self.assertEqual(payload["terms"], ["kerberos"])
         self.assertGreater(payload["total"], 0)
         sections = {entry["section"] for entry in payload["files"]}
         self.assertIn("tools", sections)
-        self.assertTrue(all(m["line"] > 0 for entry in payload["files"] for m in entry["matches"]))
+        self.assertTrue(
+            all(
+                m["line"] > 0
+                for entry in payload["files"]
+                for m in entry["matches"]
+            )
+        )
+
+    def test_search_json_uses_text_ranking(self):
+        payload = json.loads(
+            self.invoke("--color=never", "search", "nmap", "--json")
+        )
+        self.assertTrue(payload["files"])
+        self.assertTrue(
+            payload["files"][0]["path"].endswith("tools/recon/nmap.md")
+        )
+
+    def test_legacy_help_and_multiword_lookup(self):
+        for command in ("search", "cmd", "tool"):
+            output = self.invoke("--color=never", command, "--help")
+            self.assertIn("Usage", output)
+        output = self.invoke(
+            "--color=never", "tool", "blood", "hound", expected=1
+        )
+        normalized = output.replace("\\", "/")
+        self.assertIn("Ambiguous", normalized)
+        self.assertIn("tools/ad/bloodhound.md", normalized)
+        self.assertIn("tools/recon/bloodhound.md", normalized)
+        self.assertIn("use: brain open", normalized)
+        inline = self.invoke(
+            "--color=never",
+            "writeup",
+            "2FA",
+            "simple",
+            "bypass",
+            "search",
+            "200",
+        )
+        self.assertIn("matches for 200", inline)
+        self.invoke("tool", "hydra", "search", expected=2)
+
+    def test_ambiguous_lookup_reports_every_match(self):
+        cases = {
+            "bloodhound": {
+                "tools/ad/bloodhound.md",
+                "tools/recon/bloodhound.md",
+            },
+            "evil-winrm": {
+                "tools/exploitation/evil-winrm.md",
+                "tools/windows/evil-winrm.md",
+            },
+        }
+        for name, expected in cases.items():
+            with self.subTest(name=name):
+                plain = self.invoke(
+                    "--color=never", "tool", name, expected=1
+                )
+                normalized = plain.replace("\\", "/")
+                self.assertIn("Ambiguous", normalized)
+                for path in expected:
+                    self.assertIn(path, normalized)
+
+                payload = json.loads(
+                    self.invoke(
+                        "--color=never", "tool", name, "--json"
+                    )
+                )
+                self.assertTrue(payload["ambiguous"])
+                self.assertEqual(
+                    {match["path"] for match in payload["matches"]},
+                    expected,
+                )
+
+                inline = self.invoke(
+                    "--color=never",
+                    "tool",
+                    name,
+                    "search",
+                    "auth",
+                    expected=1,
+                )
+                inline = inline.replace("\\", "/")
+                self.assertIn("Ambiguous", inline)
+                for path in expected:
+                    self.assertIn(path, inline)
+
+                inline_payload = json.loads(
+                    self.invoke(
+                        "--color=never",
+                        "tool",
+                        name,
+                        "search",
+                        "auth",
+                        "--json",
+                    )
+                )
+                self.assertEqual(inline_payload["search"], "auth")
+                self.assertEqual(
+                    {match["path"] for match in inline_payload["matches"]},
+                    expected,
+                )
+
+    def test_unique_lookup_is_unchanged(self):
+        for command, name, title in (
+            ("tool", "nmap", "# nmap"),
+            ("technique", "docker-enumeration", "# Docker"),
+            ("writeup", "2FA simple bypass", "# 2FA simple bypass"),
+        ):
+            with self.subTest(command=command, name=name):
+                output = self.invoke(
+                    "--color=never", command, name
+                )
+                self.assertTrue(output.startswith(title), output[:80])
+                self.assertNotIn("Ambiguous", output)
+
+        payload = json.loads(
+            self.invoke("--color=never", "tool", "nmap", "--json")
+        )
+        self.assertFalse(payload["ambiguous"])
+        self.assertEqual(
+            [match["path"] for match in payload["matches"]],
+            ["tools/recon/nmap.md"],
+        )
 
     def test_search_shows_section_badges_and_scopes(self):
         output = self.invoke("--color=never", "search", "kerberos")

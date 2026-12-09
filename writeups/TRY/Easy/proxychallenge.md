@@ -44,7 +44,7 @@ Service Info: OS: Windows; CPE: cpe:/o:microsoft:windows
 crackmapexec smb $TARGET
 ```
 **Output**
-```
+```text
 SMB         10.128.169.88   445    DC01             [*] Windows 10 / Server 2019 Build 17763 x64 (name:DC01) (domain:ctf.local) (signing:True) (SMBv1:False)
 ```
 ### Name of the domain ctf.local add it to /etc/hosts
@@ -61,7 +61,7 @@ lookupsid.py anonymous@$TARGET | grep "SidTypeUser" | awk '{print $2}' | cut -d'
 ```
 
 **Output**
-```
+```text
 Administrator
 Guest
 krbtgt

@@ -34,7 +34,7 @@ The observations in this case inform a review of Unix host privilege boundaries 
 
 ## Attack Chain Overview
 
-```
+```text
 nmap  22/tcp OpenSSH 8.2p1, 80/tcp Apache 2.4.41
     
 whatweb  email info@yuei.ac.jp (user hint)
@@ -107,7 +107,7 @@ feroxbuster -u http://$TARGET -w /usr/share/wordlists/dirb/big.txt -x php,html
 ```
 
 Interesting hit:
-```
+```text
 http://$TARGET/assets/index.php
 ```
 

@@ -28,7 +28,7 @@ The network case provides context for reviewing identity permissions and workloa
 
 ### Topology Overview
 
-```
+```text
                         ┌─────────────────┐
                         │    DC-SRV01     │  🪟 Windows
                         │  10.200.65.30   │  Domain Controller

@@ -1,6 +1,6 @@
 # RID Brute-Force Enumeration (LSA Cycling)
 
-**Used on:** **SoupedeCode 01** (TryHackMe Easy)
+Used on: **SoupedeCode 01**
 
 When the domain blocks `enumdomusers` over SAMR but still answers `LookupSids` over LSARPC (the default for any authenticated principal — including `guest` on many lab / legacy configurations), iterating SIDs by RID walks out the full user list.
 

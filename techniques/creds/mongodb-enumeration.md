@@ -63,7 +63,9 @@ user
 { "_id" : ObjectId("60a89d0caadffb0ea68915f9"), "name" : "p4ssw0rdhack3d!123" }
 { "_id" : ObjectId("60a89dfbaadffb0ea68915fa"), "name" : "stux" }
 ```
-Used on: **cmspit** -- `stux:p4ssw0rdhack3d!123` -> `su stux`.
+Used on: **cmspit**
+
+`stux:p4ssw0rdhack3d!123` -> `su stux`.
 
 ### 4. Generic loot queries
 

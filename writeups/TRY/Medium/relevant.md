@@ -34,7 +34,7 @@ The observations in this case inform a review of service and share exposure and 
 
 ## Attack Chain Overview
 
-```
+```text
 nmap  80, 135, 139, 445, 3389, 49663, 49666, 49667
         
 netexec smb -u guest --shares  nt4wrksv (READ,WRITE)

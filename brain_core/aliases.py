@@ -36,7 +36,7 @@ ALIASES = {
 
 
 def key(text: str) -> str:
-    """Normalise a name so `blood hound`, `Blood_Hound` and `bloodhound` match."""
+    """Normalize a name so spaces, hyphens and case do not matter."""
     return re.sub(r"[^a-z0-9]", "", text.casefold())
 
 
@@ -52,5 +52,7 @@ def suggestions(text: str, names, limit: int = 3) -> list[str]:
 
     wanted = key(text)
     lookup = {key(name): name for name in names}
-    matches = difflib.get_close_matches(wanted, list(lookup), n=limit, cutoff=0.6)
+    matches = difflib.get_close_matches(
+        wanted, list(lookup), n=limit, cutoff=0.6
+    )
     return [lookup[match] for match in matches]

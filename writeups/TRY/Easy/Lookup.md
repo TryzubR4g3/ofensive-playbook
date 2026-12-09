@@ -34,7 +34,7 @@ nmap -sVC -p $TARGET -oN service
 ```
 
 **Output**
-```
+```text
 
 PORT   STATE SERVICE VERSION
 22/tcp open  ssh     OpenSSH 8.2p1 Ubuntu 4ubuntu0.9 (Ubuntu Linux; protocol 2.0)

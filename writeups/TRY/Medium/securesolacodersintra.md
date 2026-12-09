@@ -34,7 +34,7 @@ The observations in this case inform a review of service and share exposure and 
 
 ## Attack Chain Overview
 
-```
+```text
 Port 8080 source comment leaks dev name (anders) and email domain
    → crunch-generated wordlist from developer identity
    → Credential attack → Flask login → foothold
@@ -61,7 +61,7 @@ nmap -sVC -p7,21,22,23,80,8080 $TARGET -oA service
 ```
 
 **Output:**
-```
+```text
 PORT     STATE SERVICE    VERSION
 7/tcp    open  echo
 21/tcp   open  ftp        vsftpd 3.0.5

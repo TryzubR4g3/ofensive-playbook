@@ -9,6 +9,7 @@ TITLE = re.compile(r"""\s+(?:"[^"]*"|'[^']*')$""")
 
 
 def relative_links(markdown):
+    """Yield line numbers and paths for inline relative links."""
     fence = None
     for number, line in enumerate(markdown.splitlines(), 1):
         delimiter = FENCE.match(line)

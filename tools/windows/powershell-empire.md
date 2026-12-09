@@ -23,7 +23,7 @@ tested as a C2 option before falling back to Chisel for the later pivot.
 powershell-empire client
 ```
 
-Used on: **Wreath**.
+Used on: **Wreath**
 
 ### Run Empire network scripts through Evil-WinRM
 

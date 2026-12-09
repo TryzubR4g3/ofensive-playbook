@@ -36,7 +36,7 @@ nmap -sVC -p53,88,111,135,139,389,445,464,593,636,2049,3268,3269,3389,5985,9389,
 ```
 
 **Output**
-```
+```text
 PORT      STATE SERVICE       REASON          VERSION
 53/tcp    open  domain        syn-ack ttl 126 Simple DNS Plus
 88/tcp    open  kerberos-sec  syn-ack ttl 126 Microsoft Windows Kerberos (server time: 2026-06-16 13:52:50Z)
@@ -146,7 +146,7 @@ sudo ntpdate -u $TARGET
 showmount -e $TARGET
 ```
 **Output**
-```
+```text
 Export list for 10.130.134.39:
 /users (everyone)
 ```
@@ -171,7 +171,7 @@ cat employee_status.txt
 ```
 
 **Output**
-```
+```text
 HAVEN SECRET HACKER's CLUB
 Name's
 Role
@@ -233,7 +233,7 @@ echo "Generated $RESULTS usernames."
 kerbrute userenum -d raz0rblack.thm --dc 10.130.134.39 Brute.txt --safe
 ```
 **Output**
-```
+```text
 
 ```
 

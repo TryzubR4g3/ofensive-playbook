@@ -1,6 +1,6 @@
 # Python Library Hijack (PYTHONPATH / Working Directory)
 
-Used on: **bsidesgtlibrary, biblioteca**
+Used on: **bsidesgtlibrary**, **biblioteca**
 
 When a Python script is executed with `sudo`, and the attacker controls either the `PYTHONPATH` environment variable or the working directory from which the script is executed, they can hijack module imports. Python prioritizes the current working directory (or paths in `PYTHONPATH`) over system libraries. By creating a malicious Python module with the same name as an imported library (e.g., `zipfile.py`), the attacker's code runs as root when the script imports it.
 

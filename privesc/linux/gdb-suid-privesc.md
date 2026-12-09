@@ -1,6 +1,8 @@
 # GDB SUID Privilege Escalation
 
-Privilege escalation through a SUID `gdb` binary that can execute embedded Python as root. Used on: **Gaara**.
+Used on: **Gaara**
+
+Privilege escalation through a SUID `gdb` binary that can execute embedded Python as root.
 
 ## Why It Works
 

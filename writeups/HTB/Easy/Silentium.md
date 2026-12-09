@@ -33,7 +33,7 @@ The observations in this case inform a review of authorization and account recov
 
 ## Attack Chain Overview
 
-```
+```text
 Subdomain Discovery (staging.silentium.htb)
     ↓
 API Endpoint Enumeration (auth/login, ping, pricing, version)
@@ -123,7 +123,7 @@ ffuf -u http://staging.silentium.htb/api/v1/FUZZ \
 The `staging.silentium.htb` application uses **MailHog** (a development email testing tool) to handle password reset emails. MailHog exposes a web UI that allows anyone to view all "sent" emails — including password reset tokens.
 
 **Attack Flow:**
-```
+```text
 Request password reset for ben@silentium.htb
     ↓
 Reset token sent to MailHog (not real email)
@@ -369,7 +369,7 @@ ps aux | grep -i gogs
 
 **Result:** Gogs (Go Git Service) is running as **root**:
 
-```
+```text
 root  1528  /opt/gogs/gogs/gogs web
 ```
 
@@ -400,7 +400,7 @@ cat /opt/gogs/gogs/custom/conf/app.ini
 **CVE-2024-55947:** A symlink bypass vulnerability in Gogs allows attackers to write arbitrary files through the API by creating a symlink to a sensitive file (like `/root/.ssh/authorized_keys`) and then writing to it through the repository contents API.
 
 **Exploit Chain:**
-```
+```text
 SSH Tunnel to Gogs (port 3001)
     ↓
 Create Gogs Account → Create Repository
@@ -474,7 +474,7 @@ git push
 ### Step 6 — Generate API Token
 
 Navigate to:
-```
+```text
 http://127.0.0.1:8080/user/settings/applications
 ```
 

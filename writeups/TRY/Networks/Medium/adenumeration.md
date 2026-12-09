@@ -26,7 +26,7 @@ The observations in this case inform a review of directory identity and delegati
 
 Visit the lab's credential distributor:
 
-```
+```text
 https://distributor.za.tryhackme.com/creds
 ```
 
@@ -122,7 +122,7 @@ Microsoft Management Console (MMC) with the **Remote Server Administration Tools
 
 ### Configure MMC
 
-```
+```text
 Start → Run → mmc
 ```
 
@@ -368,7 +368,7 @@ Import: drag the ZIP to the BloodHound GUI.
 
 ### Attack Path Example
 
-```
+```text
 [AD User] --RDP--> THMJMP1 <--Active Session-- [T1 Admin]
                            |
                    Privilege Escalation

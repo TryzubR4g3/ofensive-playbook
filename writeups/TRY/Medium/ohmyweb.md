@@ -34,7 +34,7 @@ The observations in this case inform a review of application input boundaries an
 
 ## Attack Chain Overview
 
-```
+```text
 nmap  22, 80 (Apache 2.4.49)
     
 feroxbuster  /assets/.DS_Store, /assets/js/.DS_Store, …

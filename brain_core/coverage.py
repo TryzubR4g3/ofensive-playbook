@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .catalog import normalize
+from .catalog import load_notes, normalize
 from .markdown import relative_links
 
 CWE = re.compile(r"CWE-\d+", re.IGNORECASE)
@@ -31,6 +31,7 @@ class CoverageRow:
     status: str
 
     def metadata(self) -> dict:
+        """Return a JSON-ready coverage row."""
         return {
             "family": self.family,
             "notes": self.notes,
@@ -41,6 +42,7 @@ class CoverageRow:
 
 
 def _read(path: Path) -> str:
+    """Read a note and replace invalid bytes."""
     return path.read_text(encoding="utf-8-sig", errors="replace")
 
 
@@ -69,18 +71,30 @@ def collect_families(root: Path) -> list[Family]:
                     except (OSError, ValueError):
                         continue
                     if target.is_file():
-                        links.add(target.relative_to(root.resolve()).as_posix())
+                        links.add(
+                            target.relative_to(root.resolve()).as_posix()
+                        )
             tokens = frozenset(normalize(folder.name).split())
             families.append(
-                Family(f"{base}/{folder.name}", len(files), tokens, frozenset(links), frozenset(cwes))
+                Family(
+                    f"{base}/{folder.name}",
+                    len(files),
+                    tokens,
+                    frozenset(links),
+                    frozenset(cwes),
+                )
             )
     return families
 
 
 def build_coverage(families: list[Family], notes) -> list[CoverageRow]:
-    """Classify each family as covered (direct link), inferred (tags) or missing."""
+    """Classify a family as covered, inferred or missing."""
     note_tokens = {
-        note.id: set(normalize(" ".join((note.title, note.id, *note.tags, note.summary))).split())
+        note.id: set(
+            normalize(
+                " ".join((note.title, note.id, *note.tags, note.summary))
+            ).split()
+        )
         for note in notes
     }
     note_ids = {note.path: note.id for note in notes}
@@ -92,19 +106,38 @@ def build_coverage(families: list[Family], notes) -> list[CoverageRow]:
             if family.cwes & {tag.upper() for tag in note.tags}:
                 score += 3
             scores[note.id] = score
-        direct = sorted(note_ids[path] for path in family.links if path in note_ids)
-        best, best_score = max(scores.items(), key=lambda item: (item[1], item[0]), default=(None, 0))
+        direct = sorted(
+            note_ids[path] for path in family.links if path in note_ids
+        )
+        best, best_score = max(
+            scores.items(),
+            key=lambda item: (item[1], item[0]),
+            default=(None, 0),
+        )
         if direct:
-            rows.append(CoverageRow(family.name, family.notes, direct[0], max(best_score, 1), "covered"))
+            rows.append(
+                CoverageRow(
+                    family.name,
+                    family.notes,
+                    direct[0],
+                    max(best_score, 1),
+                    "covered",
+                )
+            )
         elif best_score:
-            rows.append(CoverageRow(family.name, family.notes, best, best_score, "inferred"))
+            rows.append(
+                CoverageRow(
+                    family.name, family.notes, best, best_score, "inferred"
+                )
+            )
         else:
-            rows.append(CoverageRow(family.name, family.notes, None, 0, "missing"))
+            rows.append(
+                CoverageRow(family.name, family.notes, None, 0, "missing")
+            )
     rows.sort(key=lambda row: (-row.notes, row.family))
     return rows
 
 
 def coverage_report(root: Path) -> list[CoverageRow]:
-    from .catalog import load_notes
-
+    """Build coverage rows for the repository."""
     return build_coverage(collect_families(root), load_notes(root).values())

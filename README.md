@@ -14,8 +14,8 @@ scripts, defensive catalog notes and lab writeups.
 | Half | Sections | What you find |
 |---|---|---|
 | Offensive | `tools/`, `techniques/`, `exploits/`, `payloads/`, `privesc/`, `playbooks/` | Command references, attack technique explanations, exploit walkthroughs, payloads, Linux and Windows privilege escalation, and phase workflows |
-| Offensive | `scripts/` | 39 standalone programs extracted verbatim from the writeups, in their native extension, grouped into 13 functional categories |
-| Offensive | `writeups/` | 103 Hack The Box, OffSec, PortSwigger, TryHackMe and Webverse Labs cases with commands, captures and outcomes |
+| Offensive | `scripts/` | 41 standalone programs extracted verbatim from the writeups, in their native extension, grouped into 13 functional categories |
+| Offensive | `writeups/` | 107 Hack The Box, OffSec, PortSwigger, TryHackMe and Webverse Labs cases with commands, captures and outcomes |
 | Defensive | `defense/techniques/`, `defense/tools/`, `defense/playbooks/` | Vulnerability classes, trust boundaries, detection signals, mitigations, review procedures and remediation workflows |
 
 Every writeup carries a report block with the defensive references, so the same
@@ -85,6 +85,7 @@ bash brain exploit werkzeug               # exploit walkthrough
 bash brain payload php-tcp                # payload snippet
 bash brain script tar-wildcard            # extracted script from a case
 bash brain writeup Billing search meterpreter
+bash brain tool bloodhound --json          # every matching note path
 ```
 
 Searching by phase uses the topic scopes, which map a workflow stage to the
@@ -147,7 +148,9 @@ SQL injection, file upload isolation, and LLM tool and content security. Run
 `defense audit` for the writeups available in your checkout.
 
 The authentication labs cover username enumeration through response text and
-response timing, account lockout and shared IP throttling. They link to
+response timing, account lockout, shared IP throttling, second-factor step
+bypasses, four-digit code brute force, stay-logged-in cookie forging and offline
+password cracking through XSS. They link to
 [attack analysis of login response discrepancies](techniques/creds/login-response-discrepancies.md),
 [attack analysis of login throttling failures](techniques/creds/login-throttling-failures.md),
 [defensive login failure checks](defense/playbooks/login-query-review.md#compare-login-failure-responses)
@@ -168,8 +171,9 @@ writeups into 13 categories, from login testing and SQL extraction to
 web shells, reverse shells, memory corruption and host privilege. Each standalone
 extract is a verbatim copy in its native extension (`.py`, `.js`, `.php`, `.ps1`,
 `.sh`, `.c`, `.sql`, `.asp`), and every category table names the source writeup,
-the language and the role the code played. The inventory holds 39 programs drawn
-from 30 cases, and each writeup links the extract beside the block it came from.
+the language and the role the code played. The inventory holds 41 programs drawn
+from the recorded cases, and each writeup links the extract beside the block it
+came from.
 
 From the CLI, `brain search scripts <term>` searches the extracts and
 `brain script <name>` opens one.
@@ -198,7 +202,7 @@ From the CLI, `brain search scripts <term>` searches the extracts and
 | `code <language> <terms>` | Search extracted scripts by language |
 | `scripts check [--json]` | Syntax-check the extracted scripts |
 | `export [--out DIR]` | Build a static HTML site with client search |
-| `new writeup <path>` | Scaffold a writeup report block |
+| `new writeup <path>` | Scaffold a Ra-style lab or web writeup |
 | `lint <file\|--all>` | Validate report blocks, fences, links and `Used on` |
 | `check [--json]` | Validate relative links, catalog notes and report headers |
 | `completion <shell>` | Print completion for bash, zsh or PowerShell |
@@ -208,8 +212,11 @@ From the CLI, `brain search scripts <term>` searches the extracts and
 | `guide` | Worked examples for both halves |
 
 Names resolve across spaces, hyphens, underscores and case, so
-`brain tool "blood hound"` opens the BloodHound note. A misspelled name prints
-a `quizá:` suggestion built from the nearest note names.
+`brain tool "blood hound"` finds the BloodHound notes. When a name matches
+more than one note, `brain` lists every candidate with its section, path and
+title. Use `brain open <path>` to read one. The `--json` form returns the same
+candidates. A misspelled name prints a `quizá:` suggestion built from the
+nearest note names.
 
 ### Shell completion
 
@@ -246,9 +253,9 @@ names in every section.
 
 ## Coverage snapshot
 
-Counts from `brain stats` over this checkout on 8 December 2026: 87 tools, 107
-exploits, 39 privilege-escalation notes, 41 techniques, 16 playbooks, 22
-payloads, 39 scripts, 30 defensive catalog notes and 103 writeups. Run the
+Counts from `brain stats` over this checkout on 9 December 2026: 87 tools, 107
+exploits, 39 privilege-escalation notes, 43 techniques, 16 playbooks, 22
+payloads, 41 scripts, 30 defensive catalog notes and 107 writeups. Run the
 command to refresh them.
 
 ## Maintaining the repository
@@ -265,6 +272,12 @@ python brain.py lint --all
 python brain.py scripts check
 python -m unittest discover -s tests
 ```
+
+`brain new writeup` uses the Ra-style lab layout for network labs. For
+PortSwigger it writes a web layout with application mapping, request and
+response evidence, exploitation and lab completion. It does not add port scans
+or fuzzing to web labs. Use `--template lab` or `--template web` to override the
+automatic choice.
 
 The [Brain CLI workflow](.github/workflows/brain.yml) runs these checks on
 Python 3.11, 3.12 and 3.13 across Ubuntu and Windows, plus a
@@ -286,6 +299,7 @@ bash brain scripts check               # syntax-check the extracted scripts
 bash brain path oscp                   # ordered study route across the notes
 bash brain export --out dist/brain     # static site with client-side search
 bash brain new writeup TRY/Medium/NewBox --difficulty Medium
+bash brain new writeup PortSwigger/Web/NewLab --template web
 bash brain lint writeups/TRY/Medium/NewBox.md
 bash brain lint --all                  # CI: every writeup report
 ```

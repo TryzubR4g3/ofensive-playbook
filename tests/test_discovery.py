@@ -1,9 +1,6 @@
-"""Regression tests for link validation, orphan notes, context and completion."""
+"""Regression tests for links, orphans, context and completion."""
 
 import json
-import os
-import subprocess
-import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -14,6 +11,7 @@ from brain_core import ROOT
 from brain_core.aliases import canonical, suggestions
 from brain_core.legacy import _resolve_file
 from brain_core.links import check_links, orphan_notes
+from tests.support import CommandTestCase
 
 
 class LinkTests(unittest.TestCase):
@@ -24,9 +22,12 @@ class LinkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "notes").mkdir()
-            (root / "notes" / "good.md").write_text("# Good\n", encoding="utf-8")
+            (root / "notes" / "good.md").write_text(
+                "# Good\n", encoding="utf-8"
+            )
             (root / "page.md").write_text(
-                "[ok](notes/good.md)\n[bad](notes/missing.md)\n", encoding="utf-8"
+                "[ok](notes/good.md)\n[bad](notes/missing.md)\n",
+                encoding="utf-8",
             )
             broken = check_links(root)
             self.assertEqual(
@@ -41,8 +42,12 @@ class OrphanTests(unittest.TestCase):
             root = Path(temp)
             (root / "tools").mkdir()
             (root / "writeups").mkdir()
-            (root / "tools" / "linked.md").write_text("# Linked\n", encoding="utf-8")
-            (root / "tools" / "orphan.md").write_text("# Orphan\n", encoding="utf-8")
+            (root / "tools" / "linked.md").write_text(
+                "# Linked\n", encoding="utf-8"
+            )
+            (root / "tools" / "orphan.md").write_text(
+                "# Orphan\n", encoding="utf-8"
+            )
             (root / "tools" / "README.md").write_text(
                 "[orphan](orphan.md)\n", encoding="utf-8"
             )
@@ -50,34 +55,32 @@ class OrphanTests(unittest.TestCase):
                 "[linked](../tools/linked.md)\n", encoding="utf-8"
             )
             orphans = orphan_notes(root)
-            self.assertEqual([item["path"] for item in orphans], ["tools/orphan.md"])
+            self.assertEqual(
+                [item["path"] for item in orphans], ["tools/orphan.md"]
+            )
             self.assertEqual(orphans[0]["title"], "Orphan")
 
 
-class CommandTests(unittest.TestCase):
-    def invoke(self, *args, expected=0):
-        with tempfile.TemporaryDirectory() as temp:
-            result = subprocess.run(
-                [sys.executable, "-B", str(ROOT / "brain.py"), *args], cwd=temp,
-                text=True, encoding="utf-8", capture_output=True, timeout=20,
-                env={**os.environ, "BRAIN_CACHE_DIR": temp, "PYTHONIOENCODING": "utf-8"},
-            )
-        self.assertEqual(result.returncode, expected, result.stderr)
-        return result.stdout + result.stderr
+class CommandTests(CommandTestCase):
 
     def test_check_json_reports_clean_repository(self):
         report = json.loads(self.invoke("check", "--json"))
         self.assertTrue(report["ok"])
         self.assertEqual(report["broken_links"], [])
         self.assertEqual(report["notes"], 30)
-        self.assertEqual(report["reports"], 103)
+        self.assertEqual(
+            report["reports"],
+            len(list((ROOT / "writeups").rglob("*.md"))),
+        )
 
     def test_search_context_and_json(self):
         plain = json.loads(self.invoke("search", "kerberos", "--json"))
         self.assertEqual(plain["context"], {"before": 0, "after": 0})
         self.assertNotIn("before", plain["files"][0]["matches"][0])
 
-        context = json.loads(self.invoke("search", "kerberos", "--json", "-C", "1"))
+        context = json.loads(
+            self.invoke("search", "kerberos", "--json", "-C", "1")
+        )
         self.assertEqual(context["context"], {"before": 1, "after": 1})
         match = context["files"][0]["matches"][0]
         self.assertIn("before", match)
@@ -86,20 +89,45 @@ class CommandTests(unittest.TestCase):
         text = self.invoke("--color=never", "search", "kerberos", "-C", "1")
         self.assertIn("match(es) across", text)
 
+    def test_ambiguous_fuzzy_resolution_lists_all_matches(self):
+        captured = StringIO()
+        with redirect_stdout(captured):
+            self.assertIsNone(_resolve_file("tools", "bloodhound"))
+        output = captured.getvalue().replace("\\", "/")
+        self.assertIn("Ambiguous", output)
+        self.assertIn("tools/ad/bloodhound.md", output)
+        self.assertIn("tools/recon/bloodhound.md", output)
+
     def test_alias_and_fuzzy_resolution(self):
         self.assertEqual(canonical("sqli"), "sql-injection")
         self.assertEqual(canonical("privesc"), "privilege-escalation")
-        self.assertIn("mimikatz", suggestions("mimikatzx", ["mimikatz", "nmap"]))
-        self.assertIn("BloodHound", self.invoke("--color=never", "tool", "blood hound"))
+        self.assertIn(
+            "mimikatz", suggestions("mimikatzx", ["mimikatz", "nmap"])
+        )
+        output = self.invoke(
+            "--color=never", "tool", "blood hound", expected=1
+        )
+        self.assertIn("Ambiguous", output)
+        self.assertIn("BloodHound", output)
+        self.assertIn("tools/ad/bloodhound.md", output.replace("\\", "/"))
+        self.assertIn(
+            "tools/recon/bloodhound.md", output.replace("\\", "/")
+        )
         captured = StringIO()
         with redirect_stdout(captured):
             self.assertIsNone(_resolve_file("tools", "mimikatzx"))
         self.assertIn("quizá", captured.getvalue())
-        self.assertIn("quizá", self.invoke("--color=never", "search", "mimikatzx"))
+        self.assertIn(
+            "quizá", self.invoke("--color=never", "search", "mimikatzx")
+        )
 
     def test_defense_search_suggestion(self):
         output = self.invoke(
-            "--color=never", "defense", "search", "api-mass-assigment", expected=1
+            "--color=never",
+            "defense",
+            "search",
+            "api-mass-assigment",
+            expected=1,
         )
         self.assertIn("brain defense show api-mass-assignment", output)
 
@@ -110,6 +138,7 @@ class CommandTests(unittest.TestCase):
             self.assertIn(word, bash)
         self.assertIn("compdef _brain brain", self.invoke("completion", "zsh"))
         self.assertIn(
-            "Register-ArgumentCompleter", self.invoke("completion", "powershell")
+            "Register-ArgumentCompleter",
+            self.invoke("completion", "powershell"),
         )
         self.invoke("completion", "fish", expected=2)

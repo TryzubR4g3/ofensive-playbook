@@ -13,13 +13,23 @@ LANGUAGES = {
     ".php": "php",
 }
 
+# Suffixes checked by an external parser and the arguments it needs.
+EXTERNAL = {
+    ".sh": ("bash", ["-n"]),
+    ".js": ("node", ["--check"]),
+    ".php": ("php", ["-l"]),
+}
+
 # Decompiler output kept as evidence, not as an executable Python 3 program.
 SKIPPED = {"scripts/bytecode-analysis/output.py"}
 
 
 def _run(command: list[str]) -> tuple[bool, str]:
+    """Run a syntax checker and return its status and first error."""
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=20)
+        result = subprocess.run(
+            command, capture_output=True, text=True, timeout=20
+        )
     except (OSError, subprocess.SubprocessError) as error:
         return False, str(error)
     output = (result.stderr or result.stdout).strip().splitlines()
@@ -27,7 +37,7 @@ def _run(command: list[str]) -> tuple[bool, str]:
 
 
 def check_scripts(root: Path) -> list[dict]:
-    """Run the available syntax checker for each extract and report its status."""
+    """Run the available syntax checker for each extract."""
     results = []
     directory = root / "scripts"
     if not directory.is_dir():
@@ -42,31 +52,24 @@ def check_scripts(root: Path) -> list[dict]:
             status, detail = "skipped", "recorded artifact, not executable"
         elif path.suffix == ".py":
             try:
-                compile(path.read_text(encoding="utf-8-sig"), str(path), "exec")
+                compile(
+                    path.read_text(encoding="utf-8-sig"), str(path), "exec"
+                )
             except (SyntaxError, OSError) as error:
                 status, detail = "failed", str(error)
-        elif path.suffix == ".sh":
-            if not shutil.which("bash"):
-                status, detail = "skipped", "bash not available"
+        else:
+            tool, options = EXTERNAL[path.suffix]
+            if not shutil.which(tool):
+                status, detail = "skipped", f"{tool} not available"
             else:
-                ok, detail = _run(["bash", "-n", str(path)])
+                ok, detail = _run([tool, *options, str(path)])
                 status = "ok" if ok else "failed"
-        elif path.suffix == ".js":
-            if not shutil.which("node"):
-                status, detail = "skipped", "node not available"
-            else:
-                ok, detail = _run(["node", "--check", str(path)])
-                status = "ok" if ok else "failed"
-        elif path.suffix == ".php":
-            if not shutil.which("php"):
-                status, detail = "skipped", "php not available"
-            else:
-                ok, detail = _run(["php", "-l", str(path)])
-                status = "ok" if ok else "failed"
-        results.append({
-            "path": relative,
-            "language": language,
-            "status": status,
-            "detail": detail,
-        })
+        results.append(
+            {
+                "path": relative,
+                "language": language,
+                "status": status,
+                "detail": detail,
+            }
+        )
     return results

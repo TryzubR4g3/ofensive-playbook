@@ -34,7 +34,7 @@ nmap -sVC -p22,8009,8080 $TARGET -oN service
 ```
 
 **Output**
-```
+```text
 PORT     STATE SERVICE VERSION
 22/tcp   open  ssh     OpenSSH 7.2p2 Ubuntu 4ubuntu2.8 (Ubuntu Linux; protocol 2.0)
 8009/tcp open  ajp13   Apache Jserv (Protocol v1.3)
@@ -50,7 +50,7 @@ Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
 
 ### Tomcat Manager Discovery
 Browsing `http://10.128.177.148:8080/manager` — attempting login with random credentials triggers an error page that leaks default credentials:
-```
+```text
 tomcat
 s3cret
 ```
@@ -87,7 +87,7 @@ cat user.txt
 cat /etc/crontab
 ```
 **Output**
-```
+```text
 monthly )
 *  *    * * *   root    cd /home/jack && bash id.sh
 ```
@@ -96,7 +96,7 @@ monthly )
 ls -lha
 ```
 **Output**
-```
+```text
 -rwxrwxrwx 1 jack jack   45 May 17 05:38 id.sh
 ```
 

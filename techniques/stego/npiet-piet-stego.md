@@ -47,7 +47,9 @@ sudo apt install npiet 2>/dev/null || \
 ./npiet credentials.png
 # c00ffe123!
 ```
-Used on: **bsidesgtdevelpy** -- output is the user's password.
+Used on: **bsidesgtdevelpy**
+
+The output is the user's password.
 
 If the program loops on input, feed it a newline:
 <!-- cmd: linux -->

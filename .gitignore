@@ -4,3 +4,6 @@ __pycache__/
 *.py[cod]
 PROJECT_REORG_PLAN.md
 CLAUDE.md
+.freebuff
+AGENTS.md
+dist/

@@ -1,9 +1,6 @@
 """Regression tests for study paths, export, scaffolding and writeup lint."""
 
 import json
-import os
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,6 +9,7 @@ from brain_core import ROOT
 from brain_core.export import export_site
 from brain_core.paths import route_report, validate
 from brain_core.writeups import create_writeup, lint_file
+from tests.support import CommandTestCase
 
 
 class PathTests(unittest.TestCase):
@@ -36,9 +34,15 @@ class ExportTests(unittest.TestCase):
             out = Path(temp) / "site"
             (root / "tools").mkdir(parents=True)
             (root / "scripts").mkdir()
-            (root / "tools" / "a.md").write_text("# A\n\nSee [B](b.md).\n", encoding="utf-8")
-            (root / "tools" / "b.md").write_text("# B\n\nTarget.\n", encoding="utf-8")
-            (root / "scripts" / "x.py").write_text("print('x')\n", encoding="utf-8")
+            (root / "tools" / "a.md").write_text(
+                "# A\n\nSee [B](b.md).\n", encoding="utf-8"
+            )
+            (root / "tools" / "b.md").write_text(
+                "# B\n\nTarget.\n", encoding="utf-8"
+            )
+            (root / "scripts" / "x.py").write_text(
+                "print('x')\n", encoding="utf-8"
+            )
 
             result = export_site(root, out)
 
@@ -49,7 +53,9 @@ class ExportTests(unittest.TestCase):
             index = (out / "index.html").read_text(encoding="utf-8")
             self.assertIn('id="q"', index)
             self.assertIn("tools/index.html", index)
-            entries = json.loads((out / "search-index.json").read_text(encoding="utf-8"))
+            entries = json.loads(
+                (out / "search-index.json").read_text(encoding="utf-8")
+            )
             self.assertEqual(len(entries), 2)
             self.assertTrue((out / "scripts" / "x.py").is_file())
 
@@ -61,36 +67,65 @@ class WriteupTests(unittest.TestCase):
             note = root / "defense" / "techniques" / "input-boundaries.md"
             note.parent.mkdir(parents=True)
             note.write_text("# Input boundaries\n", encoding="utf-8")
+            (note.parent / "web-access-control.md").write_text(
+                "# Web access control\n", encoding="utf-8"
+            )
 
-            destination = create_writeup(root, "TRY/Medium/TestBox", difficulty="Hard")
+            destination = create_writeup(
+                root, "TRY/Medium/TestBox", difficulty="Hard"
+            )
             text = destination.read_text(encoding="utf-8")
             self.assertIn("<!-- brain:report -->", text)
             self.assertIn("- **Difficulty** Hard", text)
+            self.assertIn("## Attack Chain Overview", text)
+            self.assertIn("## 1. Reconnaissance", text)
+            self.assertIn("## Table of Contents", text)
             self.assertIn("<!-- /brain:report -->", text)
             self.assertEqual(lint_file(root, destination), [])
 
+            web = create_writeup(
+                root, "PortSwigger/Web/TestLab", platform="PortSwigger"
+            )
+            web_text = web.read_text(encoding="utf-8")
+            self.assertIn("## Application mapping", web_text)
+            self.assertIn("## Request and response observations", web_text)
+            self.assertIn("## Lab completion", web_text)
+            self.assertNotIn("nmap", web_text.casefold())
+            self.assertEqual(lint_file(root, web), [])
+
+            override = create_writeup(
+                root,
+                "PortSwigger/Web/Override",
+                platform="PortSwigger",
+                template="lab",
+            )
+            self.assertIn(
+                "## 1. Reconnaissance", override.read_text(encoding="utf-8")
+            )
+
+            with self.assertRaises(ValueError):
+                create_writeup(
+                    root, "TRY/Medium/BadTemplate", template="other"
+                )
             with self.assertRaises(FileExistsError):
                 create_writeup(root, "TRY/Medium/TestBox")
 
             broken = destination.with_name("Broken.md")
             broken.write_text(
-                text.replace("<!-- /brain:report -->", "").replace("input-boundaries.md", "missing.md"),
+                text.replace("<!-- /brain:report -->", "").replace(
+                    "input-boundaries.md", "missing.md"
+                ),
                 encoding="utf-8",
             )
-            errors = [issue for issue in lint_file(root, broken) if issue["severity"] == "error"]
+            errors = [
+                issue
+                for issue in lint_file(root, broken)
+                if issue["severity"] == "error"
+            ]
             self.assertTrue(errors)
 
 
-class CommandTests(unittest.TestCase):
-    def invoke(self, *args, expected=0):
-        with tempfile.TemporaryDirectory() as temp:
-            result = subprocess.run(
-                [sys.executable, "-B", str(ROOT / "brain.py"), *args], cwd=temp,
-                text=True, encoding="utf-8", capture_output=True, timeout=30,
-                env={**os.environ, "BRAIN_CACHE_DIR": temp, "PYTHONIOENCODING": "utf-8"},
-            )
-        self.assertEqual(result.returncode, expected, result.stderr)
-        return result.stdout + result.stderr
+class CommandTests(CommandTestCase):
 
     def test_path_commands(self):
         listing = self.invoke("--color=never", "path")
@@ -111,3 +146,9 @@ class CommandTests(unittest.TestCase):
         script = self.invoke("completion", "bash")
         for word in ("path", "export", "lint"):
             self.assertIn(word, script)
+
+    def test_new_writeup_help_shows_template_choice(self):
+        output = self.invoke("new", "writeup", "--help")
+        self.assertIn("--template", output)
+        self.assertIn("lab", output)
+        self.assertIn("web", output)

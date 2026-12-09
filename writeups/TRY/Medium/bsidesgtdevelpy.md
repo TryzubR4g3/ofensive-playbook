@@ -34,7 +34,7 @@ The observations in this case inform a review of Unix host privilege boundaries 
 
 ## Attack Chain Overview
 
-```
+```text
 nmap  22, 10000 (snet-sensor-mgmt)
     
 curl :10000  Python traceback (Py2 input() on attacker bytes)

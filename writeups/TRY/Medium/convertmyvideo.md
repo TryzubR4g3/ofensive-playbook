@@ -31,7 +31,7 @@ nmap -sVC -p22,80 $TARGET -oN service
 ```
 
 **Output**
-```
+```text
 PORT   STATE SERVICE VERSION
 22/tcp open  ssh     OpenSSH 7.6p1 Ubuntu 4ubuntu0.3 (Ubuntu Linux; protocol 2.0)
 | ssh-hostkey: 
@@ -50,7 +50,7 @@ feroxbuster -u http://$TARGET -w /usr/share/seclists/Discovery/Web-Content/DirBu
 ```
 
 **Output**
-```
+```text
 401      GET       14l       54w      461c http://10.130.158.237/admin
 301      GET        9l       28w      313c http://10.130.158.237/js => http://10.130.158.237/js/
 301      GET        9l       28w      314c http://10.130.158.237/tmp => http://10.130.158.237/tmp/
@@ -65,7 +65,7 @@ python3 -m http.server 80
 yt_url=http://LHOST
 ```
 **Output**
-```
+```text
 Serving HTTP on 0.0.0.0 port 80 (http://0.0.0.0:80/) ...
 10.130.158.237 - - [09/Jun/2026 13:26:24] "HEAD / HTTP/1.1" 200 -
 10.130.158.237 - - [09/Jun/2026 13:26:24] "GET / HTTP/1.1" 20

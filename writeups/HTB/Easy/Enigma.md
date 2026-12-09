@@ -35,7 +35,7 @@ The observations in this case inform a review of vulnerability remediation and s
 
 ## Attack Chain Overview
 
-```
+```text
 NFS onboarding share
    → PDF with kevin:Enigma2024! credentials
    → Webmail credential pivot to sarah
@@ -103,7 +103,7 @@ ls -la /tmp/nfs_mount
 
 Inside the mount: a PDF for a new employee containing plaintext credentials:
 
-```
+```text
 Employee:  Kevin Mitchell
 URL:       http://mail001.enigma.htb
 Username:  kevin
@@ -126,7 +126,7 @@ Logged into `http://mail001.enigma.htb` as `kevin:Enigma2024!`. Kevin's inbox ha
 
 Sarah's inbox had a message from IT Support with the support portal URL:
 
-```
+```text
 URL:      http://support_001.enigma.htb
 Username: admin
 Password: Ne3s4rtars78s
@@ -140,7 +140,7 @@ Password: Ne3s4rtars78s
 
 The support portal at `http://support_001.enigma.htb` ran **OpenSTAManager v2.9.8**. Version confirmed at:
 
-```
+```text
 http://support_001.enigma.htb/modules/utenti/info.php
 ```
 
@@ -277,7 +277,7 @@ The argument `db_pass` has type `password`. Per **CVE-2026-27626**, OliveTin's `
 
 OliveTin uses a **gRPC/Connect** protocol — not plain REST. The endpoint discovered via DevTools:
 
-```
+```http
 POST /api/olivetin.api.v1.OliveTinApiService/StartAction
 ```
 

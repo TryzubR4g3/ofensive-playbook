@@ -11,10 +11,6 @@ IDS = re.compile(r"<!--\s*ids:\s*([^>]*?)\s*-->", re.IGNORECASE)
 H1 = re.compile(r"^#\s+\S")
 
 
-def _read(path: Path) -> str:
-    return path.read_text(encoding="utf-8-sig", errors="replace")
-
-
 def collect(root: Path, identifier: str) -> list[dict]:
     """Return every line that mentions one identifier."""
     from .legacy import iter_all, read_text, relpath
@@ -32,18 +28,20 @@ def collect(root: Path, identifier: str) -> list[dict]:
             if IDS.search(line):
                 continue
             if wanted in line.upper():
-                matches.append({
-                    "identifier": wanted,
-                    "section": section,
-                    "path": relpath(path).replace("\\", "/"),
-                    "line": number,
-                    "text": line.strip(),
-                })
+                matches.append(
+                    {
+                        "identifier": wanted,
+                        "section": section,
+                        "path": relpath(path).replace("\\", "/"),
+                        "line": number,
+                        "text": line.strip(),
+                    }
+                )
     return matches
 
 
 def add_ids(root: Path) -> list[str]:
-    """Add an `ids:` comment to exploit notes that cite CVE or CWE identifiers."""
+    """Add an `ids:` comment to exploit notes that cite identifiers."""
     changed = []
     directory = root / "exploits"
     if not directory.is_dir():
@@ -55,16 +53,23 @@ def add_ids(root: Path) -> list[str]:
             text = handle.read()
         if IDS.search(text):
             continue
-        identifiers = sorted({match.upper() for match in CVE.findall(text)} |
-                             {match.upper() for match in CWE.findall(text)})
+        identifiers = sorted(
+            {match.upper() for match in CVE.findall(text)}
+            | {match.upper() for match in CWE.findall(text)}
+        )
         if not identifiers:
             continue
         lines = text.splitlines(keepends=True)
-        index = next((i for i, line in enumerate(lines) if H1.match(line)), None)
+        index = next(
+            (i for i, line in enumerate(lines) if H1.match(line)), None
+        )
         if index is None:
             continue
         newline = "\r\n" if lines[index].endswith("\r\n") else "\n"
-        lines.insert(index + 1, f"{newline}<!-- ids: {', '.join(identifiers)} -->{newline}")
+        lines.insert(
+            index + 1,
+            f"{newline}<!-- ids: {', '.join(identifiers)} -->{newline}",
+        )
         with path.open("w", encoding="utf-8", newline="") as handle:
             handle.write("".join(lines))
         changed.append(path.relative_to(root).as_posix())

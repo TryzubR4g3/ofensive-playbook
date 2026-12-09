@@ -1,9 +1,6 @@
 """Regression tests for machine, coverage, identifier and script indexes."""
 
 import json
-import os
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,6 +11,7 @@ from brain_core.coverage import Family, build_coverage
 from brain_core.identifiers import add_ids, collect
 from brain_core.machines import machine_listing, machine_report
 from brain_core.scripts import check_scripts
+from tests.support import CommandTestCase
 
 
 class MachineTests(unittest.TestCase):
@@ -21,7 +19,9 @@ class MachineTests(unittest.TestCase):
         report = machine_report(ROOT, "Silentium")
         self.assertTrue(report["found"])
         self.assertGreater(len(report["entries"]), 0)
-        self.assertTrue(any(path.endswith("Silentium.md") for path in report["writeups"]))
+        self.assertTrue(
+            any(path.endswith("Silentium.md") for path in report["writeups"])
+        )
         self.assertTrue(all(entry["line"] > 0 for entry in report["entries"]))
         self.assertTrue(all(entry["heading"] for entry in report["entries"]))
 
@@ -33,24 +33,53 @@ class MachineTests(unittest.TestCase):
 
 class CoverageTests(unittest.TestCase):
     def note(self, identifier, tags, path):
-        return Note(identifier, "technique", identifier.title(), "Summary.", tuple(tags), path, "Body.")
+        return Note(
+            identifier,
+            "technique",
+            identifier.title(),
+            "Summary.",
+            tuple(tags),
+            path,
+            "Body.",
+        )
 
     def test_covered_and_missing_families(self):
         notes = [
-            self.note("control", ("web", "CWE-79"), "defense/techniques/control.md"),
+            self.note(
+                "control", ("web", "CWE-79"), "defense/techniques/control.md"
+            ),
             self.note("other", ("network",), "defense/techniques/other.md"),
         ]
-        covered = Family("exploits/web", 2, frozenset({"web"}), frozenset({"defense/techniques/control.md"}), frozenset())
-        missing = Family("exploits/cloud", 1, frozenset({"cloud"}), frozenset(), frozenset())
-        rows = {row.family: row for row in build_coverage([covered, missing], notes)}
+        covered = Family(
+            "exploits/web",
+            2,
+            frozenset({"web"}),
+            frozenset({"defense/techniques/control.md"}),
+            frozenset(),
+        )
+        missing = Family(
+            "exploits/cloud", 1, frozenset({"cloud"}), frozenset(), frozenset()
+        )
+        rows = {
+            row.family: row
+            for row in build_coverage([covered, missing], notes)
+        }
         self.assertEqual(rows["exploits/web"].status, "covered")
         self.assertEqual(rows["exploits/web"].control, "control")
         self.assertEqual(rows["exploits/cloud"].status, "missing")
         self.assertIsNone(rows["exploits/cloud"].control)
 
     def test_inferred_family_scores_shared_tags(self):
-        notes = [self.note("input-boundaries", ("web",), "defense/techniques/input-boundaries.md")]
-        family = Family("techniques/web", 1, frozenset({"web"}), frozenset(), frozenset())
+        notes = [
+            self.note(
+                "input-boundaries",
+                ("web",),
+                "defense/techniques/input-boundaries.md",
+            )
+        ]
+        family = Family(
+            "techniques/web", 1, frozenset({"web"}), frozenset(), frozenset()
+        )
         row = build_coverage([family], notes)[0]
         self.assertEqual(row.status, "inferred")
         self.assertEqual(row.control, "input-boundaries")
@@ -59,7 +88,13 @@ class CoverageTests(unittest.TestCase):
 class IdentifierTests(unittest.TestCase):
     def test_backfilled_cve_is_found(self):
         matches = collect(ROOT, "CVE-2019-15107")
-        self.assertTrue(any(match["path"] == "exploits/web-rce/webmin-cve-2019-15107-rce.md" for match in matches))
+        self.assertTrue(
+            any(
+                match["path"]
+                == "exploits/web-rce/webmin-cve-2019-15107-rce.md"
+                for match in matches
+            )
+        )
         self.assertTrue(all(match["line"] > 0 for match in matches))
 
     def test_add_ids_is_idempotent(self):
@@ -67,7 +102,9 @@ class IdentifierTests(unittest.TestCase):
             root = Path(temp)
             (root / "exploits").mkdir()
             path = root / "exploits" / "example.md"
-            path.write_text("# Example RCE\n\nCVE-2030-0001\n", encoding="utf-8")
+            path.write_text(
+                "# Example RCE\n\nCVE-2030-0001\n", encoding="utf-8"
+            )
             self.assertEqual(add_ids(root), ["exploits/example.md"])
             text = path.read_text(encoding="utf-8")
             self.assertIn("<!-- ids: CVE-2030-0001 -->", text)
@@ -80,23 +117,18 @@ class ScriptTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "scripts").mkdir()
-            (root / "scripts" / "good.py").write_text("print('ok')\n", encoding="utf-8")
-            (root / "scripts" / "bad.py").write_text("print 'bad'\n", encoding="utf-8")
+            (root / "scripts" / "good.py").write_text(
+                "print('ok')\n", encoding="utf-8"
+            )
+            (root / "scripts" / "bad.py").write_text(
+                "print 'bad'\n", encoding="utf-8"
+            )
             results = {item["path"]: item for item in check_scripts(root)}
             self.assertEqual(results["scripts/good.py"]["status"], "ok")
             self.assertEqual(results["scripts/bad.py"]["status"], "failed")
 
 
-class CommandTests(unittest.TestCase):
-    def invoke(self, *args, expected=0):
-        with tempfile.TemporaryDirectory() as temp:
-            result = subprocess.run(
-                [sys.executable, "-B", str(ROOT / "brain.py"), *args], cwd=temp,
-                text=True, encoding="utf-8", capture_output=True, timeout=20,
-                env={**os.environ, "BRAIN_CACHE_DIR": temp, "PYTHONIOENCODING": "utf-8"},
-            )
-        self.assertEqual(result.returncode, expected, result.stderr)
-        return result.stdout + result.stderr
+class CommandTests(CommandTestCase):
 
     def test_machine_json_list_and_suggestion(self):
         payload = json.loads(self.invoke("machine", "Silentium", "--json"))
@@ -104,13 +136,20 @@ class CommandTests(unittest.TestCase):
         self.assertTrue(payload["writeups"])
         listing = json.loads(self.invoke("machine", "--list", "--json"))
         self.assertIn("Silentium", [row["machine"] for row in listing])
-        misspelled = self.invoke("--color=never", "machine", "Silentum", expected=1)
+        misspelled = self.invoke(
+            "--color=never", "machine", "Silentum", expected=1
+        )
         self.assertIn("quizá", misspelled)
 
     def test_coverage_json_and_missing(self):
         rows = json.loads(self.invoke("coverage", "--json"))
         self.assertTrue(rows)
-        self.assertTrue(all(row["status"] in {"covered", "inferred", "missing"} for row in rows))
+        self.assertTrue(
+            all(
+                row["status"] in {"covered", "inferred", "missing"}
+                for row in rows
+            )
+        )
         self.assertTrue(any(row["status"] == "covered" for row in rows))
         missing = self.invoke("--color=never", "coverage", "--missing")
         self.assertIn("missing", missing)
@@ -124,7 +163,9 @@ class CommandTests(unittest.TestCase):
         self.invoke("cwe", "nope", expected=2)
 
     def test_advisory_cross_links_repository_notes(self):
-        output = self.invoke("--color=never", "defense", "advisory", "CVE-2019-15107")
+        output = self.invoke(
+            "--color=never", "defense", "advisory", "CVE-2019-15107"
+        )
         self.assertIn("Repository notes for CVE-2019-15107", output)
         self.assertIn("webmin-cve-2019-15107-rce.md", output)
 
@@ -134,4 +175,6 @@ class CommandTests(unittest.TestCase):
         self.assertIn(".py", code)
         report = json.loads(self.invoke("scripts", "check", "--json"))
         self.assertTrue(report["ok"])
-        self.assertTrue(any(item["status"] == "skipped" for item in report["results"]))
+        self.assertTrue(
+            any(item["status"] == "skipped" for item in report["results"])
+        )

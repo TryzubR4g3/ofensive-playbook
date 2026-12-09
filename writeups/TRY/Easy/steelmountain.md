@@ -34,7 +34,7 @@ The observations in this case inform a review of Windows service and task permis
 
 ## Attack Chain Overview
 
-```
+```text
 nmap → 80, 135, 139, 445, 3389, 5985, 8080 + high RPC ports
     →
 port 8080 → Rejetto HTTP File Server 2.3 → CVE-2014-6287

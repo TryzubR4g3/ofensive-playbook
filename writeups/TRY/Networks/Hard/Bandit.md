@@ -43,7 +43,7 @@ nmap -sVC -p 135,139,445,3389,5985,47001,49664,49665,49666,49669,49670,49672,496
 ```
 
 **Output**
-```
+```text
 10.200.30.101
 PORT     STATE SERVICE            VERSION
 22/tcp   open  ssh                OpenSSH 8.2p1 Ubuntu 4ubuntu0.5 (Ubuntu Linux; protocol 2.0)

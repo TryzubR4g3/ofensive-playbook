@@ -1,4 +1,4 @@
-"""Group every reference note by the machine recorded in its `Used on:` line."""
+"""Group reference notes by the machine on their `Used on:` line."""
 
 from __future__ import annotations
 
@@ -8,7 +8,15 @@ from pathlib import Path
 
 from .aliases import key as machine_key, suggestions
 
-SECTIONS = ("tools", "techniques", "exploits", "payloads", "privesc", "playbooks", "scripts")
+SECTIONS = (
+    "tools",
+    "techniques",
+    "exploits",
+    "payloads",
+    "privesc",
+    "playbooks",
+    "scripts",
+)
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 USED_ON = re.compile(r"^\s*Used on:\s*(.+?)\s*$")
 BOLD = re.compile(r"\*\*(.+?)\*\*")
@@ -24,6 +32,7 @@ class MachineEntry:
     text: str
 
     def metadata(self) -> dict:
+        """Return a JSON-ready machine entry."""
         return {
             "machine": self.machine,
             "section": self.section,
@@ -35,7 +44,7 @@ class MachineEntry:
 
 
 def collect_entries(root: Path) -> list[MachineEntry]:
-    """Parse every `Used on: **Machine**` line, keeping its file and heading."""
+    """Parse `Used on: **Machine**` lines with file and heading."""
     from .legacy import iter_category, read_text, relpath
 
     entries: list[MachineEntry] = []
@@ -58,16 +67,29 @@ def collect_entries(root: Path) -> list[MachineEntry]:
                     continue
                 for name in BOLD.findall(used[1]):
                     name = name.strip()
-                    if not name or name.startswith("<") or name.casefold() in {"machine", "machinename"}:
+                    if (
+                        not name
+                        or name.startswith("<")
+                        or name.casefold() in {"machine", "machinename"}
+                    ):
                         continue
                     entries.append(
-                            MachineEntry(name, section, relpath(path).replace("\\", "/"),
-                                         number, heading, line.strip())
+                        MachineEntry(
+                            name,
+                            section,
+                            relpath(path).replace("\\", "/"),
+                            number,
+                            heading,
+                            line.strip(),
                         )
+                    )
     return entries
 
 
-def machine_index(entries: list[MachineEntry]) -> dict[str, list[MachineEntry]]:
+def machine_index(
+    entries: list[MachineEntry],
+) -> dict[str, list[MachineEntry]]:
+    """Group entries by normalized machine name."""
     index: dict[str, list[MachineEntry]] = {}
     for entry in entries:
         index.setdefault(machine_key(entry.machine), []).append(entry)
@@ -75,6 +97,7 @@ def machine_index(entries: list[MachineEntry]) -> dict[str, list[MachineEntry]]:
 
 
 def _writeups_for(root: Path, machine: str) -> list[str]:
+    """Find writeups whose filename matches a machine."""
     wanted = machine_key(machine)
     found = []
     writeups = root / "writeups"
@@ -87,7 +110,7 @@ def _writeups_for(root: Path, machine: str) -> list[str]:
 
 
 def machine_report(root: Path, name: str) -> dict:
-    """Collect every note and writeup for one machine, or suggest close names."""
+    """Collect one machine's notes and writeup, or suggest names."""
     entries = collect_entries(root)
     index = machine_index(entries)
     wanted = machine_key(name)
@@ -106,7 +129,11 @@ def machine_report(root: Path, name: str) -> dict:
 
     ordered = sorted(
         group,
-        key=lambda entry: (CATEGORY_ORDER.get(entry.section, 99), entry.path, entry.line),
+        key=lambda entry: (
+            CATEGORY_ORDER.get(entry.section, 99),
+            entry.path,
+            entry.line,
+        ),
     )
     return {
         "found": True,
@@ -121,10 +148,12 @@ def machine_listing(root: Path) -> list[dict]:
     index = machine_index(collect_entries(root))
     rows = []
     for group in index.values():
-        rows.append({
-            "machine": group[0].machine,
-            "notes": len(group),
-            "writeups": len(_writeups_for(root, group[0].machine)),
-        })
+        rows.append(
+            {
+                "machine": group[0].machine,
+                "notes": len(group),
+                "writeups": len(_writeups_for(root, group[0].machine)),
+            }
+        )
     rows.sort(key=lambda row: row["machine"].casefold())
     return rows

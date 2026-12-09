@@ -35,7 +35,7 @@ nmap -sVC -p22,10000 $TARGET -oN service
 ```
 
 **Output**
-```
+```text
 22/tcp    open  ssh     OpenSSH 7.6p1 Ubuntu 4ubuntu0.3 (Ubuntu Linux; protocol 2.0)
 | ssh-hostkey: 
 |   2048 b7:4c:d0:bd:e2:7b:1b:15:72:27:64:56:29:15:ea:23 (RSA)

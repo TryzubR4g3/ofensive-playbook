@@ -1,4 +1,4 @@
-"""Validate relative Markdown links and find notes without inbound references."""
+"""Validate relative links and find notes without inbound references."""
 
 from __future__ import annotations
 
@@ -6,20 +6,25 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import SECTIONS
 from .markdown import relative_links
 
 SKIP_DIRS = {".git", ".freebuff", "dist", "node_modules", "__pycache__"}
-NOTE_SECTIONS = (
-    "tools",
-    "techniques",
-    "exploits",
-    "payloads",
-    "privesc",
-    "playbooks",
-    "scripts",
-    "defense",
+NOTE_SECTIONS = tuple(
+    section for section in SECTIONS if section not in {"docs", "writeups"}
 )
-NOTE_SUFFIXES = {".md", ".txt", ".py", ".sh", ".ps1", ".c", ".php", ".js", ".sql", ".asp"}
+NOTE_SUFFIXES = {
+    ".md",
+    ".txt",
+    ".py",
+    ".sh",
+    ".ps1",
+    ".c",
+    ".php",
+    ".js",
+    ".sql",
+    ".asp",
+}
 INDEX_NAMES = {"readme.md"}
 
 H1 = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
@@ -32,6 +37,7 @@ class BrokenLink:
     target: str
 
     def metadata(self) -> dict:
+        """Return a JSON-ready broken-link record."""
         return {"path": self.path, "line": self.line, "target": self.target}
 
 
@@ -45,6 +51,7 @@ def markdown_files(root: Path):
 
 
 def _relative(path: Path, root: Path) -> str:
+    """Return a repository-relative POSIX path."""
     try:
         return path.relative_to(root).as_posix()
     except ValueError:
@@ -76,7 +83,7 @@ def check_links(root: Path) -> list[BrokenLink]:
 
 
 def note_files(root: Path, section: str | None = None):
-    """Reference notes: Markdown and extracted code, excluding section indexes."""
+    """Reference notes, excluding section indexes."""
     sections = (section,) if section else NOTE_SECTIONS
     for name in sections:
         if name not in NOTE_SECTIONS:
@@ -95,6 +102,7 @@ def note_files(root: Path, section: str | None = None):
 
 
 def _title(path: Path) -> str:
+    """Read a note title, or use its file stem."""
     if path.suffix != ".md":
         return path.stem
     try:
@@ -143,6 +151,7 @@ def orphan_notes(root: Path, section: str | None = None) -> list[dict]:
 
 
 def orphan_counts(orphans: list[dict]) -> dict[str, int]:
+    """Count orphans in each note section."""
     counts = {section: 0 for section in NOTE_SECTIONS}
     for note in orphans:
         counts[note["section"]] = counts.get(note["section"], 0) + 1

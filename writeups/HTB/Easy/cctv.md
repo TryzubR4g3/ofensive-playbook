@@ -33,7 +33,7 @@ The observations in this case inform a review of application input boundaries an
 
 ## Attack Chain Overview
 
-```
+```text
 Nmap Scan (Ports 22, 80)
     ↓
 Web Application Discovery → ZoneMinder (cctv.htb/zm)
@@ -114,7 +114,7 @@ curl -s http://cctv.htb/zm/ | head -20
 
 ZoneMinder installations often ship with default credentials. Testing common combinations:
 
-```
+```text
 Username: admin
 Password: admin
 ```
@@ -280,7 +280,7 @@ A cron job or scheduled task transmits credentials over the network. We can capt
 
 **Result:** Credentials for user `sa_mark` captured in transit:
 
-```
+```text
 ...sa_mark:PASSWORD...
 ```
 

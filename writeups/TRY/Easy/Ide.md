@@ -33,7 +33,7 @@ The observations in this case inform a review of authorization and account recov
 
 ## Attack Chain Overview
 
-```
+```text
 Port Discovery (21, 22, 80, 62337)
     ↓
 Anonymous FTP → Note: default credentials hint
@@ -104,12 +104,12 @@ ftp TARGET_IP 21
 ```
 
 **Directory listing:**
-```
+```text
 get -
 ```
 
 **Message contents:**
-```
+```text
 Hey john,
 I have reset the password as you have asked. Please use the default password to login.
 Also, please take care of the image file ;)
@@ -239,7 +239,7 @@ drac@ide:~$ cat /home/drac/user.txt
 **Context:** `pkexec` can run commands as another user (including root) if an authentication agent is present. Without a graphical session, `pkttyagent` can provide this agent over a TTY.
 
 **Exploit Chain:**
-```
+```text
 Two SSH sessions as drac
     ↓
 Session 2: pkttyagent --process <PID of session 1>

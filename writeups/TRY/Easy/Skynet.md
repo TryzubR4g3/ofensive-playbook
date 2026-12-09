@@ -34,7 +34,7 @@ The observations in this case inform a review of service and share exposure and 
 
 ## Attack Chain Overview
 
-```
+```text
 nmap → 22, 80, 110, 139, 143, 445
     →
 enum4linux → anonymous SMB share → user milesdyson + log1.txt password list
@@ -131,7 +131,7 @@ Tools: [feroxbuster](../../../tools/fuzz/feroxbuster.md), [hydra](../../../tools
 
 Inside SquirrelMail, a system email disclosed a new SMB password. With the new password, milesdyson's personal share was accessible, and `important.txt` revealed a hidden web directory.
 
-```
+```text
 Password: )s{A&2Z=F^n_E.B`
 ```
 

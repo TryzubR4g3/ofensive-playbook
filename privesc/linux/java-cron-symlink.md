@@ -21,7 +21,9 @@ jar xf Example_Root.jar
 strings Example_Root.class
 ```
 
-Used on: **Aster** - the cron entry ran `cd /root/java/ && bash run.sh` every minute.
+Used on: **Aster**
+
+The cron entry ran `cd /root/java/ && bash run.sh` every minute.
 
 ## Symlink Attack
 

@@ -33,7 +33,7 @@ nmap -sU -p- -n -Pn --min-rate 2000 $TARGET --open -oN udp-top-2000
 ```
 
 **Output**
-```
+```text
 PORT      STATE SERVICE    VERSION
 22/tcp    open  ssh        OpenSSH 8.9p1 Ubuntu 3ubuntu0.13 (Ubuntu Linux; protocol 2.0)
 | ssh-hostkey: 

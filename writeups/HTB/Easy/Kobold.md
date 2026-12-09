@@ -33,7 +33,7 @@ The observations in this case inform a review of container runtime isolation and
 
 ## Attack Chain Overview
 
-```
+```text
 Nmap Scan (Ports 22, 80, 443, 3552)
     ↓
 Virtual Host Discovery (kobold.htb, mcp.kobold.htb, bin.kobold.htb)

@@ -26,7 +26,9 @@ cat /etc/hostname
 mount | grep -E 'overlay|aufs'              # overlay rootfs is a strong hint
 cat /proc/mounts | grep -E 'overlay|aufs'
 ```
-Used on: **ohmyweb** (hostname `4a70924bafa0` -- a Docker short ID), **MonitorsFour**, **Silentium**
+Used on: **ohmyweb**, **MonitorsFour**, **Silentium**
+
+On ohmyweb, the hostname `4a70924bafa0` was a Docker short ID.
 
 ## 2. What Capabilities Do I Have
 
@@ -41,7 +43,9 @@ cat /proc/self/status | grep -E '^Cap'
 # CapBnd:  0000000000000000
 # CapAmb:  0000000000000000
 ```
-Used on: **ohmyweb** (all zero -> daemon, no caps), **MonitorsFour**
+Used on: **ohmyweb**, **MonitorsFour**
+
+On ohmyweb, all zero -> daemon, no caps.
 
 Decode any non-zero mask:
 <!-- cmd: linux -->
@@ -155,7 +159,9 @@ find / -name '.env' -exec ls -l {} \; 2>/dev/null
 cat /proc/1/environ 2>/dev/null | tr '\0' '\n'  # init env -- often the secrets
 cat /proc/self/environ | tr '\0' '\n'
 ```
-Used on: **ohmyweb** (the env grep, `find -name id_rsa`)
+Used on: **ohmyweb**
+
+On ohmyweb, the env grep and `find -name id_rsa` were used.
 
 Process tree -- look for the privileged sibling:
 <!-- cmd: linux -->

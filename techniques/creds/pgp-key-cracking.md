@@ -1,6 +1,6 @@
 # PGP Private Key Passphrase Cracking
 
-**Used on:** **Anonforce (BSides GT)** (TryHackMe Easy)
+Used on: **Anonforce (BSides GT)**
 
 A password-protected PGP private key is a cracked passphrase away from being fully usable. `gpg2john` converts the key into a john-compatible hash; `john` with a wordlist then recovers the passphrase. Once the key is imported and the passphrase known, any ciphertext encrypted against the public half decrypts — typically revealing backups, credentials, or further keys.
 

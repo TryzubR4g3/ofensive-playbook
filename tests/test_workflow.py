@@ -1,7 +1,6 @@
 """Regression tests for the Phase 4 CI workflow."""
 
 import unittest
-from pathlib import Path
 
 from brain_core import ROOT
 

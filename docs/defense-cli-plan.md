@@ -18,7 +18,7 @@ Nine sources were marked `Limited detail` in that snapshot. They are placeholder
 or stop before the author records an outcome; the audit reports their current
 paths.
 
-The legacy link review found eight unresolved relative references in Silentium (1), Checkpoint (2), res (2), VulnNet Internal (1) and Marketplace (2). The report headers provide current defensive references and the audit continues to report the original links. Run `brain defense audit --json` for current counts and paths.
+An earlier link review recorded eight unresolved relative references in Silentium (1), Checkpoint (2), res (2), VulnNet Internal (1) and Marketplace (2). The current audit reports no unresolved legacy links; the report headers provide the current defensive references. Run `brain defense audit --json` for current counts and paths.
 
 ### PortSwigger coverage
 
@@ -48,7 +48,7 @@ result directly.
 
 ## Source code inventory
 
-The 9 December 2026 extraction pass re-read all 107 writeups and their 1,584
+The 9 December 2026 extraction pass re-read all 107 writeups and their 1,583
 fenced blocks. It copied 41 standalone programs into 13 categories
 under [`scripts/`](../scripts/README.md), using the extension of the language that
 executes the code. Command sequences, request captures, decompiler output and
@@ -64,6 +64,9 @@ the wrapper.
 | `brain.py` | Python entry point shared by both shell workflows |
 | `brain_core/cli.py` | Dispatch, argument parsing, exit codes and output |
 | `brain_core/catalog.py` | Read, validate and rank defensive Markdown notes |
+| `brain_core/aliases.py` | Normalize note names and generate close matches |
+| `brain_core/completion.py` | Generate bash, zsh and PowerShell completion |
+| `brain_core/links.py` | Collect relative links and build the orphan index |
 | `brain_core/markdown.py` | Read relative Markdown links outside fenced blocks |
 | `brain_core/audit.py` | Validate writeup metadata and report source links |
 | `brain_core/advisories.py` | Fetch and cache public remediation metadata |

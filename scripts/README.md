@@ -55,7 +55,7 @@ it ran on.
 
 ## Review coverage
 
-The 9 December 2026 pass scanned 107 writeups and 1,584 fenced blocks, then
+The 9 December 2026 pass scanned 107 writeups and 1,583 fenced blocks, then
 extracted 41 standalone programs from the recorded cases across 13 categories.
 It covered 17 Hack The Box, one OffSec, 20 PortSwigger, 67 TryHackMe and two
 Webverse Labs writeups. Every other block is either a command sequence, a

@@ -994,7 +994,7 @@ def cmd_topic(topic: str, argv: list[str]) -> int:
         )
     else:
         print(dim(f"\n{total} match(es) in {topic}"))
-    return 0
+    return 0 if total else 1
 
 
 def cmd_list(argv: list[str]) -> int:
@@ -1220,7 +1220,7 @@ def cmd_search(argv: list[str], code_only: bool = False) -> int:
             ],
         }
         print(json.dumps(payload, indent=2, ensure_ascii=False))
-        return 0
+        return 0 if total else 1
 
     if not results:
         scope = (
@@ -1251,7 +1251,7 @@ def cmd_search(argv: list[str], code_only: bool = False) -> int:
                 "examples: brain guide"
             )
         )
-        return 0
+        return 1
 
     for cat, p, hits in ranked:
         print()
@@ -1503,6 +1503,7 @@ def cmd_used_on(argv: list[str]) -> int:
             print(f"  {cyan(relpath(p))}")
     if not hits:
         print(dim(f"(no notes tagged '{machine}')"))
+        return 1
     return 0
 
 
@@ -1780,7 +1781,7 @@ def cmd_code(argv: list[str]) -> int:
             total += len(hits)
     if not results:
         print(dim(f"(no {language} script matches for '{query}')"))
-        return 0
+        return 1
     for path, hits in results:
         print()
         print(_result_header("scripts", relpath(path), len(hits)))

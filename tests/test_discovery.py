@@ -118,7 +118,8 @@ class CommandTests(CommandTestCase):
             self.assertIsNone(_resolve_file("tools", "mimikatzx"))
         self.assertIn("quizá", captured.getvalue())
         self.assertIn(
-            "quizá", self.invoke("--color=never", "search", "mimikatzx")
+            "quizá",
+            self.invoke("--color=never", "search", "mimikatzx", expected=1),
         )
 
     def test_defense_search_suggestion(self):
@@ -142,3 +143,17 @@ class CommandTests(CommandTestCase):
             self.invoke("completion", "powershell"),
         )
         self.invoke("completion", "fish", expected=2)
+
+    def test_missing_targets_and_empty_searches_exit_non_zero(self):
+        for args in (
+            ("tool", "zzznotaterm"),
+            ("used-on", "zzznotaterm"),
+            ("code", "python", "zzznotaterm"),
+            ("search", "zzznotaterm"),
+            ("web", "zzznotaterm"),
+            ("open", "missing-file.md"),
+        ):
+            output = self.invoke("--color=never", *args, expected=1)
+            self.assertTrue(output.strip())
+        self.invoke("orphans", "--section", "nope", expected=2)
+        self.invoke("machine", expected=2)

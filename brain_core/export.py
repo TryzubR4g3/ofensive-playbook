@@ -6,7 +6,9 @@ import html
 import json
 import re
 import shutil
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from . import SECTIONS
 
@@ -795,6 +797,117 @@ Everything shares one index, so one search covers the whole repository.</p>
 </section>
 <h2 class="grid-title">Browse the repository</h2>
 <div class="section-grid">{"".join(cards)}</div>"""
+
+
+def clean_site(root: Path, out: Path) -> None:
+    """Remove one generated output directory after a safety check."""
+    resolved_root = root.resolve()
+    resolved_out = out.resolve()
+    if resolved_out.parent == resolved_out:
+        raise ValueError("refusing to clean a filesystem root")
+    if resolved_out == resolved_root or resolved_root.is_relative_to(
+        resolved_out
+    ):
+        raise ValueError("refusing to clean the repository root or its parent")
+    if resolved_out.is_relative_to(resolved_root):
+        first = resolved_out.relative_to(resolved_root).parts[0]
+        if first in SECTIONS or first in {".git", "brain_core", "tests"}:
+            raise ValueError(
+                "refusing to clean a source directory; choose dist/ or "
+                "another output path"
+            )
+    if resolved_out.exists():
+        if not resolved_out.is_dir():
+            raise ValueError(f"output is not a directory: {resolved_out}")
+        shutil.rmtree(resolved_out)
+
+
+class _LinkParser(HTMLParser):
+    """Collect href and src values from one generated page."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.links: list[str] = []
+
+    def handle_starttag(self, tag, attrs) -> None:
+        for name, value in attrs:
+            if name in {"href", "src"} and value:
+                self.links.append(value)
+
+
+def _site_target(
+    page: Path, link: str, out: Path
+) -> tuple[Path | None, bool]:
+    """Resolve one link and report whether it stays inside the site."""
+    parts = urlsplit(link.strip())
+    if parts.scheme or parts.netloc or not parts.path:
+        return None, True
+    path = unquote(parts.path)
+    target = (page.parent / path).resolve()
+    try:
+        target.relative_to(out.resolve())
+    except ValueError:
+        return target, False
+    return target, True
+
+
+def check_site(out: Path) -> list[dict]:
+    """Return broken internal links in a generated site."""
+    out = out.resolve()
+    pages = sorted(out.rglob("*.html"))
+    broken: list[dict] = []
+    for page in pages:
+        parser = _LinkParser()
+        try:
+            parser.feed(page.read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            broken.append(
+                {"page": str(page), "target": "unreadable page"}
+            )
+            continue
+        for link in parser.links:
+            target, inside = _site_target(page, link, out)
+            if target is None:
+                continue
+            if not inside or not target.exists() or (
+                target.is_dir() and not (target / "index.html").is_file()
+            ):
+                broken.append(
+                    {
+                        "page": page.relative_to(out).as_posix(),
+                        "target": link,
+                    }
+                )
+    index = out / "search-index.json"
+    try:
+        entries = json.loads(index.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        broken.append(
+            {
+                "page": "search-index.json",
+                "target": "missing or invalid",
+            }
+        )
+    else:
+        if not isinstance(entries, list):
+            broken.append(
+                {"page": "search-index.json", "target": "not a list"}
+            )
+        else:
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    broken.append(
+                        {
+                            "page": "search-index.json",
+                            "target": "bad entry",
+                        }
+                    )
+                    continue
+                url = str(entry.get("url", ""))
+                target = (out / url).resolve()
+                if not target.is_file():
+                    broken.append({"page": "search-index.json", "target": url})
+    return broken
 
 
 def export_site(root: Path, out: Path) -> dict:

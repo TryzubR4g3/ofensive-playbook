@@ -46,6 +46,21 @@ Usage
   brain backrefs <note>          Every writeup that links to <note>.
   brain open    <path>           Open in $EDITOR (falls back to cat).
 
+  brain check                    Validate Markdown links, notes and reports.
+  brain orphans [--json]         Notes with no inbound link.
+  brain completion <shell>       Print bash, zsh or PowerShell completion.
+  brain machine <name>           Notes and writeup for one machine.
+  brain coverage                 Offensive families against controls.
+  brain cve <CVE-ID>             Notes and writeups that cite a CVE.
+  brain cwe <CWE-ID>             Notes that cite a CWE.
+  brain path [name]              Curated study routes.
+  brain code <language> <term>  Search native script extracts.
+  brain export [--out DIR]       Build the HTML edition; --clean and --check
+                                 manage stale output and generated links.
+  brain new writeup <path>       Scaffold a lab or web writeup.
+  brain lint <file|--all>        Validate writeup report blocks.
+  brain scripts check            Syntax-check extracted scripts.
+
   brain --color=always <cmd>      Force ANSI color output.
   brain --color=never <cmd>       Disable ANSI color output.
 

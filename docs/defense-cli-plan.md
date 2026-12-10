@@ -130,7 +130,7 @@ note commands; this table covers the maintenance and audit commands.
 | `check` | `--json` | `python brain.py check --json` |
 | `new writeup` | `--platform`, `--difficulty`, `--status`, `--title`, `--template auto\|lab\|web` | `python brain.py new writeup TRY/Medium/Box --difficulty Medium` |
 | `lint` | `<file>` or `--all`, `--json` | `python brain.py lint --all --json` |
-| `export` | `--out DIR` | `python brain.py export --out dist/brain` |
+| `export` | `--out DIR`, `--clean`, `--check` | `python brain.py export --out dist/brain --clean --check` |
 | `completion` | `bash`, `zsh`, `powershell` | `python brain.py completion zsh` |
 | `scripts check` | `--json` | `python brain.py scripts check --json` |
 | `machine` | `<name>`, `--json`, `--list`, `--list --json` | `python brain.py machine Silentium --json` |
@@ -142,9 +142,10 @@ note commands; this table covers the maintenance and audit commands.
 | `code` | `<language> <terms>` | `python brain.py code python requests` |
 | `defense search` | `--type`, `--limit`, `--json` | `python brain.py defense search CWE-434 --type technique --limit 5` |
 
-Usage errors exit 2. `check`, `lint`, `defense check` and `scripts check` exit 1
-on validation failures. `search`, `code`, `cve` and `cwe` exit 1 when they find
-no match, and `machine` and `path` exit 1 for an unknown name.
+Usage errors exit 2. `check`, `lint`, `defense check`, `scripts check` and
+`export --check` exit 1 on validation failures. `search`, `code`, `cve` and
+`cwe` exit 1 when they find no match, and `machine` and `path` exit 1 for an
+unknown name.
 
 ## Advisory data and cache
 

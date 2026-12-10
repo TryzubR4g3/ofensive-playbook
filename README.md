@@ -192,9 +192,11 @@ and an anchor for every heading. It uses only local files, so it works offline.
 Build the site from the repository root:
 
 ```bash
-bash brain export --out dist/brain
+bash brain export --out dist/brain --clean --check
 ```
 
+`--clean` removes stale pages before the build. `--check` validates every
+generated internal link and search-index URL and exits 1 on a broken target.
 The command reports 508 pages and 508 search entries for the current checkout.
 
 Start a local web server. The search index loads through `fetch`, and browsers
@@ -238,7 +240,7 @@ and press `Ctrl+C` to stop the server. The `dist/` directory is ignored by Git.
 | `cwe <CWE-ID> [--json]` | Every note that cites a CWE |
 | `code <language> <terms>` | Search extracted scripts by language |
 | `scripts check [--json]` | Syntax-check the extracted scripts |
-| `export [--out DIR]` | Build the HTML edition with sidebar search |
+| `export [--out DIR] [--clean] [--check]` | Build the HTML edition; clean old output and verify generated links |
 | `new writeup <path>` | Scaffold a Ra-style lab or web writeup |
 | `lint <file\|--all> [--json]` | Validate report blocks, fences, links and `Used on` |
 | `check [--json]` | Validate relative links, catalog notes and report headers |

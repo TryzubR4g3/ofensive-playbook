@@ -3,9 +3,12 @@
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
 from brain_core import ROOT
+from brain_core.cli import export_command
 from brain_core.export import export_site
 from brain_core.paths import route_report, validate
 from brain_core.writeups import create_writeup, lint_file
@@ -87,6 +90,49 @@ class ExportTests(unittest.TestCase):
             self.assertIn('class="code-lang">bash', page)
             self.assertNotIn("hidden", page)
             self.assertIn("<li>first line second line</li>", page)
+
+
+class ExportCommandTests(unittest.TestCase):
+    def test_clean_removes_stale_pages_and_check_reports_breakage(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "repo"
+            out = Path(temp) / "site"
+            (root / "tools").mkdir(parents=True)
+            (root / "tools" / "a.md").write_text(
+                "# A\n\nSee [B](b.md).\n", encoding="utf-8"
+            )
+            (root / "tools" / "b.md").write_text(
+                "# B\n", encoding="utf-8"
+            )
+            (root / "README.md").write_text(
+                "# Overview\n", encoding="utf-8"
+            )
+            (root / "CONVENTIONS.md").write_text(
+                "# Conventions\n", encoding="utf-8"
+            )
+            out.mkdir()
+            stale = out / "stale.html"
+            stale.write_text(
+                '<a href="missing.html">old</a>\n', encoding="utf-8"
+            )
+
+            captured = StringIO()
+            with redirect_stdout(captured):
+                status = export_command(
+                    root, ["--out", str(out), "--clean", "--check"]
+                )
+            self.assertEqual(status, 0)
+            self.assertFalse(stale.exists())
+            self.assertIn("0 broken internal link(s)", captured.getvalue())
+
+            stale.write_text(
+                '<a href="missing.html">old</a>\n', encoding="utf-8"
+            )
+            captured = StringIO()
+            with redirect_stdout(captured):
+                status = export_command(root, ["--out", str(out), "--check"])
+            self.assertEqual(status, 1)
+            self.assertIn("stale.html: missing.html", captured.getvalue())
 
 
 class WriteupTests(unittest.TestCase):

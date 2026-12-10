@@ -114,7 +114,9 @@ python brain.py check
 
 The checker reports `path:line  target` for every missing relative target and
 exits 1 when anything fails. It also runs the catalog and writeup-report
-validation, so one command covers links, notes and report headers.
+validation, so one command covers links, notes and report headers. After an
+export, `brain export --check` runs the same check over the generated HTML
+links and search index; `--clean` removes stale output first.
 
 Use `brain orphans` to list reference notes with no inbound link. Section
 `README.md` indexes do not count as inbound links; a note should be reachable

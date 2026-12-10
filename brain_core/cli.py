@@ -39,7 +39,8 @@ HELP = """Usage: brain [--color=auto|always|never] <command> [args]
   cwe <CWE-ID> [--json]     Every note that cites a CWE
   code <language> <terms>   Search extracted scripts by language
   scripts check [--json]    Syntax-check the extracted scripts
-  export [--out DIR]        Build the HTML edition with sidebar search
+  export [--out DIR]        Build the HTML edition; --clean removes old
+                            output and --check verifies generated links
   new writeup <path>        Scaffold a Ra-style lab or web writeup
   lint <file|--all> [--json]
                             Validate report blocks, fences, links and Used on
@@ -219,19 +220,39 @@ def defense(root: Path, argv: list[str]) -> int:
 
 def export_command(root: Path, argv: list[str]) -> int:
     """Render the repository as a static HTML site."""
-    from .export import export_site
+    from .export import check_site, clean_site, export_site
 
     parser = argparse.ArgumentParser(
         prog="brain export", description="Build a static HTML site."
     )
     parser.add_argument("--out", help="output directory (default: dist/brain)")
+    parser.add_argument(
+        "--clean", action="store_true", help="remove old output first"
+    )
+    parser.add_argument(
+        "--check", action="store_true", help="verify generated internal links"
+    )
     args = parser.parse_args(argv)
     output = Path(args.out) if args.out else root / "dist" / "brain"
-    result = export_site(root, output)
+    try:
+        if args.clean:
+            clean_site(root, output)
+        result = export_site(root, output)
+    except (OSError, ValueError) as error:
+        print(f"Export failed: {error}", file=sys.stderr)
+        return 1
     print(
         f"Exported {result['pages']} pages and "
         f"{result['index']} search entries to {result['out']}."
     )
+    if args.check:
+        broken = check_site(output)
+        for item in broken:
+            print(f"{item['page']}: {item['target']}")
+        print(
+            f"Checked generated site: {len(broken)} broken internal link(s)."
+        )
+        return 1 if broken else 0
     return 0
 
 

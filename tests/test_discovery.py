@@ -98,6 +98,13 @@ class CommandTests(CommandTestCase):
         self.assertIn("tools/ad/bloodhound.md", output)
         self.assertIn("tools/recon/bloodhound.md", output)
 
+    def test_alias_does_not_open_an_unrelated_partial_name(self):
+        captured = StringIO()
+        with redirect_stdout(captured):
+            self.assertIsNone(_resolve_file("tools", "sqli"))
+        output = captured.getvalue()
+        self.assertIn("No tool matching 'sqli'.", output)
+
     def test_alias_and_fuzzy_resolution(self):
         self.assertEqual(canonical("sqli"), "sql-injection")
         self.assertEqual(canonical("privesc"), "privilege-escalation")

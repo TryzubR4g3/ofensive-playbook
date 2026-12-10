@@ -136,7 +136,7 @@ note commands; this table covers the maintenance and audit commands.
 | `machine` | `<name>`, `--json`, `--list`, `--list --json` | `python brain.py machine Silentium --json` |
 | `coverage` | `--json`, `--missing` | `python brain.py coverage --missing` |
 | `cve` | `<CVE-ID>`, `--json` | `python brain.py cve CVE-2014-6287` |
-| `cwe` | `<CWE-ID\|number>`, `--json` | `python brain.py cwe 79 --json` |
+| `cwe` | `<CWE-ID\|number>`, `--json` | `python brain.py cwe 434 --json` |
 | `path` | `[name]`, `--json` | `python brain.py path oscp --json` |
 | `orphans` | `--json`, `--section SECTION` | `python brain.py orphans --section techniques` |
 | `code` | `<language> <terms>` | `python brain.py code python requests` |

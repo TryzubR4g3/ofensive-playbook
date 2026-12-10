@@ -16,6 +16,9 @@ def collect(root: Path, identifier: str) -> list[dict]:
     from .legacy import iter_all, read_text, relpath
 
     wanted = identifier.upper()
+    boundary = re.compile(
+        rf"(?<![A-Z0-9-]){re.escape(wanted)}(?![0-9])"
+    )
     matches = []
     for section, path in iter_all():
         if path.suffix not in {".md", ".txt"}:
@@ -27,7 +30,7 @@ def collect(root: Path, identifier: str) -> list[dict]:
         for number, line in enumerate(lines, 1):
             if IDS.search(line):
                 continue
-            if wanted in line.upper():
+            if boundary.search(line.upper()):
                 matches.append(
                     {
                         "identifier": wanted,

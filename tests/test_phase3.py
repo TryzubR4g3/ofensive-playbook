@@ -53,11 +53,32 @@ class ExportTests(unittest.TestCase):
             index = (out / "index.html").read_text(encoding="utf-8")
             self.assertIn('id="q"', index)
             self.assertIn("tools/index.html", index)
+            self.assertIn("<title>brain</title>", index)
             entries = json.loads(
                 (out / "search-index.json").read_text(encoding="utf-8")
             )
             self.assertEqual(len(entries), 2)
             self.assertTrue((out / "scripts" / "x.py").is_file())
+
+    def test_heading_anchors_code_labels_and_list_wrapping(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "repo"
+            out = Path(temp) / "site"
+            (root / "tools").mkdir(parents=True)
+            (root / "tools" / "a.md").write_text(
+                "# A\n\n<!-- hidden -->\n\n"
+                "- first line\n  second line\n\n"
+                "## Map it\n\n```bash\necho hi\n```\n",
+                encoding="utf-8",
+            )
+
+            export_site(root, out)
+
+            page = (out / "tools" / "a.html").read_text(encoding="utf-8")
+            self.assertIn('id="map-it"', page)
+            self.assertIn('class="code-lang">bash', page)
+            self.assertNotIn("hidden", page)
+            self.assertIn("<li>first line second line</li>", page)
 
 
 class WriteupTests(unittest.TestCase):

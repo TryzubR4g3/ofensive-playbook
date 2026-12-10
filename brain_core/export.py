@@ -11,49 +11,306 @@ from pathlib import Path
 from . import SECTIONS
 
 ROOT_PAGES = ("README.md", "CONVENTIONS.md")
-FENCE = re.compile(r"^```(.*)$")
+ROOT_LABELS = {"README.md": "Overview", "CONVENTIONS.md": "File conventions"}
+
+SECTION_INFO = {
+    "tools": (
+        "Tools",
+        "Command references, flags and the machines where each one ran.",
+        "Offensive",
+    ),
+    "techniques": (
+        "Techniques",
+        "How an attack works, when to use it and what a defender checks.",
+        "Offensive",
+    ),
+    "exploits": (
+        "Exploits",
+        "Walkthroughs for a vulnerability class, with signals and variants.",
+        "Offensive",
+    ),
+    "payloads": (
+        "Payloads",
+        "Reusable payloads and snippets grouped by type.",
+        "Offensive",
+    ),
+    "privesc": (
+        "Privilege escalation",
+        "Linux and Windows escalation paths from the recorded cases.",
+        "Offensive",
+    ),
+    "playbooks": (
+        "Playbooks",
+        "Phase-by-phase workflows for an engagement.",
+        "Offensive",
+    ),
+    "scripts": (
+        "Scripts",
+        "Standalone programs extracted from the writeups.",
+        "Offensive",
+    ),
+    "defense": (
+        "Defensive catalog",
+        "Controls, detection signals and repeatable review procedures.",
+        "Defensive",
+    ),
+    "docs": (
+        "Documentation",
+        "Maintenance notes, coverage and CLI architecture.",
+        "Reference",
+    ),
+    "writeups": (
+        "Writeups",
+        "Lab cases with commands, captures and recorded outcomes.",
+        "Offensive",
+    ),
+}
+
+FENCE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 TABLE_SEPARATOR = re.compile(r"^\s*\|?[\s:|-]+\|[\s:|-]*$")
+HR = re.compile(r"^\s*(?:-{3,}|\*{3,}|_{3,})\s*$")
+LIST_ITEM = re.compile(r"^\s*[-*+]\s+(.*)$")
+ORDERED_ITEM = re.compile(r"^\s*\d+\.\s+(.*)$")
 
-STYLE = """body{font-family:system-ui,sans-serif;max-width:900px;
-margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1d232a;
-background:#fbfbf8}
-a{color:#1b5e9e}
-code{background:#eef1f4;padding:.1rem .25rem;border-radius:3px}
-pre{background:#1d232a;color:#f5f7fa;padding:1rem;overflow:auto;
-border-radius:6px}
-pre code{background:none;color:inherit;padding:0}
-table{border-collapse:collapse;width:100%}
-th,td{border:1px solid #cfd6dd;padding:.35rem .5rem;text-align:left}
-blockquote{border-left:4px solid #c8d0d8;margin:0;padding-left:1rem;
-color:#4a5560}
-.badge{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;
-color:#5b6b7a}
-nav{font-size:.9rem;margin-bottom:1.5rem}
-#q{width:100%;padding:.6rem;font-size:1rem;border:1px solid #b9c2cb;
-border-radius:6px}
-#results li{margin:.35rem 0}
+STYLE = """
+:root{
+  --ink:#182028; --muted:#66707c; --paper:#f3f1ea; --card:#fffdf9;
+  --line:#e2ddd1; --accent:#0f766e; --accent-dark:#0b5c56;
+  --accent-soft:#e3f1ee; --sidebar:#10171e; --sidebar-ink:#d3dce4;
+  --sidebar-muted:#7f8c99; --code:#0f1720; --code-ink:#e8eef4;
+  --shadow:0 18px 45px rgba(20,27,34,.09);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
+"Helvetica Neue",Arial,sans-serif;line-height:1.65;
+-webkit-font-smoothing:antialiased}
+a{color:var(--accent-dark);text-decoration:none}
+a:hover{text-decoration:underline}
+.shell{display:grid;grid-template-columns:292px minmax(0,1fr);
+min-height:100vh}
+.sidebar{background:var(--sidebar);color:var(--sidebar-ink);
+padding:1.7rem 1.15rem 2rem;position:sticky;top:0;height:100vh;
+overflow-y:auto}
+.brand{display:flex;align-items:center;gap:.55rem;color:#fff;
+font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+font-size:1.32rem;font-weight:600;letter-spacing:.02em}
+.brand:hover{text-decoration:none;color:#fff}
+.brand-dot{width:.62rem;height:.62rem;border-radius:50%;
+background:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.14)}
+.tagline{margin:.55rem 0 1.4rem;color:var(--sidebar-muted);
+font-size:.78rem;letter-spacing:.02em}
+.search input{width:100%;padding:.62rem .75rem;border-radius:8px;
+border:1px solid #2a3540;background:#18212a;color:#f4f8fb;
+font-size:.88rem;font-family:inherit}
+.search input::placeholder{color:#7f8c99}
+.search input:focus{outline:none;border-color:#2dd4bf;
+box-shadow:0 0 0 3px rgba(45,212,191,.12)}
+#results{max-height:46vh;overflow-y:auto;margin-top:.55rem}
+.hit{display:block;padding:.5rem .55rem;border-radius:7px;
+color:var(--sidebar-ink);font-size:.82rem;line-height:1.35}
+.hit:hover{background:#1a242e;text-decoration:none;color:#fff}
+.hit small{display:block;margin-top:.15rem;color:var(--sidebar-muted);
+text-transform:uppercase;letter-spacing:.08em;font-size:.62rem}
+.hit-empty{padding:.55rem;color:var(--sidebar-muted);font-size:.8rem}
+.nav-label{margin:1.55rem 0 .45rem;color:var(--sidebar-muted);
+font-size:.64rem;font-weight:700;letter-spacing:.14em;
+text-transform:uppercase}
+.nav a{display:flex;justify-content:space-between;align-items:center;
+gap:.5rem;padding:.36rem .55rem;border-radius:7px;
+color:var(--sidebar-ink);font-size:.86rem}
+.nav a:hover{background:#1a242e;color:#fff;text-decoration:none}
+.nav a.active{background:#15332c;color:#eafffb;font-weight:600}
+.nav .count{color:var(--sidebar-muted);font-size:.72rem;
+font-variant-numeric:tabular-nums}
+.main{min-width:0}
+.wrap{max-width:1000px;margin:0 auto;padding:3rem 2.6rem 5rem}
+.eyebrow{margin:0 0 .55rem;color:var(--accent);font-size:.72rem;
+font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+h1,h2,h3,h4{font-family:"Iowan Old Style","Palatino Linotype",Palatino,
+Georgia,serif;line-height:1.18;color:#111820}
+h1{font-size:2.9rem;letter-spacing:-.015em;margin:0 0 1rem}
+h2{font-size:1.7rem;margin:2.6rem 0 .8rem}
+h3{font-size:1.28rem;margin:1.9rem 0 .55rem}
+h4{font-size:1.05rem;margin:1.4rem 0 .4rem;
+font-family:inherit;font-weight:700}
+.lede{max-width:64ch;margin:0 0 1.6rem;color:var(--muted);
+font-size:1.1rem}
+.hero{padding:.6rem 0 2.4rem;border-bottom:1px solid var(--line);
+margin-bottom:2.4rem}
+.hero h1{font-size:3.3rem;max-width:18ch}
+.hero-stats{display:flex;flex-wrap:wrap;gap:2rem;margin-top:1.8rem}
+.hero-stats strong{display:block;font-family:"Iowan Old Style",Georgia,
+serif;font-size:1.8rem;line-height:1.1}
+.hero-stats span{color:var(--muted);font-size:.75rem;
+text-transform:uppercase;letter-spacing:.1em}
+.grid-title{margin:0 0 1.1rem;font-size:1.35rem}
+.section-grid{display:grid;gap:1rem;
+grid-template-columns:repeat(auto-fill,minmax(255px,1fr))}
+.section-card{display:flex;flex-direction:column;gap:.4rem;
+padding:1.25rem 1.3rem;background:var(--card);border:1px solid var(--line);
+border-radius:14px;color:var(--ink);box-shadow:none;
+transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.section-card:hover{text-decoration:none;transform:translateY(-2px);
+border-color:#bfd8d2;box-shadow:var(--shadow)}
+.section-card .kicker{color:var(--accent);font-size:.64rem;
+font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.section-card h3{margin:0;font-size:1.22rem}
+.section-card p{margin:0;color:var(--muted);font-size:.86rem;
+line-height:1.45}
+.section-card .count{margin-top:.45rem;color:#8a5a1f;
+font-size:.72rem;font-weight:600;letter-spacing:.06em;
+text-transform:uppercase}
+.references{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem}
+.references a{padding:.42rem .7rem;border:1px solid var(--line);
+border-radius:999px;background:var(--card);font-size:.8rem}
+.breadcrumb{margin:0 0 1.4rem;color:var(--muted);font-size:.8rem}
+.breadcrumb .sep{margin:0 .35rem;color:#b3aca0}
+.breadcrumb a{color:var(--muted)}
+.prose{max-width:78ch}
+.prose>h1:first-child{margin-top:0;font-size:2.5rem}
+.prose p{margin:0 0 1.05rem}
+.prose ul,.prose ol{margin:.4rem 0 1.2rem;padding-left:1.4rem}
+.prose li{margin:.28rem 0}
+.prose hr{border:0;height:1px;background:var(--line);margin:2.4rem 0}
+.prose img{max-width:100%;height:auto;border-radius:8px;
+border:1px solid var(--line)}
+.prose code{font-family:ui-monospace,SFMono-Regular,Consolas,
+"Liberation Mono",monospace;font-size:.86em;background:#e9ede9;
+border:1px solid #dde2dc;border-radius:4px;padding:.08em .32em}
+.prose blockquote{margin:1.2rem 0;padding:1rem 1.2rem;
+border-left:4px solid var(--accent);background:var(--accent-soft);
+border-radius:0 10px 10px 0;color:#33403d}
+.prose blockquote p{margin:0}
+.prose table{width:100%;border-collapse:collapse;margin:1.2rem 0;
+font-size:.9rem;background:var(--card)}
+.prose th,.prose td{border:1px solid var(--line);padding:.5rem .65rem;
+text-align:left;vertical-align:top}
+.prose th{background:#ece9e0;font-weight:700}
+.prose tbody tr:nth-child(even){background:#faf8f2}
+.code-block{position:relative;margin:1.25rem 0;background:var(--code);
+border-radius:11px;border:1px solid #1d2a36;overflow:hidden}
+.code-lang{position:absolute;top:.55rem;right:4.8rem;color:#7f93a5;
+font-family:ui-monospace,Consolas,monospace;font-size:.66rem;
+letter-spacing:.09em;text-transform:uppercase}
+.copy-btn{position:absolute;top:.4rem;right:.5rem;padding:.28rem .55rem;
+border:1px solid #2c3c4b;border-radius:6px;background:#17222d;
+color:#9fb2c3;font-size:.68rem;font-family:inherit;cursor:pointer}
+.copy-btn:hover{color:#fff;border-color:#3d5265}
+.code-block pre{margin:0;padding:1.35rem 1.1rem 1.15rem;overflow:auto;
+color:var(--code-ink);font-family:ui-monospace,SFMono-Regular,Consolas,
+"Liberation Mono",monospace;font-size:.84rem;line-height:1.55}
+.code-block pre code{background:none;border:0;padding:0;color:inherit;
+font-size:inherit}
+.listing{list-style:none;margin:0;padding:0;display:grid;gap:.45rem;
+grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.listing a{display:block;padding:.72rem .85rem;background:var(--card);
+border:1px solid var(--line);border-radius:9px;color:var(--ink);
+font-size:.88rem}
+.listing a:hover{border-color:#bfd8d2;text-decoration:none;
+box-shadow:0 6px 18px rgba(20,27,34,.06)}
+.listing .dir{color:var(--accent-dark);font-weight:600}
+.foot{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--line);
+color:var(--muted);font-size:.8rem}
+.foot a{color:var(--muted)}
+@media (max-width:900px){
+  .shell{display:block}
+  .sidebar{position:relative;height:auto;width:auto;padding:1.1rem}
+  .nav{display:flex;flex-wrap:wrap;gap:.2rem}
+  .nav-label{margin:.9rem 0 .3rem;width:100%}
+  .nav a{padding:.3rem .5rem}
+  .wrap{padding:2rem 1.15rem 3.5rem}
+  .hero h1{font-size:2.35rem}
+  h1{font-size:2.15rem}
+  #results{max-height:32vh}
+}
 """
 
 SEARCH = """const input = document.getElementById('q');
-const list = document.getElementById('results');
+const results = document.getElementById('results');
+const root = document.body.dataset.root || '';
 let index = [];
-fetch('search-index.json').then(r => r.json()).then(data => { index = data; });
-function terms(q) { return q.toLowerCase().split(/\\s+/).filter(Boolean); }
-input.addEventListener('input', () => {
-  const words = terms(input.value);
-  list.innerHTML = '';
-  if (!words.length) return;
-  index.filter(item =>
-    words.every(w =>
-      (item.title + ' ' + item.text).toLowerCase().includes(w)))
-    .slice(0, 50).forEach(item => {
-      const li = document.createElement('li');
-      const a = document.createElement('a');
-      a.href = item.url;
-      a.textContent = item.title + ' (' + item.section + ')';
-      li.appendChild(a); list.appendChild(li);
-    });
+
+fetch(root + 'search-index.json')
+  .then((response) => response.json())
+  .then((data) => {
+    index = data;
+    if (input.value.trim()) render();
+  })
+  .catch(() => { index = []; });
+
+function terms(query) {
+  return query.toLowerCase().split(/\\s+/).filter(Boolean);
+}
+
+function render() {
+  const query = input.value.trim();
+  results.innerHTML = '';
+  if (!query) return;
+  const words = terms(query);
+  const hits = index.map((item) => {
+    const haystack = (item.title + ' ' + item.text).toLowerCase();
+    if (!words.every((word) => haystack.includes(word))) return null;
+    let score = 0;
+    const title = item.title.toLowerCase();
+    for (const word of words) {
+      if (title.includes(word)) score += 6;
+      if (item.section.toLowerCase().includes(word)) score += 2;
+    }
+    if (title.includes(query.toLowerCase())) score += 10;
+    return { item, score };
+  }).filter(Boolean)
+    .sort((a, b) => b.score - a.score ||
+      a.item.title.localeCompare(b.item.title))
+    .slice(0, 25);
+  if (!hits.length) {
+    const empty = document.createElement('div');
+    empty.className = 'hit-empty';
+    empty.textContent = 'No matches.';
+    results.appendChild(empty);
+    return;
+  }
+  for (const hit of hits) {
+    const link = document.createElement('a');
+    link.className = 'hit';
+    link.href = root + hit.item.url;
+    link.textContent = hit.item.title;
+    const meta = document.createElement('small');
+    meta.textContent = hit.item.section;
+    link.appendChild(meta);
+    results.appendChild(link);
+  }
+}
+
+input.addEventListener('input', render);
+document.addEventListener('keydown', (event) => {
+  if (event.key === '/' && document.activeElement !== input) {
+    event.preventDefault();
+    input.focus();
+  }
+  if (event.key === 'Escape') {
+    input.value = '';
+    results.innerHTML = '';
+    input.blur();
+  }
+});
+
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('.copy-btn');
+  if (!button) return;
+  const code = button.parentElement.querySelector('code');
+  if (!code) return;
+  const done = () => {
+    button.textContent = 'Copied';
+    window.setTimeout(() => { button.textContent = 'Copy'; }, 1400);
+  };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code.innerText).then(done, done);
+  } else {
+    done();
+  }
 });
 """
 
@@ -77,7 +334,7 @@ def _rewrite_url(url: str) -> str:
 
 def _inline(text: str) -> str:
     """Render inline Markdown and preserve code spans."""
-    text = html.escape(text, quote=False)
+    text = html.escape(text, quote=True)
     codes: list[str] = []
 
     def keep(match):
@@ -86,45 +343,73 @@ def _inline(text: str) -> str:
 
     text = re.sub(r"`([^`]+)`", keep, text)
     text = re.sub(
-        r"!\[([^\]]*)\]\(([^)]+)\)",
-        lambda match: f'<img src="{_rewrite_url(match[2])}" alt="{match[1]}">',
+        r"!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)",
+        lambda match: (
+            f'<img src="{match[2]}" alt="{match[1]}" loading="lazy">'
+        ),
         text,
     )
     text = re.sub(
-        r"\[([^\]]+)\]\(([^)]+)\)",
-        lambda match: f'<a href="{_rewrite_url(match[2])}">{match[1]}</a>',
+        r"\[([^\]]+)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)",
+        lambda match: (
+            f'<a href="{_rewrite_url(match[2])}">{match[1]}</a>'
+        ),
         text,
     )
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"~~([^~]+)~~", r"<del>\1</del>", text)
     text = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", text)
     for number, code in enumerate(codes):
         text = text.replace(f"\x00{number}\x00", f"<code>{code}</code>")
     return text
 
 
+def _slug(text: str) -> str:
+    """Return a stable heading anchor."""
+    plain = re.sub(r"`([^`]+)`", r"\1", text)
+    plain = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", plain)
+    plain = re.sub(r"[^\w\s-]", "", plain, flags=re.UNICODE)
+    plain = re.sub(r"[\s_]+", "-", plain.strip().lower())
+    return plain or "section"
+
+
 def _table(lines: list[str], start: int) -> tuple[str, int]:
     """Render a Markdown table and return the next line."""
-    rows = []
+    rows: list[list[str]] = []
     index = start
-    while index < len(lines) and "|" in lines[index] and lines[index].strip():
-        row = [
-            cell.strip() for cell in lines[index].strip().strip("|").split("|")
-        ]
+    while index < len(lines) and lines[index].strip() and "|" in lines[index]:
         if not TABLE_SEPARATOR.match(lines[index]):
+            row = [
+                cell.strip()
+                for cell in lines[index].strip().strip("|").split("|")
+            ]
             rows.append(row)
         index += 1
     if not rows:
         return "", start
-    head = "".join(f"<th>{html.escape(cell)}</th>" for cell in rows[0])
+    width = max(len(row) for row in rows)
+    rows = [row + [""] * (width - len(row)) for row in rows]
+    head = "".join(f"<th>{_inline(cell)}</th>" for cell in rows[0])
     body = "".join(
-        "<tr>"
-        + "".join(f"<td>{html.escape(cell)}</td>" for cell in row)
-        + "</tr>"
+        "<tr>" + "".join(f"<td>{_inline(cell)}</td>" for cell in row) + "</tr>"
         for row in rows[1:]
     )
-    return (
-        f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>",
-        index,
+    table = (
+        f"<table><thead><tr>{head}</tr></thead>"
+        f"<tbody>{body}</tbody></table>"
+    )
+    return table, index
+
+
+def _starts_block(line: str) -> bool:
+    """Return True when a paragraph must stop before this line."""
+    return bool(
+        HEADING.match(line)
+        or FENCE.match(line)
+        or HR.match(line)
+        or line.lstrip().startswith(("|", ">"))
+        or LIST_ITEM.match(line)
+        or ORDERED_ITEM.match(line)
     )
 
 
@@ -132,82 +417,116 @@ def render_markdown(text: str) -> str:
     """Render the supported Markdown subset to HTML."""
     lines = text.splitlines()
     output: list[str] = []
+    used_ids: dict[str, int] = {}
     index = 0
     while index < len(lines):
         line = lines[index]
-        fence = FENCE.match(line.strip())
+        fence = FENCE.match(line)
         if fence:
-            language = fence[1].strip().split()[0] if fence[1].strip() else ""
-            code = []
+            marker = fence[2]
+            info = fence[3].strip()
+            language = info.split()[0] if info else ""
+            code: list[str] = []
             index += 1
-            while index < len(lines) and not lines[index].strip().startswith(
-                "```"
-            ):
+            while index < len(lines):
+                closing = FENCE.match(lines[index])
+                if (
+                    closing
+                    and closing[2][0] == marker[0]
+                    and len(closing[2]) >= len(marker)
+                    and not closing[3].strip()
+                ):
+                    index += 1
+                    break
                 code.append(lines[index])
                 index += 1
-            index += 1
-            css = (
-                f' class="language-{html.escape(language)}"'
-                if language
-                else ""
-            )
+            label = html.escape(language) if language else "text"
             output.append(
-                f"<pre><code{css}>"
+                '<div class="code-block">'
+                f'<span class="code-lang">{label}</span>'
+                '<button class="copy-btn" type="button">Copy</button>'
+                "<pre><code>"
                 f"{html.escape(chr(10).join(code))}"
-                "</code></pre>"
+                "</code></pre></div>"
             )
+            continue
+        if line.lstrip().startswith("<!--"):
+            while index < len(lines) and "-->" not in lines[index]:
+                index += 1
+            index += 1
             continue
         heading = HEADING.match(line)
         if heading:
-            level = min(len(heading[1]), 3)
-            output.append(f"<h{level}>{_inline(heading[2])}</h{level}>")
+            level = len(heading[1])
+            raw = heading[2]
+            base = _slug(raw)
+            count = used_ids.get(base, 0)
+            used_ids[base] = count + 1
+            anchor = base if not count else f"{base}-{count}"
+            output.append(
+                f'<h{level} id="{anchor}">{_inline(raw)}</h{level}>'
+            )
+            index += 1
+            continue
+        if HR.match(line):
+            output.append("<hr>")
             index += 1
             continue
         if (
-            line.strip().startswith("|")
+            line.lstrip().startswith("|")
             and index + 1 < len(lines)
             and TABLE_SEPARATOR.match(lines[index + 1])
         ):
             table, index = _table(lines, index)
             output.append(table)
             continue
-        if re.match(r"^\s*[-*]\s+", line):
-            items = []
-            while index < len(lines) and re.match(
-                r"^\s*[-*]\s+", lines[index]
-            ):
-                item = re.sub(r"^\s*[-*]\s+", "", lines[index])
-                items.append(f"<li>{_inline(item)}</li>")
+        if line.lstrip().startswith(">"):
+            quote: list[str] = []
+            while index < len(lines) and lines[index].lstrip().startswith(">"):
+                quoted = re.sub(r"^\s*>\s?", "", lines[index]).strip()
+                if quoted:
+                    quote.append(quoted)
                 index += 1
-            output.append("<ul>" + "".join(items) + "</ul>")
-            continue
-        if re.match(r"^\s*\d+\.\s+", line):
-            items = []
-            while index < len(lines) and re.match(
-                r"^\s*\d+\.\s+", lines[index]
-            ):
-                item = re.sub(r"^\s*\d+\.\s+", "", lines[index])
-                items.append(f"<li>{_inline(item)}</li>")
-                index += 1
-            output.append("<ol>" + "".join(items) + "</ol>")
-            continue
-        if line.startswith(">"):
             output.append(
-                f"<blockquote>{_inline(line.lstrip('> '))}</blockquote>"
+                "<blockquote><p>"
+                + _inline(" ".join(quote))
+                + "</p></blockquote>"
             )
-            index += 1
+            continue
+        unordered = LIST_ITEM.match(line)
+        ordered = ORDERED_ITEM.match(line)
+        if unordered or ordered:
+            pattern = LIST_ITEM if unordered else ORDERED_ITEM
+            tag = "ul" if unordered else "ol"
+            items: list[str] = []
+            entries: list[str] = []
+            while index < len(lines):
+                item = pattern.match(lines[index])
+                if item:
+                    entries.append(item[1])
+                    index += 1
+                    continue
+                continuation = lines[index]
+                if (
+                    entries
+                    and continuation.strip()
+                    and continuation[:1] in {" ", "\t"}
+                    and not _starts_block(continuation.strip())
+                ):
+                    entries[-1] += " " + continuation.strip()
+                    index += 1
+                    continue
+                break
+            for entry in entries:
+                items.append(f"<li>{_inline(entry)}</li>")
+            output.append(f"<{tag}>" + "".join(items) + f"</{tag}>")
             continue
         if line.strip():
             paragraph = [line.strip()]
             index += 1
-            while (
-                index < len(lines)
-                and lines[index].strip()
-                and not HEADING.match(lines[index])
-                and not FENCE.match(lines[index].strip())
-                and not lines[index].lstrip().startswith(("|", "-", "*", ">"))
-                and not re.match(r"^\s*\d+\.\s+", lines[index])
-            ):
+            while index < len(lines) and lines[index].strip():
+                if _starts_block(lines[index]):
+                    break
                 paragraph.append(lines[index].strip())
                 index += 1
             output.append(f"<p>{_inline(' '.join(paragraph))}</p>")
@@ -224,6 +543,7 @@ def _title(text: str, fallback: str) -> str:
 
 def _plain(text: str) -> str:
     """Return plain text for the search index."""
+    text = re.sub(r"<!--.*?-->", " ", text, flags=re.DOTALL)
     text = re.sub(r"```.*?```", " ", text, flags=re.DOTALL)
     text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)
     text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
@@ -231,25 +551,179 @@ def _plain(text: str) -> str:
     return " ".join(text.split())[:4000]
 
 
-def _page(title: str, section: str, body: str) -> str:
+def _label(part: str) -> str:
+    """Return the display label for a section or directory name."""
+    if part in SECTION_INFO:
+        return SECTION_INFO[part][0]
+    return part.replace("-", " ").replace("_", " ")
+
+
+def _sidebar(prefix: str, active: str, counts: dict[str, int]) -> str:
+    """Build the sidebar navigation and search box."""
+    links = []
+    for section in SECTIONS:
+        count = counts.get(section, 0)
+        if not count:
+            continue
+        label = _label(section)
+        current = ' class="active"' if section == active else ""
+        links.append(
+            f'<a href="{prefix}{section}/index.html"{current}>'
+            f"<span>{html.escape(label)}</span>"
+            f'<span class="count">{count}</span></a>'
+        )
+    references = [
+        f'<a href="{prefix}README.html">Overview</a>',
+        f'<a href="{prefix}CONVENTIONS.html">File conventions</a>',
+    ]
+    return f"""<aside class="sidebar">
+<a class="brand" href="{prefix}index.html">
+<span class="brand-dot"></span>brain</a>
+<p class="tagline">Purple security knowledge base</p>
+<div class="search">
+<input id="q" type="search" autocomplete="off"
+placeholder="Search notes, tools, cases...">
+<div id="results" aria-live="polite"></div>
+</div>
+<p class="nav-label">Sections</p>
+<nav class="nav">{"".join(links)}</nav>
+<p class="nav-label">Reference</p>
+<nav class="nav">{"".join(references)}</nav>
+</aside>"""
+
+
+def _page(
+    title: str,
+    active: str,
+    body: str,
+    prefix: str,
+    counts: dict[str, int],
+) -> str:
     """Wrap page content in the HTML document shell."""
+    sidebar = _sidebar(prefix, active, counts)
+    suffix = "" if title.casefold() == "brain" else " · brain"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<title>{html.escape(title)}</title>
-<link rel="stylesheet" href="{{root}}assets/style.css"></head>
-<body>
-<nav><a href="{{root}}index.html">brain</a> ·
-<span class="badge">{html.escape(section)}</span></nav>
-<h1>{html.escape(title)}</h1>{body}</body></html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}{suffix}</title>
+<link rel="stylesheet" href="{prefix}assets/style.css"></head>
+<body data-root="{html.escape(prefix)}">
+<div class="shell">{sidebar}
+<main class="main"><div class="wrap">{body}</div></main>
+</div>
+<script src="{prefix}assets/search.js"></script>
+</body></html>
 """
+
+
+def _breadcrumb(relative: str, prefix: str, title: str) -> str:
+    """Build the breadcrumb trail for a page."""
+    parts = relative.split("/")
+    crumbs = [f'<a href="{prefix}index.html">brain</a>']
+    href = prefix
+    for part in parts[:-1]:
+        href += part + "/"
+        crumbs.append(
+            f'<a href="{href}index.html">{html.escape(_label(part))}</a>'
+        )
+    crumbs.append(f"<span>{html.escape(title)}</span>")
+    return (
+        '<p class="breadcrumb">'
+        + ' <span class="sep">/</span> '.join(crumbs)
+        + "</p>"
+    )
+
+
+def _article(
+    relative: str, title: str, prefix: str, rendered: str
+) -> str:
+    """Build one Markdown page body."""
+    return f"""{_breadcrumb(relative, prefix, title)}
+<article class="prose">{rendered}</article>
+<footer class="foot">Generated from the repository Markdown by
+<strong>brain export</strong>.</footer>"""
+
+
+def _directory_children(directory: str, pages: dict[str, dict]) -> list[str]:
+    """Return the immediate children of one output directory."""
+    prefix = f"{directory}/" if directory else ""
+    children = set()
+    for relative in pages:
+        if not relative.startswith(prefix) or relative == prefix:
+            continue
+        remainder = relative[len(prefix):]
+        if "/" in remainder:
+            children.add(remainder.split("/")[0] + "/")
+        else:
+            children.add(remainder)
+    return sorted(children)
+
+
+def _listing(directory: str, pages: dict[str, dict]) -> str:
+    """Build the link list for a directory page."""
+    items = []
+    for child in _directory_children(directory, pages):
+        text = child[:-5] if child.endswith(".html") else child
+        label = _label(text.rstrip("/"))
+        href = child if child.endswith(".html") else child + "index.html"
+        css = ' class="dir"' if child.endswith("/") else ""
+        items.append(
+            f'<li><a{css} href="{href}">{html.escape(label)}</a></li>'
+        )
+    return '<ul class="listing">' + "".join(items) + "</ul>"
+
+
+def _shell_eyebrow(text: str) -> str:
+    """Return the small section label above a heading."""
+    return f'<p class="eyebrow">{html.escape(text)}</p>'
+
+
+def _index_body(pages: dict[str, dict], counts: dict[str, int]) -> str:
+    """Build the site home page."""
+    total = len(pages)
+    cards = []
+    for section in SECTIONS:
+        count = counts.get(section, 0)
+        if not count:
+            continue
+        title, description, group = SECTION_INFO[section]
+        cards.append(
+            f'<a class="section-card" href="{section}/index.html">'
+            f'<span class="kicker">{html.escape(group)}</span>'
+            f"<h3>{html.escape(title)}</h3>"
+            f"<p>{html.escape(description)}</p>"
+            f'<span class="count">{count} pages</span></a>'
+        )
+    references = (
+        '<div class="references">'
+        '<a href="README.html">Repository overview</a>'
+        '<a href="CONVENTIONS.html">File conventions</a>'
+        "</div>"
+    )
+    return f"""<section class="hero">
+<p class="eyebrow">Purple security knowledge base</p>
+<h1>Find the note before you need it.</h1>
+<p class="lede">Offensive technique, tools and lab evidence on one side.
+Defensive controls, detection signals and review procedures on the other.
+Everything shares one index, so one search covers the whole repository.</p>
+<div class="hero-stats">
+<div><strong>{total}</strong><span>Pages</span></div>
+<div><strong>{len(counts)}</strong><span>Sections</span></div>
+<div><strong>{sum(counts.values())}</strong><span>Notes and cases</span></div>
+</div>
+{references}
+</section>
+<h2 class="grid-title">Browse the repository</h2>
+<div class="section-grid">{"".join(cards)}</div>"""
 
 
 def export_site(root: Path, out: Path) -> dict:
     """Write the static site and return its page and index counts."""
     out.mkdir(parents=True, exist_ok=True)
-    (out / "assets").mkdir(exist_ok=True)
-    (out / "assets" / "style.css").write_text(STYLE, encoding="utf-8")
-    (out / "assets" / "search.js").write_text(SEARCH, encoding="utf-8")
+    assets = out / "assets"
+    assets.mkdir(exist_ok=True)
+    (assets / "style.css").write_text(STYLE, encoding="utf-8")
+    (assets / "search.js").write_text(SEARCH, encoding="utf-8")
 
     pages: dict[str, dict] = {}
     for section in SECTIONS:
@@ -259,7 +733,9 @@ def export_site(root: Path, out: Path) -> dict:
         for source in sorted(directory.rglob("*.md")):
             if not source.is_file():
                 continue
-            relative = source.relative_to(root).with_suffix(".html").as_posix()
+            relative = (
+                source.relative_to(root).with_suffix(".html").as_posix()
+            )
             text = _read(source)
             pages[relative] = {
                 "title": _title(text, source.stem),
@@ -273,22 +749,78 @@ def export_site(root: Path, out: Path) -> dict:
         if not source.is_file():
             continue
         text = _read(source)
-        pages[name[:-3] + ".html"] = {
+        relative = name[:-3] + ".html"
+        pages[relative] = {
             "title": _title(text, source.stem),
             "section": "root",
             "text": _plain(text),
             "html": render_markdown(text),
         }
 
+    counts = {
+        section: sum(
+            1 for page in pages.values() if page["section"] == section
+        )
+        for section in SECTIONS
+    }
+
     for relative, page in pages.items():
         depth = relative.count("/")
-        body = page["html"].replace("{root}", "../" * depth)
+        prefix = "../" * depth
+        if page["section"] == "root":
+            source = relative[:-5] + ".md"
+            label = ROOT_LABELS.get(source, "Reference")
+            body = (
+                f'<p class="eyebrow">{html.escape(label)}</p>'
+                f'<article class="prose">{page["html"]}</article>'
+                '<footer class="foot">Generated from the repository Markdown '
+                "by <strong>brain export</strong>.</footer>"
+            )
+        else:
+            body = _article(relative, page["title"], prefix, page["html"])
         target = out / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        document = _page(page["title"], page["section"], body).replace(
-            "{root}", "../" * depth
+        target.write_text(
+            _page(page["title"], page["section"], body, prefix, counts),
+            encoding="utf-8",
         )
+
+    directories = {""}
+    for relative in pages:
+        parts = relative.split("/")[:-1]
+        for depth in range(1, len(parts) + 1):
+            directories.add("/".join(parts[:depth]))
+
+    for directory in sorted(directories):
+        if not directory:
+            continue
+        top = directory.split("/")[0]
+        if directory in SECTION_INFO:
+            title, description, group = SECTION_INFO[directory]
+            body = (
+                f'{_shell_eyebrow(group)}<h1>{html.escape(title)}</h1>'
+                f'<p class="lede">{html.escape(description)}</p>'
+                f"{_listing(directory, pages)}"
+            )
+        else:
+            title = _label(directory.rsplit("/", 1)[-1])
+            body = (
+                f'{_shell_eyebrow(_label(top))}<h1>{html.escape(title)}</h1>'
+                f'<p class="lede">Pages under '
+                f"<code>{html.escape(directory)}/</code>.</p>"
+                f"{_listing(directory, pages)}"
+            )
+        depth = directory.count("/") + 1
+        prefix = "../" * depth
+        document = _page(title, top, body, prefix, counts)
+        target = out / directory / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(document, encoding="utf-8")
+
+    index_body = _index_body(pages, counts)
+    (out / "index.html").write_text(
+        _page("brain", "index", index_body, "", counts), encoding="utf-8"
+    )
 
     for section in SECTIONS:
         directory = root / section
@@ -300,6 +832,10 @@ def export_site(root: Path, out: Path) -> dict:
             target = out / source.relative_to(root)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
+
+    workflow = root / ".github"
+    if workflow.is_dir():
+        shutil.copytree(workflow, out / ".github", dirs_exist_ok=True)
 
     index = [
         {
@@ -313,46 +849,5 @@ def export_site(root: Path, out: Path) -> dict:
     (out / "search-index.json").write_text(
         json.dumps(index, ensure_ascii=False), encoding="utf-8"
     )
-
-    directories = {""}
-    for relative in pages:
-        parts = relative.split("/")[:-1]
-        for depth in range(1, len(parts) + 1):
-            directories.add("/".join(parts[:depth]))
-    for directory in sorted(directories):
-        prefix = f"{directory}/" if directory else ""
-        children = sorted(
-            {
-                relative[len(prefix):].split("/")[0]
-                for relative in pages
-                if relative.startswith(prefix) and relative != prefix
-            }
-        )
-        links = []
-        for child in children:
-            label = child[:-5] if child.endswith(".html") else child + "/"
-            href = child if child.endswith(".html") else f"{child}/index.html"
-            links.append(f'<li><a href="{href}">{html.escape(label)}</a></li>')
-        title = directory.rsplit("/", 1)[-1] if directory else "brain"
-        listing = f'<ul>{"".join(links)}</ul>' if links else "<p>No pages.</p>"
-        if directory:
-            body = listing
-        else:
-            body = (
-                '<input id="q" placeholder="Search every page...">'
-                '<ul id="results"></ul><h2>Sections</h2>' + listing
-            )
-        depth = directory.count("/") + (1 if directory else 0)
-        document = _page(
-            title, directory.split("/")[0] if directory else "index", body
-        )
-        document = document.replace("{root}", "../" * depth)
-        if not directory:
-            document = document.replace(
-                "</body>", '<script src="assets/search.js"></script></body>'
-            )
-        target = out / directory / "index.html"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(document, encoding="utf-8")
 
     return {"pages": len(pages), "index": len(index), "out": str(out)}

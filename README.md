@@ -15,7 +15,7 @@ scripts, defensive catalog notes and lab writeups.
 |---|---|---|
 | Offensive | `tools/`, `techniques/`, `exploits/`, `payloads/`, `privesc/`, `playbooks/` | Command references, attack technique explanations, exploit walkthroughs, payloads, Linux and Windows privilege escalation, and phase workflows |
 | Offensive | `scripts/` | 41 standalone programs extracted verbatim from the writeups, in their native extension, grouped into 13 functional categories |
-| Offensive | `writeups/` | 107 Hack The Box, OffSec, PortSwigger, TryHackMe and Webverse Labs cases with commands, captures and outcomes |
+| Offensive | `writeups/` | 110 Hack The Box, OffSec, PortSwigger, TryHackMe and Webverse Labs cases with commands, captures and outcomes |
 | Defensive | `defense/techniques/`, `defense/tools/`, `defense/playbooks/` | Vulnerability classes, trust boundaries, detection signals, mitigations, review procedures and remediation workflows |
 
 Every writeup carries a report block with the defensive references, so the same
@@ -149,10 +149,13 @@ SQL injection, file upload isolation, and LLM tool and content security. Run
 
 The authentication labs cover username enumeration through response text and
 response timing, account lockout, shared IP throttling, second-factor step
-bypasses, four-digit code brute force, stay-logged-in cookie forging and offline
-password cracking through XSS. They link to
+bypasses, four-digit code brute force, password reset token replay, reset link
+poisoning through a forwarding header, password change brute force,
+stay-logged-in cookie forging and offline password cracking through XSS. They
+link to
 [attack analysis of login response discrepancies](techniques/creds/login-response-discrepancies.md),
 [attack analysis of login throttling failures](techniques/creds/login-throttling-failures.md),
+[attack analysis of password reset and change flaws](techniques/creds/password-reset-flaws.md),
 [defensive login failure checks](defense/playbooks/login-query-review.md#compare-login-failure-responses)
 and [throttling and trusted client identity](defense/techniques/login-throttling.md).
 
@@ -178,6 +181,19 @@ came from.
 From the CLI, `brain search scripts <term>` searches the extracts and
 `brain script <name>` opens one.
 
+## Browse the HTML edition
+
+`brain export` turns every note into a static HTML site. The site has a section
+sidebar, search on every page, labelled code blocks with a copy button, and an
+anchor for every heading. It uses only local files, so it works offline.
+
+```bash
+bash brain export --out dist/brain
+```
+
+Open `dist/brain/index.html` in a browser. The home page links each section and
+shows its page count. The `dist/` directory is ignored by Git.
+
 ## CLI reference
 
 | Command | Result |
@@ -202,7 +218,7 @@ From the CLI, `brain search scripts <term>` searches the extracts and
 | `cwe <CWE-ID> [--json]` | Every note that cites a CWE |
 | `code <language> <terms>` | Search extracted scripts by language |
 | `scripts check [--json]` | Syntax-check the extracted scripts |
-| `export [--out DIR]` | Build a static HTML site with client search |
+| `export [--out DIR]` | Build the HTML edition with sidebar search |
 | `new writeup <path>` | Scaffold a Ra-style lab or web writeup |
 | `lint <file\|--all>` | Validate report blocks, fences, links and `Used on` |
 | `check [--json]` | Validate relative links, catalog notes and report headers |
@@ -254,9 +270,9 @@ names in every section.
 
 ## Coverage snapshot
 
-Counts from `brain stats` over this checkout on 9 December 2026: 87 tools, 107
-exploits, 39 privilege-escalation notes, 43 techniques, 16 playbooks, 22
-payloads, 41 scripts, 30 defensive catalog notes and 107 writeups. Run the
+Counts from `brain stats` over this checkout on 10 December 2026: 87 tools, 107
+exploits, 39 privilege-escalation notes, 44 techniques, 16 playbooks, 22
+payloads, 41 scripts, 30 defensive catalog notes and 110 writeups. Run the
 command to refresh them.
 
 ## Maintaining the repository
@@ -294,7 +310,7 @@ Use the machine and coverage indexes to plan an engagement or review gaps:
 bash brain machine Silentium           # every note and the writeup for one box
 bash brain machine --list              # machines and their note counts
 bash brain coverage --missing          # offensive families without a control
-bash brain cve CVE-2021-44228          # notes, writeups and commands for a CVE
+bash brain cve CVE-2014-6287           # notes, writeups and commands for a CVE
 bash brain code python requests        # search only Python extracts
 bash brain scripts check               # syntax-check the extracted scripts
 bash brain path oscp                   # ordered study route across the notes

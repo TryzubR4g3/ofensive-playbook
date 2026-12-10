@@ -81,7 +81,7 @@ the wrapper.
 | `brain_core/identifiers.py` | Index CVE/CWE references and add `ids:` metadata |
 | `brain_core/scripts.py` | Syntax-check the extracted scripts with local tools |
 | `brain_core/paths.py` | Curated study routes over existing notes |
-| `brain_core/export.py` | Render the HTML edition with sidebar search, heading anchors and labelled code blocks |
+| `brain_core/export.py` | Render the HTML edition with sidebar search, heading anchors, labelled code blocks and source viewers |
 | `brain_core/writeups.py` | Scaffold report blocks and lint writeup structure |
 | `brain_core/legacy.py`, `brain_core/legacy_topics.py` | Unified search over every section, note and script display, topic scopes and back-references |
 
@@ -112,11 +112,39 @@ catalog: a direct link marks the family `covered`, shared tags mark it
 `inferred`, and no overlap marks it `missing`. `brain cve` and `brain cwe`
 index identifiers across every section, and `brain scripts check` runs the
 available Python, Bash, Node and PHP syntax checkers. `brain path` prints the
-four curated routes, `brain export` writes `dist/brain` with one HTML page per
-note and a client-side search index, and `brain new`/`brain lint` scaffold and
-validate writeup report blocks. The linter reports report-block and link
-failures as errors and unlabeled fences or malformed `Used on:` lines as
-warnings, so `brain lint --all` can gate CI while the warning backlog is fixed.
+four curated routes, `brain export` writes `dist/brain` with one page per
+Markdown note and per extracted script, plus a client-side search index. The
+current checkout writes 508 pages and 508 search entries. `brain new` and
+`brain lint` scaffold and validate writeup report blocks. The linter reports
+report-block and link failures as errors and unlabeled fences or malformed
+`Used on:` lines as warnings, so `brain lint --all` can gate CI while the
+warning backlog is fixed.
+
+## Command reference
+
+Run every example from the repository root. The README lists the search and
+note commands; this table covers the maintenance and audit commands.
+
+| Command | Flags | Tested example |
+|---|---|---|
+| `check` | `--json` | `python brain.py check --json` |
+| `new writeup` | `--platform`, `--difficulty`, `--status`, `--title`, `--template auto\|lab\|web` | `python brain.py new writeup TRY/Medium/Box --difficulty Medium` |
+| `lint` | `<file>` or `--all`, `--json` | `python brain.py lint --all --json` |
+| `export` | `--out DIR` | `python brain.py export --out dist/brain` |
+| `completion` | `bash`, `zsh`, `powershell` | `python brain.py completion zsh` |
+| `scripts check` | `--json` | `python brain.py scripts check --json` |
+| `machine` | `<name>`, `--json`, `--list`, `--list --json` | `python brain.py machine Silentium --json` |
+| `coverage` | `--json`, `--missing` | `python brain.py coverage --missing` |
+| `cve` | `<CVE-ID>`, `--json` | `python brain.py cve CVE-2014-6287` |
+| `cwe` | `<CWE-ID\|number>`, `--json` | `python brain.py cwe 79 --json` |
+| `path` | `[name]`, `--json` | `python brain.py path oscp --json` |
+| `orphans` | `--json`, `--section SECTION` | `python brain.py orphans --section techniques` |
+| `code` | `<language> <terms>` | `python brain.py code python requests` |
+| `defense search` | `--type`, `--limit`, `--json` | `python brain.py defense search CWE-434 --type technique --limit 5` |
+
+Usage errors exit 2. `check`, `lint`, `defense check` and `scripts check` exit 1
+on validation failures. `search`, `code`, `cve` and `cwe` exit 1 when they find
+no match, and `machine` and `path` exit 1 for an unknown name.
 
 ## Advisory data and cache
 

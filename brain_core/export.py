@@ -13,6 +13,18 @@ from . import SECTIONS
 ROOT_PAGES = ("README.md", "CONVENTIONS.md")
 ROOT_LABELS = {"README.md": "Overview", "CONVENTIONS.md": "File conventions"}
 
+CODE_LANGUAGES = {
+    ".py": "Python",
+    ".sh": "Bash",
+    ".ps1": "PowerShell",
+    ".c": "C",
+    ".php": "PHP",
+    ".js": "JavaScript",
+    ".sql": "SQL",
+    ".asp": "ASP",
+}
+CODE_SUFFIXES = tuple(CODE_LANGUAGES)
+
 SECTION_INFO = {
     "tools": (
         "Tools",
@@ -75,11 +87,11 @@ ORDERED_ITEM = re.compile(r"^\s*\d+\.\s+(.*)$")
 
 STYLE = """
 :root{
-  --ink:#182028; --muted:#66707c; --paper:#f3f1ea; --card:#fffdf9;
-  --line:#e2ddd1; --accent:#0f766e; --accent-dark:#0b5c56;
-  --accent-soft:#e3f1ee; --sidebar:#10171e; --sidebar-ink:#d3dce4;
-  --sidebar-muted:#7f8c99; --code:#0f1720; --code-ink:#e8eef4;
-  --shadow:0 18px 45px rgba(20,27,34,.09);
+  --ink:#1b2530; --muted:#626f7d; --paper:#f5f4f0; --card:#fffefa;
+  --line:#dedbd2; --accent:#355c7d; --accent-dark:#274864;
+  --accent-soft:#e8eef4; --sidebar:#0b1420; --sidebar-ink:#c9d4df;
+  --sidebar-muted:#6f8092; --code:#0c1521; --code-ink:#e7eef6;
+  --steel:#7ba1c4; --shadow:0 18px 45px rgba(15,23,32,.10);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -93,25 +105,25 @@ a:hover{text-decoration:underline}
 min-height:100vh}
 .sidebar{background:var(--sidebar);color:var(--sidebar-ink);
 padding:1.7rem 1.15rem 2rem;position:sticky;top:0;height:100vh;
-overflow-y:auto}
+overflow-y:auto;border-right:1px solid #1a2838}
 .brand{display:flex;align-items:center;gap:.55rem;color:#fff;
 font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
 font-size:1.32rem;font-weight:600;letter-spacing:.02em}
 .brand:hover{text-decoration:none;color:#fff}
 .brand-dot{width:.62rem;height:.62rem;border-radius:50%;
-background:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.14)}
+background:var(--steel);box-shadow:0 0 0 4px rgba(123,161,196,.16)}
 .tagline{margin:.55rem 0 1.4rem;color:var(--sidebar-muted);
 font-size:.78rem;letter-spacing:.02em}
 .search input{width:100%;padding:.62rem .75rem;border-radius:8px;
-border:1px solid #2a3540;background:#18212a;color:#f4f8fb;
+border:1px solid #243345;background:#121e2c;color:#f4f8fb;
 font-size:.88rem;font-family:inherit}
-.search input::placeholder{color:#7f8c99}
-.search input:focus{outline:none;border-color:#2dd4bf;
-box-shadow:0 0 0 3px rgba(45,212,191,.12)}
+.search input::placeholder{color:#71839a}
+.search input:focus{outline:none;border-color:#5c89ad;
+box-shadow:0 0 0 3px rgba(92,137,173,.16)}
 #results{max-height:46vh;overflow-y:auto;margin-top:.55rem}
 .hit{display:block;padding:.5rem .55rem;border-radius:7px;
 color:var(--sidebar-ink);font-size:.82rem;line-height:1.35}
-.hit:hover{background:#1a242e;text-decoration:none;color:#fff}
+.hit:hover{background:#142131;text-decoration:none;color:#fff}
 .hit small{display:block;margin-top:.15rem;color:var(--sidebar-muted);
 text-transform:uppercase;letter-spacing:.08em;font-size:.62rem}
 .hit-empty{padding:.55rem;color:var(--sidebar-muted);font-size:.8rem}
@@ -120,11 +132,14 @@ font-size:.64rem;font-weight:700;letter-spacing:.14em;
 text-transform:uppercase}
 .nav a{display:flex;justify-content:space-between;align-items:center;
 gap:.5rem;padding:.36rem .55rem;border-radius:7px;
-color:var(--sidebar-ink);font-size:.86rem}
-.nav a:hover{background:#1a242e;color:#fff;text-decoration:none}
-.nav a.active{background:#15332c;color:#eafffb;font-weight:600}
+color:var(--sidebar-ink);font-size:.86rem;
+transition:background .12s ease,color .12s ease}
+.nav a:hover{background:#142131;color:#fff;text-decoration:none}
+.nav a.active{background:#16283c;color:#f4f8fc;font-weight:600;
+box-shadow:inset 2px 0 0 var(--steel)}
 .nav .count{color:var(--sidebar-muted);font-size:.72rem;
 font-variant-numeric:tabular-nums}
+.nav a.active .count{color:#a9bdd0}
 .main{min-width:0}
 .wrap{max-width:1000px;margin:0 auto;padding:3rem 2.6rem 5rem}
 .eyebrow{margin:0 0 .55rem;color:var(--accent);font-size:.72rem;
@@ -154,13 +169,13 @@ padding:1.25rem 1.3rem;background:var(--card);border:1px solid var(--line);
 border-radius:14px;color:var(--ink);box-shadow:none;
 transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
 .section-card:hover{text-decoration:none;transform:translateY(-2px);
-border-color:#bfd8d2;box-shadow:var(--shadow)}
+border-color:#b9c8d6;box-shadow:var(--shadow)}
 .section-card .kicker{color:var(--accent);font-size:.64rem;
 font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .section-card h3{margin:0;font-size:1.22rem}
 .section-card p{margin:0;color:var(--muted);font-size:.86rem;
 line-height:1.45}
-.section-card .count{margin-top:.45rem;color:#8a5a1f;
+.section-card .count{margin-top:.45rem;color:#667d92;
 font-size:.72rem;font-weight:600;letter-spacing:.06em;
 text-transform:uppercase}
 .references{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem}
@@ -178,11 +193,11 @@ border-radius:999px;background:var(--card);font-size:.8rem}
 .prose img{max-width:100%;height:auto;border-radius:8px;
 border:1px solid var(--line)}
 .prose code{font-family:ui-monospace,SFMono-Regular,Consolas,
-"Liberation Mono",monospace;font-size:.86em;background:#e9ede9;
-border:1px solid #dde2dc;border-radius:4px;padding:.08em .32em}
+"Liberation Mono",monospace;font-size:.86em;background:#eceff2;
+border:1px solid #dce1e6;border-radius:4px;padding:.08em .32em}
 .prose blockquote{margin:1.2rem 0;padding:1rem 1.2rem;
 border-left:4px solid var(--accent);background:var(--accent-soft);
-border-radius:0 10px 10px 0;color:#33403d}
+border-radius:0 10px 10px 0;color:#2f3c47}
 .prose blockquote p{margin:0}
 .prose table{width:100%;border-collapse:collapse;margin:1.2rem 0;
 font-size:.9rem;background:var(--card)}
@@ -191,7 +206,7 @@ text-align:left;vertical-align:top}
 .prose th{background:#ece9e0;font-weight:700}
 .prose tbody tr:nth-child(even){background:#faf8f2}
 .code-block{position:relative;margin:1.25rem 0;background:var(--code);
-border-radius:11px;border:1px solid #1d2a36;overflow:hidden}
+border-radius:11px;border:1px solid #1c2a39;overflow:hidden}
 .code-lang{position:absolute;top:.55rem;right:4.8rem;color:#7f93a5;
 font-family:ui-monospace,Consolas,monospace;font-size:.66rem;
 letter-spacing:.09em;text-transform:uppercase}
@@ -209,22 +224,43 @@ grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .listing a{display:block;padding:.72rem .85rem;background:var(--card);
 border:1px solid var(--line);border-radius:9px;color:var(--ink);
 font-size:.88rem}
-.listing a:hover{border-color:#bfd8d2;text-decoration:none;
+.listing a:hover{border-color:#b9c8d6;text-decoration:none;
 box-shadow:0 6px 18px rgba(20,27,34,.06)}
 .listing .dir{color:var(--accent-dark);font-weight:600}
+.source-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem;
+margin:1.1rem 0 1.4rem;color:var(--muted);font-size:.82rem}
+.pill{padding:.2rem .6rem;border-radius:999px;background:var(--accent-soft);
+color:var(--accent-dark);font-weight:700;letter-spacing:.06em;
+text-transform:uppercase;font-size:.68rem}
+.source-meta a{margin-left:auto;padding:.35rem .7rem;
+border:1px solid var(--line);border-radius:7px;background:var(--card)}
+.code-block.numbered pre code{counter-reset:line}
+.code-block.numbered .line{display:block;min-height:1em}
+.code-block.numbered .line::before{counter-increment:line;
+content:counter(line);display:inline-block;width:2.4rem;
+margin-right:.9rem;text-align:right;color:#5f7488;
+user-select:none}
 .foot{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--line);
 color:var(--muted);font-size:.8rem}
 .foot a{color:var(--muted)}
 @media (max-width:900px){
   .shell{display:block}
-  .sidebar{position:relative;height:auto;width:auto;padding:1.1rem}
-  .nav{display:flex;flex-wrap:wrap;gap:.2rem}
-  .nav-label{margin:.9rem 0 .3rem;width:100%}
-  .nav a{padding:.3rem .5rem}
-  .wrap{padding:2rem 1.15rem 3.5rem}
-  .hero h1{font-size:2.35rem}
-  h1{font-size:2.15rem}
-  #results{max-height:32vh}
+  .sidebar{position:relative;height:auto;width:auto;
+  padding:1rem 1rem 1.1rem;border-right:0;
+  border-bottom:1px solid #1b2a3a}
+  .brand{font-size:1.2rem}
+  .tagline{margin:.35rem 0 .85rem;font-size:.74rem}
+  .search input{padding:.55rem .7rem}
+  .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.1rem .35rem}
+  .nav a{padding:.3rem .4rem;font-size:.79rem;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+  .nav .count{display:none}
+  .nav-label{margin:.7rem 0 .25rem;width:100%}
+  .wrap{padding:1.8rem 1.1rem 3.2rem}
+  .hero h1{font-size:2.2rem}
+  h1{font-size:2.05rem}
+  #results{max-height:30vh}
 }
 """
 
@@ -329,6 +365,8 @@ def _rewrite_url(url: str) -> str:
         path = path[:-3] + ".html"
     elif path.endswith("/"):
         path += "index.html"
+    elif Path(path).suffix.lower() in CODE_LANGUAGES:
+        path += ".html"
     return path + (f"#{anchor}" if anchor else "")
 
 
@@ -413,6 +451,29 @@ def _starts_block(line: str) -> bool:
     )
 
 
+def _code_block(
+    code: str, language: str = "", numbered: bool = False
+) -> str:
+    """Render one code block with a language label and copy button."""
+    label = html.escape(language) if language else "text"
+    if numbered:
+        lines = code.splitlines() or [""]
+        body = "\n".join(
+            f'<span class="line">{html.escape(line)}</span>'
+            for line in lines
+        )
+        css = "code-block numbered"
+    else:
+        body = html.escape(code)
+        css = "code-block"
+    return (
+        f'<div class="{css}">'
+        f'<span class="code-lang">{label}</span>'
+        '<button class="copy-btn" type="button">Copy</button>'
+        f"<pre><code>{body}</code></pre></div>"
+    )
+
+
 def render_markdown(text: str) -> str:
     """Render the supported Markdown subset to HTML."""
     lines = text.splitlines()
@@ -440,15 +501,7 @@ def render_markdown(text: str) -> str:
                     break
                 code.append(lines[index])
                 index += 1
-            label = html.escape(language) if language else "text"
-            output.append(
-                '<div class="code-block">'
-                f'<span class="code-lang">{label}</span>'
-                '<button class="copy-btn" type="button">Copy</button>'
-                "<pre><code>"
-                f"{html.escape(chr(10).join(code))}"
-                "</code></pre></div>"
-            )
+            output.append(_code_block(chr(10).join(code), language))
             continue
         if line.lstrip().startswith("<!--"):
             while index < len(lines) and "-->" not in lines[index]:
@@ -644,6 +697,29 @@ def _article(
 <strong>brain export</strong>.</footer>"""
 
 
+def _source_body(relative: str, page: dict, prefix: str) -> str:
+    """Build a styled read-only page for one extracted source file."""
+    source = page["source"]
+    raw_name = source.rsplit("/", 1)[-1]
+    lines = page["lines"]
+    plural = "line" if lines == 1 else "lines"
+    return f"""{_breadcrumb(relative, prefix, page["title"])}
+<article class="prose source-page">
+<p class="eyebrow">Source extract</p>
+<h1>{html.escape(page["title"])}</h1>
+<p class="lede">Read-only view of
+<code>{html.escape(source)}</code>.</p>
+<div class="source-meta">
+<span class="pill">{html.escape(page["language"])}</span>
+<span>{lines} {plural}</span>
+<a href="{html.escape(raw_name, quote=True)}">Download raw file</a>
+</div>
+{_code_block(page["code"], page["language"], numbered=True)}
+</article>
+<footer class="foot">Generated from the repository source by
+<strong>brain export</strong>.</footer>"""
+
+
 def _directory_children(directory: str, pages: dict[str, dict]) -> list[str]:
     """Return the immediate children of one output directory."""
     prefix = f"{directory}/" if directory else ""
@@ -664,7 +740,11 @@ def _listing(directory: str, pages: dict[str, dict]) -> str:
     items = []
     for child in _directory_children(directory, pages):
         text = child[:-5] if child.endswith(".html") else child
-        label = _label(text.rstrip("/"))
+        plain = text.rstrip("/")
+        if plain.endswith(CODE_SUFFIXES):
+            label = plain
+        else:
+            label = _label(plain)
         href = child if child.endswith(".html") else child + "index.html"
         css = ' class="dir"' if child.endswith("/") else ""
         items.append(
@@ -743,6 +823,24 @@ def export_site(root: Path, out: Path) -> dict:
                 "text": _plain(text),
                 "html": render_markdown(text),
             }
+        for source in sorted(directory.rglob("*")):
+            if not source.is_file():
+                continue
+            suffix = source.suffix.lower()
+            if suffix not in CODE_LANGUAGES:
+                continue
+            relative = source.relative_to(root).as_posix() + ".html"
+            code = _read(source)
+            pages[relative] = {
+                "title": source.name,
+                "section": section,
+                "kind": "source",
+                "source": source.relative_to(root).as_posix(),
+                "language": CODE_LANGUAGES[suffix],
+                "lines": len(code.splitlines()),
+                "code": code,
+                "text": " ".join(code.split())[:4000],
+            }
 
     for name in ROOT_PAGES:
         source = root / name
@@ -767,7 +865,9 @@ def export_site(root: Path, out: Path) -> dict:
     for relative, page in pages.items():
         depth = relative.count("/")
         prefix = "../" * depth
-        if page["section"] == "root":
+        if page.get("kind") == "source":
+            body = _source_body(relative, page, prefix)
+        elif page["section"] == "root":
             source = relative[:-5] + ".md"
             label = ROOT_LABELS.get(source, "Reference")
             body = (

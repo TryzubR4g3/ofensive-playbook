@@ -253,7 +253,7 @@ class CommandTests(CommandTestCase):
         both = self.invoke("--color=never", "search", "kerberos asrep")
         self.assertIn("AS-REP", both)
         missing = self.invoke(
-            "--color=never", "search", "kerberos zzznotaterm"
+            "--color=never", "search", "kerberos zzznotaterm", expected=1
         )
         self.assertIn("no text matches", missing)
         self.assertNotIn("match(es) across", missing)

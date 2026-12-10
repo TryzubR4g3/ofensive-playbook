@@ -35,7 +35,8 @@ class ExportTests(unittest.TestCase):
             (root / "tools").mkdir(parents=True)
             (root / "scripts").mkdir()
             (root / "tools" / "a.md").write_text(
-                "# A\n\nSee [B](b.md).\n", encoding="utf-8"
+                "# A\n\nSee [B](b.md) and [X](../scripts/x.py).\n",
+                encoding="utf-8",
             )
             (root / "tools" / "b.md").write_text(
                 "# B\n\nTarget.\n", encoding="utf-8"
@@ -46,9 +47,10 @@ class ExportTests(unittest.TestCase):
 
             result = export_site(root, out)
 
-            self.assertEqual(result["pages"], 2)
+            self.assertEqual(result["pages"], 3)
             page = (out / "tools" / "a.html").read_text(encoding="utf-8")
             self.assertIn('href="b.html"', page)
+            self.assertIn('href="../scripts/x.py.html"', page)
             self.assertTrue((out / "tools" / "index.html").is_file())
             index = (out / "index.html").read_text(encoding="utf-8")
             self.assertIn('id="q"', index)
@@ -57,8 +59,14 @@ class ExportTests(unittest.TestCase):
             entries = json.loads(
                 (out / "search-index.json").read_text(encoding="utf-8")
             )
-            self.assertEqual(len(entries), 2)
+            self.assertEqual(len(entries), 3)
             self.assertTrue((out / "scripts" / "x.py").is_file())
+            viewer = (out / "scripts" / "x.py.html").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn("Download raw file", viewer)
+            self.assertIn('class="line"', viewer)
+            self.assertIn("print(&#x27;x&#x27;)", viewer)
 
     def test_heading_anchors_code_labels_and_list_wrapping(self):
         with tempfile.TemporaryDirectory() as temp:

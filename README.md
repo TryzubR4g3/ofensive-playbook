@@ -183,16 +183,36 @@ From the CLI, `brain search scripts <term>` searches the extracts and
 
 ## Browse the HTML edition
 
-`brain export` turns every note into a static HTML site. The site has a section
-sidebar, search on every page, labelled code blocks with a copy button, and an
-anchor for every heading. It uses only local files, so it works offline.
+`brain export` turns every note into a static HTML site. Every Markdown note
+gets a page, and every extracted script gets a read-only viewer with line
+numbers, a language label and a download link for the raw file. The site has a
+section sidebar, search on every page, labelled code blocks with a copy button,
+and an anchor for every heading. It uses only local files, so it works offline.
+
+Build the site from the repository root:
 
 ```bash
 bash brain export --out dist/brain
 ```
 
-Open `dist/brain/index.html` in a browser. The home page links each section and
-shows its page count. The `dist/` directory is ignored by Git.
+The command reports 508 pages and 508 search entries for the current checkout.
+
+Start a local web server. The search index loads through `fetch`, and browsers
+block that request on `file://` pages, so use a server instead of opening the
+HTML file directly.
+
+```bash
+python -m http.server 8000 --bind 127.0.0.1 --directory dist/brain
+```
+
+On Windows, if `python` opens the Microsoft Store, use the `py` launcher:
+
+```powershell
+py -3 -m http.server 8000 --bind 127.0.0.1 --directory dist/brain
+```
+
+Open <http://127.0.0.1:8000/>. Keep the terminal open while you read the site
+and press `Ctrl+C` to stop the server. The `dist/` directory is ignored by Git.
 
 ## CLI reference
 
@@ -210,8 +230,8 @@ shows its page count. The `dist/` directory is ignored by Git.
 | `list [section\|all]` | List the files in a section |
 | `used-on <machine>` | Notes tagged with one machine |
 | `backrefs <note>` | Writeups that link to a note |
-| `orphans [--json]` | Notes that no Markdown file links to (README indexes excluded) |
-| `machine <name> [--json]` | Notes, writeup and scripts used on one machine (`--list` for all) |
+| `orphans [--json] [--section X]` | Notes that no Markdown file links to (README indexes excluded) |
+| `machine <name> [--json]` | Notes, writeup and scripts used on one machine (`--list` for all; `--list --json` for structured rows) |
 | `coverage [--json] [--missing]` | Offensive families against the defensive catalog |
 | `path [name] [--json]` | Curated study route: `oscp`, `cpts`, `web` or `ad` |
 | `cve <CVE-ID> [--json]` | Every note, writeup and command that cites a CVE |
@@ -220,13 +240,17 @@ shows its page count. The `dist/` directory is ignored by Git.
 | `scripts check [--json]` | Syntax-check the extracted scripts |
 | `export [--out DIR]` | Build the HTML edition with sidebar search |
 | `new writeup <path>` | Scaffold a Ra-style lab or web writeup |
-| `lint <file\|--all>` | Validate report blocks, fences, links and `Used on` |
+| `lint <file\|--all> [--json]` | Validate report blocks, fences, links and `Used on` |
 | `check [--json]` | Validate relative links, catalog notes and report headers |
 | `completion <shell>` | Print completion for bash, zsh or PowerShell |
 | `stats` | Counts for every section |
 | `open <path>` | Print or open a note with `$EDITOR` |
 | `defense search\|show\|advisory\|audit\|check` | Defensive catalog commands |
 | `guide` | Worked examples for both halves |
+
+`new writeup` accepts `--platform`, `--difficulty`, `--status`
+(`Documented` or `Limited detail`), `--title` and
+`--template auto|lab|web`.
 
 Names resolve across spaces, hyphens, underscores and case, so
 `brain tool "blood hound"` finds the BloodHound notes. When a name matches
@@ -311,6 +335,8 @@ bash brain machine Silentium           # every note and the writeup for one box
 bash brain machine --list              # machines and their note counts
 bash brain coverage --missing          # offensive families without a control
 bash brain cve CVE-2014-6287           # notes, writeups and commands for a CVE
+bash brain cwe CWE-79                  # every note that cites a CWE
+bash brain orphans --section techniques  # unlinked technique notes
 bash brain code python requests        # search only Python extracts
 bash brain scripts check               # syntax-check the extracted scripts
 bash brain path oscp                   # ordered study route across the notes

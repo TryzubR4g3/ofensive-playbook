@@ -711,29 +711,11 @@ def _topic_hits(
 
 def cmd_stats(argv: list[str]) -> int:
     """Print section and topic counts."""
+    from .machines import machine_listing
+
     counts = {cat: sum(1 for _ in iter_category(cat)) for cat in DIRS}
     topics_count = len(TOPICS)
-    machines = set()
-    for cat, p in iter_all():
-        if cat in (
-            "tools",
-            "exploits",
-            "privesc",
-            "playbooks",
-            "techniques",
-            "payloads",
-        ):
-            text = read_text(p)
-            for line in text.splitlines():
-                if "Used on:" in line:
-                    import re
-
-                    m = re.search(
-                        r"Used on:\s*\*\*(.*)\*\*", line, re.IGNORECASE
-                    )
-                    if m:
-                        for mac in m.group(1).split(","):
-                            machines.add(mac.strip())
+    machines = machine_listing(ROOT)
     parts = (
         ("tools", "tools"),
         ("exploits", "exploits"),
@@ -1305,13 +1287,18 @@ def cmd_search(argv: list[str], code_only: bool = False) -> int:
 
 
 def _lookup(files: list[Path], wanted: str) -> tuple[list[Path], list[Path]]:
-    """Return exact and partial matches for a normalised name."""
+    """Return exact and token or long-prefix partial matches."""
     exact, partials = [], []
     for p in files:
         stem = name_key(p.stem)
         if stem == wanted or name_key(p.name) == wanted:
             exact.append(p)
-        elif wanted and wanted in stem:
+            continue
+        tokens = re.split(r"[^a-z0-9]+", p.stem.casefold())
+        # Short prefixes collide with unrelated words
+        # (sqli/sqlite3, ad/cadaver).
+        prefix = len(wanted) >= 5 and stem.startswith(wanted)
+        if wanted and (wanted in tokens or prefix):
             partials.append(p)
     return exact, partials
 
@@ -1340,16 +1327,14 @@ def _lookup_candidates(cat: str, name: str) -> list[Path]:
     exact, partials = _lookup(files, wanted)
     if exact:
         return exact
-    if partials:
-        return partials
     alias = canonical_alias(name)
-    if alias != name:
+    if name_key(alias) != wanted:
         alias_exact, alias_partials = _lookup(files, name_key(alias))
         if alias_exact:
             return alias_exact
         if alias_partials:
             return alias_partials
-    return []
+    return partials
 
 
 def _print_candidates(cat: str, name: str, matches: list[Path]) -> None:

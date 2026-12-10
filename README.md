@@ -335,7 +335,7 @@ bash brain machine Silentium           # every note and the writeup for one box
 bash brain machine --list              # machines and their note counts
 bash brain coverage --missing          # offensive families without a control
 bash brain cve CVE-2014-6287           # notes, writeups and commands for a CVE
-bash brain cwe CWE-79                  # every note that cites a CWE
+bash brain cwe CWE-434                 # every note that cites a CWE
 bash brain orphans --section techniques  # unlinked technique notes
 bash brain code python requests        # search only Python extracts
 bash brain scripts check               # syntax-check the extracted scripts

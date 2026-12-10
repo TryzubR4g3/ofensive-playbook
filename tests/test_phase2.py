@@ -14,7 +14,12 @@ from brain_core.scripts import check_scripts
 from tests.support import CommandTestCase
 
 
-class MachineTests(unittest.TestCase):
+class MachineTests(CommandTestCase):
+    def test_stats_machine_count_matches_listing(self):
+        rows = machine_listing(ROOT)
+        output = self.invoke("--color=never", "stats")
+        self.assertIn(f"{len(rows)} machines tracked", output)
+
     def test_real_machine_groups_notes_and_writeup(self):
         report = machine_report(ROOT, "Silentium")
         self.assertTrue(report["found"])
@@ -161,6 +166,15 @@ class CommandTests(CommandTestCase):
         cwe = json.loads(self.invoke("cwe", "CWE-434", "--json"))
         self.assertTrue(cwe)
         self.invoke("cwe", "nope", expected=2)
+
+    def test_cwe_lookup_does_not_match_a_longer_identifier(self):
+        self.assertEqual(collect(ROOT, "CWE-79"), [])
+        matches = collect(ROOT, "CWE-798")
+        self.assertTrue(matches)
+        self.assertTrue(
+            all("CWE-798" in match["text"].upper() for match in matches)
+        )
+        self.invoke("cwe", "79", "--json", expected=1)
 
     def test_advisory_cross_links_repository_notes(self):
         output = self.invoke(

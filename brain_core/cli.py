@@ -19,6 +19,7 @@ HELP = """Usage: brain [--color=auto|always|never] <command> [args]
                             payloads, privesc, playbooks, scripts,
                             defense, docs or writeups
   search --json <terms>     Structured results: section, path, matches
+  search <terms> -C N       Show N context lines (-A/-B for one side)
   cmd <terms>               Search fenced command blocks only
   tool|exploit|technique|payload|script|writeup <name> [--json]
                             Read a note; JSON lists every matching path
@@ -27,18 +28,21 @@ HELP = """Usage: brain [--color=auto|always|never] <command> [args]
   stats                     Count the notes in every section
   check [--json]            Validate links, catalog notes and reports
   completion <shell>        Print completion for bash, zsh or powershell
-  orphans [--json]          Notes that no Markdown file links to
+  orphans [--json] [--section X]
+                            Notes that no Markdown file links to
   machine <name> [--json]   Notes, writeup and scripts used on one machine
-  machine --list            List every machine with its note count
-  coverage [--json]         Offensive families against defensive notes
+  machine --list [--json]   List every machine with its note count
+  coverage [--json] [--missing]
+                            Offensive families against defensive notes
   path [name] [--json]      Curated study routes: oscp, cpts, web, ad
   cve <CVE-ID> [--json]     Every note and writeup that cites a CVE
   cwe <CWE-ID> [--json]     Every note that cites a CWE
   code <language> <terms>   Search extracted scripts by language
   scripts check [--json]    Syntax-check the extracted scripts
-  export [--out DIR]        Build a static HTML site with client search
+  export [--out DIR]        Build the HTML edition with sidebar search
   new writeup <path>        Scaffold a Ra-style lab or web writeup
-  lint <file|--all>         Validate report blocks, fences, links and Used on
+  lint <file|--all> [--json]
+                            Validate report blocks, fences, links and Used on
   used-on <machine>         Notes tagged with one machine
   backrefs <note>           Writeups that link to a note
   list <section|all>        List the files in a section

@@ -12,8 +12,8 @@ from urllib.parse import unquote, urlsplit
 
 from . import SECTIONS
 
-ROOT_PAGES = ("README.md", "CONVENTIONS.md")
 ROOT_LABELS = {"README.md": "Overview", "CONVENTIONS.md": "File conventions"}
+ROOT_PAGES = tuple(ROOT_LABELS)
 
 CODE_LANGUAGES = {
     ".py": "Python",
@@ -25,8 +25,6 @@ CODE_LANGUAGES = {
     ".sql": "SQL",
     ".asp": "ASP",
 }
-CODE_SUFFIXES = tuple(CODE_LANGUAGES)
-
 SECTION_INFO = {
     "tools": (
         "Tools",
@@ -89,43 +87,65 @@ ORDERED_ITEM = re.compile(r"^\s*\d+\.\s+(.*)$")
 
 STYLE = """
 :root{
-  --ink:#1b2530; --muted:#626f7d; --paper:#f5f4f0; --card:#fffefa;
-  --line:#dedbd2; --accent:#355c7d; --accent-dark:#274864;
-  --accent-soft:#e8eef4; --sidebar:#0b1420; --sidebar-ink:#c9d4df;
-  --sidebar-muted:#6f8092; --code:#0c1521; --code-ink:#e7eef6;
-  --steel:#7ba1c4; --shadow:0 18px 45px rgba(15,23,32,.10);
+  /* Page */
+  --ink:#1b2530; --heading:#111820; --muted:#626f7d;
+  --paper:#f5f4f0; --card:#fffefa;
+  --line:#dedbd2; --line-strong:#b9c8d6; --faint:#b3aca0;
+  /* Accent */
+  --accent:#355c7d; --accent-dark:#274864; --accent-soft:#e8eef4;
+  --steel:#7ba1c4; --steel-dark:#5c89ad;
+  --glow:rgba(123,161,196,.16); --ring:rgba(92,137,173,.16);
+  /* Sidebar */
+  --sidebar:#0b1420; --sidebar-ink:#c9d4df; --sidebar-muted:#6f8092;
+  --sidebar-line:#1a2838; --sidebar-field:#121e2c;
+  --sidebar-border:#243345; --sidebar-hover:#142131;
+  --sidebar-active:#16283c; --sidebar-strong:#fff;
+  --sidebar-count:#a9bdd0;
+  /* Code */
+  --code:#0c1521; --code-ink:#e7eef6; --code-line:#2c3c4b;
+  --code-button:#17222d; --code-button-ink:#9fb2c3;
+  --code-label:#7f93a5; --code-faint:#5f7488;
+  /* Light surfaces */
+  --inline-code:#eceff2; --inline-code-line:#dce1e6;
+  --table-head:#ece9e0; --table-stripe:#faf8f2; --quote-ink:#2f3c47;
+  --shadow:0 18px 45px rgba(15,23,32,.10);
+  --lift:0 6px 18px rgba(20,27,34,.06);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;background:var(--paper);color:var(--ink);
 font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
 "Helvetica Neue",Arial,sans-serif;line-height:1.65;
--webkit-font-smoothing:antialiased}
+-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 a{color:var(--accent-dark);text-decoration:none}
 a:hover{text-decoration:underline}
 .shell{display:grid;grid-template-columns:292px minmax(0,1fr);
 min-height:100vh}
 .sidebar{background:var(--sidebar);color:var(--sidebar-ink);
 padding:1.7rem 1.15rem 2rem;position:sticky;top:0;height:100vh;
-overflow-y:auto;border-right:1px solid #1a2838}
-.brand{display:flex;align-items:center;gap:.55rem;color:#fff;
+overflow-y:auto;overflow-x:hidden;
+border-right:1px solid var(--sidebar-line)}
+.brand{display:flex;align-items:center;gap:.55rem;
+color:var(--sidebar-strong);
 font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
 font-size:1.32rem;font-weight:600;letter-spacing:.02em}
-.brand:hover{text-decoration:none;color:#fff}
+.brand:hover{text-decoration:none;color:var(--sidebar-strong)}
 .brand-dot{width:.62rem;height:.62rem;border-radius:50%;
-background:var(--steel);box-shadow:0 0 0 4px rgba(123,161,196,.16)}
+background:var(--steel);box-shadow:0 0 0 4px var(--glow)}
 .tagline{margin:.55rem 0 1.4rem;color:var(--sidebar-muted);
 font-size:.78rem;letter-spacing:.02em}
 .search input{width:100%;padding:.62rem .75rem;border-radius:8px;
-border:1px solid #243345;background:#121e2c;color:#f4f8fb;
-font-size:.88rem;font-family:inherit}
-.search input::placeholder{color:#71839a}
-.search input:focus{outline:none;border-color:#5c89ad;
-box-shadow:0 0 0 3px rgba(92,137,173,.16)}
+border:1px solid var(--sidebar-border);background:var(--sidebar-field);
+color:var(--sidebar-strong);font-size:.88rem;font-family:inherit}
+.search input::placeholder{color:var(--sidebar-muted)}
+.search input:focus{outline:none;border-color:var(--steel-dark);
+box-shadow:0 0 0 3px var(--ring)}
 #results{max-height:46vh;overflow-y:auto;margin-top:.55rem}
 .hit{display:block;padding:.5rem .55rem;border-radius:7px;
 color:var(--sidebar-ink);font-size:.82rem;line-height:1.35}
-.hit:hover{background:#142131;text-decoration:none;color:#fff}
+.hit:hover{background:var(--sidebar-hover);text-decoration:none;
+color:var(--sidebar-strong)}
 .hit small{display:block;margin-top:.15rem;color:var(--sidebar-muted);
 text-transform:uppercase;letter-spacing:.08em;font-size:.62rem}
 .hit-empty{padding:.55rem;color:var(--sidebar-muted);font-size:.8rem}
@@ -136,18 +156,20 @@ text-transform:uppercase}
 gap:.5rem;padding:.36rem .55rem;border-radius:7px;
 color:var(--sidebar-ink);font-size:.86rem;
 transition:background .12s ease,color .12s ease}
-.nav a:hover{background:#142131;color:#fff;text-decoration:none}
-.nav a.active{background:#16283c;color:#f4f8fc;font-weight:600;
+.nav a:hover{background:var(--sidebar-hover);
+color:var(--sidebar-strong);text-decoration:none}
+.nav a.active{background:var(--sidebar-active);
+color:var(--sidebar-strong);font-weight:600;
 box-shadow:inset 2px 0 0 var(--steel)}
 .nav .count{color:var(--sidebar-muted);font-size:.72rem;
 font-variant-numeric:tabular-nums}
-.nav a.active .count{color:#a9bdd0}
+.nav a.active .count{color:var(--sidebar-count)}
 .main{min-width:0}
 .wrap{max-width:1000px;margin:0 auto;padding:3rem 2.6rem 5rem}
 .eyebrow{margin:0 0 .55rem;color:var(--accent);font-size:.72rem;
 font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 h1,h2,h3,h4{font-family:"Iowan Old Style","Palatino Linotype",Palatino,
-Georgia,serif;line-height:1.18;color:#111820}
+Georgia,serif;line-height:1.18;color:var(--heading)}
 h1{font-size:2.9rem;letter-spacing:-.015em;margin:0 0 1rem}
 h2{font-size:1.7rem;margin:2.6rem 0 .8rem}
 h3{font-size:1.28rem;margin:1.9rem 0 .55rem}
@@ -171,20 +193,20 @@ padding:1.25rem 1.3rem;background:var(--card);border:1px solid var(--line);
 border-radius:14px;color:var(--ink);box-shadow:none;
 transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
 .section-card:hover{text-decoration:none;transform:translateY(-2px);
-border-color:#b9c8d6;box-shadow:var(--shadow)}
+border-color:var(--line-strong);box-shadow:var(--shadow)}
 .section-card .kicker{color:var(--accent);font-size:.64rem;
 font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .section-card h3{margin:0;font-size:1.22rem}
 .section-card p{margin:0;color:var(--muted);font-size:.86rem;
 line-height:1.45}
-.section-card .count{margin-top:.45rem;color:#667d92;
+.section-card .count{margin-top:.45rem;color:var(--muted);
 font-size:.72rem;font-weight:600;letter-spacing:.06em;
 text-transform:uppercase}
 .references{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem}
 .references a{padding:.42rem .7rem;border:1px solid var(--line);
 border-radius:999px;background:var(--card);font-size:.8rem}
 .breadcrumb{margin:0 0 1.4rem;color:var(--muted);font-size:.8rem}
-.breadcrumb .sep{margin:0 .35rem;color:#b3aca0}
+.breadcrumb .sep{margin:0 .35rem;color:var(--faint)}
 .breadcrumb a{color:var(--muted)}
 .prose{max-width:78ch}
 .prose>h1:first-child{margin-top:0;font-size:2.5rem}
@@ -195,29 +217,35 @@ border-radius:999px;background:var(--card);font-size:.8rem}
 .prose img{max-width:100%;height:auto;border-radius:8px;
 border:1px solid var(--line)}
 .prose code{font-family:ui-monospace,SFMono-Regular,Consolas,
-"Liberation Mono",monospace;font-size:.86em;background:#eceff2;
-border:1px solid #dce1e6;border-radius:4px;padding:.08em .32em}
+"Liberation Mono",monospace;font-size:.86em;background:var(--inline-code);
+border:1px solid var(--inline-code-line);border-radius:4px;
+padding:.08em .32em;overflow-wrap:anywhere}
 .prose blockquote{margin:1.2rem 0;padding:1rem 1.2rem;
 border-left:4px solid var(--accent);background:var(--accent-soft);
-border-radius:0 10px 10px 0;color:#2f3c47}
+border-radius:0 10px 10px 0;color:var(--quote-ink)}
 .prose blockquote p{margin:0}
 .prose table{width:100%;border-collapse:collapse;margin:1.2rem 0;
-font-size:.9rem;background:var(--card)}
+font-size:.9rem;background:var(--card);table-layout:fixed}
 .prose th,.prose td{border:1px solid var(--line);padding:.5rem .65rem;
-text-align:left;vertical-align:top}
-.prose th{background:#ece9e0;font-weight:700}
-.prose tbody tr:nth-child(even){background:#faf8f2}
-.code-block{position:relative;margin:1.25rem 0;background:var(--code);
-border-radius:11px;border:1px solid #1c2a39;overflow:hidden}
-.code-lang{position:absolute;top:.55rem;right:4.8rem;color:#7f93a5;
-font-family:ui-monospace,Consolas,monospace;font-size:.66rem;
-letter-spacing:.09em;text-transform:uppercase}
+text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.prose th{background:var(--table-head);font-weight:700}
+.prose tbody tr:nth-child(even){background:var(--table-stripe)}
+.code-block{position:relative;max-width:100%;margin:1.25rem 0;
+background:var(--code);border-radius:11px;
+border:1px solid var(--code-line);overflow:hidden}
+.code-lang{position:absolute;top:.55rem;right:4.8rem;
+color:var(--code-label);font-family:ui-monospace,Consolas,monospace;
+font-size:.66rem;letter-spacing:.09em;text-transform:uppercase}
 .copy-btn{position:absolute;top:.4rem;right:.5rem;padding:.28rem .55rem;
-border:1px solid #2c3c4b;border-radius:6px;background:#17222d;
-color:#9fb2c3;font-size:.68rem;font-family:inherit;cursor:pointer}
-.copy-btn:hover{color:#fff;border-color:#3d5265}
-.code-block pre{margin:0;padding:1.35rem 1.1rem 1.15rem;overflow:auto;
-color:var(--code-ink);font-family:ui-monospace,SFMono-Regular,Consolas,
+border:1px solid var(--code-line);border-radius:6px;
+background:var(--code-button);color:var(--code-button-ink);
+font-size:.68rem;font-family:inherit;cursor:pointer}
+.copy-btn:hover{color:var(--sidebar-strong);
+border-color:var(--steel-dark)}
+.code-block pre{margin:0;padding:1.35rem 1.1rem 1.15rem;
+white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden;
+tab-size:4;color:var(--code-ink);
+font-family:ui-monospace,SFMono-Regular,Consolas,
 "Liberation Mono",monospace;font-size:.84rem;line-height:1.55}
 .code-block pre code{background:none;border:0;padding:0;color:inherit;
 font-size:inherit}
@@ -226,8 +254,8 @@ grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .listing a{display:block;padding:.72rem .85rem;background:var(--card);
 border:1px solid var(--line);border-radius:9px;color:var(--ink);
 font-size:.88rem}
-.listing a:hover{border-color:#b9c8d6;text-decoration:none;
-box-shadow:0 6px 18px rgba(20,27,34,.06)}
+.listing a:hover{border-color:var(--line-strong);
+text-decoration:none;box-shadow:var(--lift)}
 .listing .dir{color:var(--accent-dark);font-weight:600}
 .source-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem;
 margin:1.1rem 0 1.4rem;color:var(--muted);font-size:.82rem}
@@ -237,11 +265,29 @@ text-transform:uppercase;font-size:.68rem}
 .source-meta a{margin-left:auto;padding:.35rem .7rem;
 border:1px solid var(--line);border-radius:7px;background:var(--card)}
 .code-block.numbered pre code{counter-reset:line}
-.code-block.numbered .line{display:block;min-height:1em}
+.code-block.numbered .line{display:block;padding-left:3.3rem;
+text-indent:-3.3rem}
 .code-block.numbered .line::before{counter-increment:line;
 content:counter(line);display:inline-block;width:2.4rem;
-margin-right:.9rem;text-align:right;color:#5f7488;
-user-select:none}
+margin-right:.9rem;text-align:right;text-indent:0;
+color:var(--code-faint);user-select:none}
+body.viewer .shell{display:block}
+body.viewer .sidebar{display:none}
+body.viewer .wrap{max-width:1400px;width:100%;margin:0 auto;
+min-height:100vh;display:flex;flex-direction:column;
+padding:1.2rem clamp(1rem,2.5vw,2.2rem) 1rem}
+body.viewer .breadcrumb{margin-bottom:.7rem}
+body.viewer .prose{max-width:none;flex:1;display:flex;
+flex-direction:column;min-height:0}
+body.viewer .prose>h1{font-size:clamp(1.6rem,3vw,2.3rem);
+margin-bottom:.3rem}
+body.viewer .eyebrow{margin-bottom:.3rem}
+body.viewer .lede{max-width:none;margin-bottom:.7rem;font-size:.92rem}
+body.viewer .source-meta{margin:.2rem 0 .8rem}
+body.viewer .source-page .code-block{flex:1;display:flex;
+flex-direction:column;min-height:14rem;margin:0}
+body.viewer .source-page .code-block pre{flex:1}
+body.viewer .foot{margin-top:1rem}
 .foot{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--line);
 color:var(--muted);font-size:.8rem}
 .foot a{color:var(--muted)}
@@ -249,7 +295,7 @@ color:var(--muted);font-size:.8rem}
   .shell{display:block}
   .sidebar{position:relative;height:auto;width:auto;
   padding:1rem 1rem 1.1rem;border-right:0;
-  border-bottom:1px solid #1b2a3a}
+  border-bottom:1px solid var(--sidebar-line)}
   .brand{font-size:1.2rem}
   .tagline{margin:.35rem 0 .85rem;font-size:.74rem}
   .search input{padding:.55rem .7rem}
@@ -460,7 +506,7 @@ def _code_block(
     label = html.escape(language) if language else "text"
     if numbered:
         lines = code.splitlines() or [""]
-        body = "\n".join(
+        body = "".join(
             f'<span class="line">{html.escape(line)}</span>'
             for line in lines
         )
@@ -628,8 +674,8 @@ def _sidebar(prefix: str, active: str, counts: dict[str, int]) -> str:
             f'<span class="count">{count}</span></a>'
         )
     references = [
-        f'<a href="{prefix}README.html">Overview</a>',
-        f'<a href="{prefix}CONVENTIONS.html">File conventions</a>',
+        f'<a href="{prefix}{name[:-3]}.html">{html.escape(label)}</a>'
+        for name, label in ROOT_LABELS.items()
     ]
     return f"""<aside class="sidebar">
 <a class="brand" href="{prefix}index.html">
@@ -653,16 +699,18 @@ def _page(
     body: str,
     prefix: str,
     counts: dict[str, int],
+    viewer: bool = False,
 ) -> str:
     """Wrap page content in the HTML document shell."""
     sidebar = _sidebar(prefix, active, counts)
-    suffix = "" if title.casefold() == "brain" else " · brain"
+    suffix = "" if active == "index" else " · brain"
+    css = ' class="viewer"' if viewer else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}{suffix}</title>
 <link rel="stylesheet" href="{prefix}assets/style.css"></head>
-<body data-root="{html.escape(prefix)}">
+<body{css} data-root="{html.escape(prefix)}">
 <div class="shell">{sidebar}
 <main class="main"><div class="wrap">{body}</div></main>
 </div>
@@ -695,8 +743,7 @@ def _article(
     """Build one Markdown page body."""
     return f"""{_breadcrumb(relative, prefix, title)}
 <article class="prose">{rendered}</article>
-<footer class="foot">Generated from the repository Markdown by
-<strong>brain export</strong>.</footer>"""
+{_footer()}"""
 
 
 def _source_body(relative: str, page: dict, prefix: str) -> str:
@@ -707,7 +754,7 @@ def _source_body(relative: str, page: dict, prefix: str) -> str:
     plural = "line" if lines == 1 else "lines"
     return f"""{_breadcrumb(relative, prefix, page["title"])}
 <article class="prose source-page">
-<p class="eyebrow">Source extract</p>
+{_eyebrow("Source extract")}
 <h1>{html.escape(page["title"])}</h1>
 <p class="lede">Read-only view of
 <code>{html.escape(source)}</code>.</p>
@@ -718,8 +765,7 @@ def _source_body(relative: str, page: dict, prefix: str) -> str:
 </div>
 {_code_block(page["code"], page["language"], numbered=True)}
 </article>
-<footer class="foot">Generated from the repository source by
-<strong>brain export</strong>.</footer>"""
+{_footer("source")}"""
 
 
 def _directory_children(directory: str, pages: dict[str, dict]) -> list[str]:
@@ -741,23 +787,27 @@ def _listing(directory: str, pages: dict[str, dict]) -> str:
     """Build the link list for a directory page."""
     items = []
     for child in _directory_children(directory, pages):
-        text = child[:-5] if child.endswith(".html") else child
-        plain = text.rstrip("/")
-        if plain.endswith(CODE_SUFFIXES):
-            label = plain
-        else:
-            label = _label(plain)
-        href = child if child.endswith(".html") else child + "index.html"
-        css = ' class="dir"' if child.endswith("/") else ""
+        is_file = child.endswith(".html")
+        name = child[:-5] if is_file else child.rstrip("/")
+        href = child if is_file else child + "index.html"
+        css = "" if is_file else ' class="dir"'
         items.append(
-            f'<li><a{css} href="{href}">{html.escape(label)}</a></li>'
+            f'<li><a{css} href="{href}">{html.escape(_label(name))}</a></li>'
         )
     return '<ul class="listing">' + "".join(items) + "</ul>"
 
 
-def _shell_eyebrow(text: str) -> str:
-    """Return the small section label above a heading."""
+def _eyebrow(text: str) -> str:
+    """Return the small label above a heading."""
     return f'<p class="eyebrow">{html.escape(text)}</p>'
+
+
+def _footer(kind: str = "Markdown") -> str:
+    """Return the page footer."""
+    return (
+        f'<footer class="foot">Generated from the repository {kind} by '
+        "<strong>brain export</strong>.</footer>"
+    )
 
 
 def _index_body(pages: dict[str, dict], counts: dict[str, int]) -> str:
@@ -778,19 +828,22 @@ def _index_body(pages: dict[str, dict], counts: dict[str, int]) -> str:
         )
     references = (
         '<div class="references">'
-        '<a href="README.html">Repository overview</a>'
-        '<a href="CONVENTIONS.html">File conventions</a>'
-        "</div>"
+        + "".join(
+            f'<a href="{name[:-3]}.html">{html.escape(label)}</a>'
+            for name, label in ROOT_LABELS.items()
+        )
+        + "</div>"
     )
     return f"""<section class="hero">
-<p class="eyebrow">Purple security knowledge base</p>
+{_eyebrow("Purple security knowledge base")}
 <h1>Find the note before you need it.</h1>
 <p class="lede">Offensive technique, tools and lab evidence on one side.
 Defensive controls, detection signals and review procedures on the other.
 Everything shares one index, so one search covers the whole repository.</p>
 <div class="hero-stats">
 <div><strong>{total}</strong><span>Pages</span></div>
-<div><strong>{len(counts)}</strong><span>Sections</span></div>
+<div><strong>{sum(1 for count in counts.values() if count)}</strong>
+<span>Sections</span></div>
 <div><strong>{sum(counts.values())}</strong><span>Notes and cases</span></div>
 </div>
 {references}
@@ -835,20 +888,12 @@ class _LinkParser(HTMLParser):
                 self.links.append(value)
 
 
-def _site_target(
-    page: Path, link: str, out: Path
-) -> tuple[Path | None, bool]:
-    """Resolve one link and report whether it stays inside the site."""
+def _site_target(page: Path, link: str) -> Path | None:
+    """Resolve one internal link; return None for external or anchor links."""
     parts = urlsplit(link.strip())
     if parts.scheme or parts.netloc or not parts.path:
-        return None, True
-    path = unquote(parts.path)
-    target = (page.parent / path).resolve()
-    try:
-        target.relative_to(out.resolve())
-    except ValueError:
-        return target, False
-    return target, True
+        return None
+    return (page.parent / unquote(parts.path)).resolve()
 
 
 def check_site(out: Path) -> list[dict]:
@@ -866,10 +911,10 @@ def check_site(out: Path) -> list[dict]:
             )
             continue
         for link in parser.links:
-            target, inside = _site_target(page, link, out)
+            target = _site_target(page, link)
             if target is None:
                 continue
-            if not inside or not target.exists() or (
+            if not target.is_relative_to(out) or not target.exists() or (
                 target.is_dir() and not (target / "index.html").is_file()
             ):
                 broken.append(
@@ -984,17 +1029,23 @@ def export_site(root: Path, out: Path) -> dict:
             source = relative[:-5] + ".md"
             label = ROOT_LABELS.get(source, "Reference")
             body = (
-                f'<p class="eyebrow">{html.escape(label)}</p>'
+                f'{_eyebrow(label)}'
                 f'<article class="prose">{page["html"]}</article>'
-                '<footer class="foot">Generated from the repository Markdown '
-                "by <strong>brain export</strong>.</footer>"
+                f"{_footer()}"
             )
         else:
             body = _article(relative, page["title"], prefix, page["html"])
         target = out / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(
-            _page(page["title"], page["section"], body, prefix, counts),
+            _page(
+                page["title"],
+                page["section"],
+                body,
+                prefix,
+                counts,
+                viewer=page.get("kind") == "source",
+            ),
             encoding="utf-8",
         )
 
@@ -1011,14 +1062,14 @@ def export_site(root: Path, out: Path) -> dict:
         if directory in SECTION_INFO:
             title, description, group = SECTION_INFO[directory]
             body = (
-                f'{_shell_eyebrow(group)}<h1>{html.escape(title)}</h1>'
+                f'{_eyebrow(group)}<h1>{html.escape(title)}</h1>'
                 f'<p class="lede">{html.escape(description)}</p>'
                 f"{_listing(directory, pages)}"
             )
         else:
             title = _label(directory.rsplit("/", 1)[-1])
             body = (
-                f'{_shell_eyebrow(_label(top))}<h1>{html.escape(title)}</h1>'
+                f'{_eyebrow(_label(top))}<h1>{html.escape(title)}</h1>'
                 f'<p class="lede">Pages under '
                 f"<code>{html.escape(directory)}/</code>.</p>"
                 f"{_listing(directory, pages)}"

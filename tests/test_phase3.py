@@ -45,7 +45,7 @@ class ExportTests(unittest.TestCase):
                 "# B\n\nTarget.\n", encoding="utf-8"
             )
             (root / "scripts" / "x.py").write_text(
-                "print('x')\n", encoding="utf-8"
+                "print('x')\nprint('y')\n", encoding="utf-8"
             )
 
             result = export_site(root, out)
@@ -68,8 +68,16 @@ class ExportTests(unittest.TestCase):
                 encoding="utf-8"
             )
             self.assertIn("Download raw file", viewer)
+            self.assertIn('<body class="viewer"', viewer)
             self.assertIn('class="line"', viewer)
             self.assertIn("print(&#x27;x&#x27;)", viewer)
+            self.assertIn("print(&#x27;y&#x27;)", viewer)
+            self.assertIn('</span><span class="line">', viewer)
+            css = (out / "assets" / "style.css").read_text(encoding="utf-8")
+            self.assertIn("white-space:pre-wrap", css)
+            self.assertIn("body.viewer .wrap{max-width:1400px", css)
+            self.assertIn("body.viewer .prose{max-width:none", css)
+            self.assertNotIn("overflow:auto", css)
 
     def test_heading_anchors_code_labels_and_list_wrapping(self):
         with tempfile.TemporaryDirectory() as temp:

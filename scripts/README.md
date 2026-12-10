@@ -55,12 +55,13 @@ it ran on.
 
 ## Review coverage
 
-The 9 December 2026 pass scanned 107 writeups and 1,583 fenced blocks, then
-extracted 41 standalone programs from the recorded cases across 13 categories.
-It covered 17 Hack The Box, one OffSec, 20 PortSwigger, 67 TryHackMe and two
-Webverse Labs writeups. Every other block is either a command sequence, a
-request capture or a source fragment; those stay in their writeup and appear in
-the category tables.
+The inventory covers 110 writeups and 1,601 fenced blocks. The 9 December 2026
+extraction pass produced 41 standalone programs from the 107 cases available
+then, across 13 categories. The three newer authentication reports contain
+request captures and commands, not standalone programs. The writeups span 17
+Hack The Box, one OffSec, 23 PortSwigger, 67 TryHackMe and two Webverse Labs
+cases. Every other block is a command sequence, a request capture or a source
+fragment; those stay in their writeup and appear in the category tables.
 
 A language label alone does not make an excerpt a program. Two extracts keep the
 recorded shorthand instead of a corrected payload: the PHP uploads from

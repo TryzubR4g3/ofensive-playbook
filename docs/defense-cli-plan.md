@@ -10,7 +10,7 @@ defensive checks and mitigations to catalog notes.
 
 ## Review snapshot
 
-The local audit on 9 December 2026 validated 107 report blocks, including 20
+The local audit on 10 December 2026 validated 110 report blocks, including 23
 PortSwigger writeups. The writeups retain the original text, links, screenshots,
 commands and captured output.
 
@@ -35,6 +35,9 @@ An earlier link review recorded eight unresolved relative references in Silentiu
 | Login throttling and account lockout | [Attack analysis](../techniques/creds/login-throttling-failures.md) and [defensive controls](../defense/techniques/login-throttling.md) | Trusted client identity, counter isolation, and consistent lockout responses |
 | Second-factor bypass after the password step | [Attack analysis](../techniques/creds/2fa-step-bypass.md) and [defensive controls](../defense/techniques/web-access-control.md) | Server-side second-factor state and account binding |
 | Four-digit 2FA code brute force | [Attack analysis](../techniques/creds/2fa-step-bypass.md) and [defensive controls](../defense/techniques/login-throttling.md) | Code entropy, attempt limits and partial-session handling |
+| Password reset token replay with a client-supplied username | [Attack analysis](../techniques/creds/password-reset-flaws.md) and [defensive controls](../defense/techniques/web-access-control.md) | Token-to-account binding, single-use expiry and uniform responses |
+| Password reset poisoning through a forwarding header | [Attack analysis](../techniques/creds/password-reset-flaws.md) and [defensive controls](../defense/techniques/web-access-control.md) | Canonical link host, trusted proxy header handling and token lifetime |
+| Password change brute force | [Attack analysis](../techniques/creds/password-reset-flaws.md) and [defensive controls](../defense/techniques/login-throttling.md) | Current-password check, rate limits and generic failures |
 | Stay-logged-in cookie brute force | [Web authorization and account recovery](../defense/techniques/web-access-control.md) and [credential exposure prevention](../defense/techniques/secret-handling.md) | Opaque server-side session tokens, password-derived cookie risk and rate limits |
 | Offline password cracking through XSS | [Input and interpreter boundaries](../defense/techniques/input-boundaries.md) and [credential exposure prevention](../defense/techniques/secret-handling.md) | Context-aware output encoding, `HttpOnly` cookies and cookie contents |
 | File upload validation | [Upload validation and isolation](../defense/techniques/file-upload.md) | File validation and storage outside executable paths |
@@ -48,11 +51,13 @@ result directly.
 
 ## Source code inventory
 
-The 9 December 2026 extraction pass re-read all 107 writeups and their 1,583
-fenced blocks. It copied 41 standalone programs into 13 categories
-under [`scripts/`](../scripts/README.md), using the extension of the language that
-executes the code. Command sequences, request captures, decompiler output and
-source fragments stay in their writeup and are listed in the category tables.
+The inventory covers 110 writeups and 1,601 fenced blocks. The 9 December 2026
+extraction pass copied 41 standalone programs into 13 categories under
+[`scripts/`](../scripts/README.md), using the extension of the language that
+executes the code. The three newer authentication reports contain request
+captures and commands, so they add no standalone program. Command sequences,
+request captures, decompiler output and source fragments stay in their writeup
+and are listed in the category tables.
 Each extract is a verbatim copy of the recorded block; where the author recorded
 a program inside a shell wrapper, the file holds the program and the table names
 the wrapper.
@@ -76,7 +81,7 @@ the wrapper.
 | `brain_core/identifiers.py` | Index CVE/CWE references and add `ids:` metadata |
 | `brain_core/scripts.py` | Syntax-check the extracted scripts with local tools |
 | `brain_core/paths.py` | Curated study routes over existing notes |
-| `brain_core/export.py` | Render Markdown as a static HTML site with search |
+| `brain_core/export.py` | Render the HTML edition with sidebar search, heading anchors and labelled code blocks |
 | `brain_core/writeups.py` | Scaffold report blocks and lint writeup structure |
 | `brain_core/legacy.py`, `brain_core/legacy_topics.py` | Unified search over every section, note and script display, topic scopes and back-references |
 

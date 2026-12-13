@@ -39,7 +39,7 @@ async function run() {
           await page.screenshot({path: "dist/qa/detections-" + width + ".png"});
         }
         await page.locator('.engines a[href$="wazuh/index.html"]').click();
-        assert.equal(await page.locator(".rule-list li").count(), 2);
+        assert.equal(await page.locator(".rule-list li").count(), 9);
         await page.locator('.rule-list a[href$="110202.html"]').click();
         await page.waitForURL("**/wazuh/110202.html", {waitUntil: "load"});
         assert.match(await page.innerText("pre code"), /serviceFileName/);

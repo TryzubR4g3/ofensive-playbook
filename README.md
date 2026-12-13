@@ -174,6 +174,11 @@ In the terminal, run `python brain.py defense rules --id 9902001` for one
 exact ID or `python brain.py defense rules --json` for the inventory.
 `defense check` checks IDs and reads the inventory without starting engines.
 
+The [application audit guide](defensive/rules/application-audit.md) maps
+seven PortSwigger cases to paired Wazuh and Elastic Security detections.
+These require trusted application events. Try
+`python brain.py defense rules --engine wazuh mfa` to find the MFA rules.
+
 ## Writeups and PortSwigger coverage
 
 Writeups live under `offensive/writeups/<platform>/`. The report block records the

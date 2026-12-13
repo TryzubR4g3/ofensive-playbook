@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 from brain_core import ROOT
 from brain_core.detections import load_detections
 from brain_core.export import check_site, export_site
+from tests.siem.samples import WINDOWS, application_events
 from tests.support import CommandTestCase, temporary_workspace
 
 
@@ -20,8 +21,8 @@ class DetectionTests(unittest.TestCase):
 
     def test_inventory_and_modes(self):
         self.assertEqual(Counter(rule.engine for rule in self.rules), {
-            "snort": 3, "suricata": 5, "sigma": 2, "wazuh": 2,
-            "elastic": 3, "yara": 2,
+            "snort": 3, "suricata": 5, "sigma": 2, "wazuh": 9,
+            "elastic": 10, "yara": 2,
         })
         for rule in self.rules:
             if rule.mode == "drop":
@@ -45,16 +46,7 @@ class DetectionTests(unittest.TestCase):
     def test_windows_field_conditions_on_synthetic_events(self):
         # Exercise only the shared regular expression subset. Wazuh
         # parent selection and decoding still require manager validation.
-        cases = [
-            ("Security", "1102", "", ["110201"]),
-            ("Security", "4624", "", []),
-            ("System", "1102", "", []),
-            ("Security", "4697", r"C:\WINDOWS\Temp\sample.exe", ["110202"]),
-            ("Security", "4697", r"C:\AppData\Local\Temp\a.exe", ["110202"]),
-            ("Security", "4697", r"C:\Windows\System32\sample.exe", []),
-            ("Security", "4697", "", []),
-        ]
-        for channel, event, service, expected in cases:
+        for channel, event, service, expected, _ in WINDOWS:
             fields = {
                 "win.system.eventID": event,
                 "win.system.channel": channel,
@@ -62,13 +54,25 @@ class DetectionTests(unittest.TestCase):
             }
             matched = []
             for rule in self.rules:
-                if rule.engine != "wazuh":
+                if not rule.source.endswith("windows-security.xml"):
                     continue
                 node = ElementTree.fromstring(rule.code)
                 if all(re.search(field.text, fields[field.get("name")])
                        for field in node.findall("field")):
                     matched.append(rule.identifier)
-            self.assertEqual(matched, expected)
+            self.assertEqual(matched, [expected] if expected else [])
+
+    def test_application_selectors(self):
+        nodes = [ElementTree.fromstring(rule.code) for rule in self.rules
+                 if rule.source.endswith("application-audit.xml")]
+        for name, event, expected, _ in application_events():
+            matches = [
+                node.get("id") for node in nodes
+                if all(re.search(field.text, event.get(field.get("name")[3:],
+                                                       ""))
+                       for field in node.findall("field"))
+            ]
+            self.assertEqual(matches, [expected] if expected else [], name)
 
     def test_snort_path_patterns_on_synthetic_paths(self):
         examples = {
@@ -108,7 +112,7 @@ class DetectionTests(unittest.TestCase):
 
     def test_export_preserves_original_policy_bytes(self):
         with temporary_workspace() as root:
-            rule = next(r for r in self.rules if r.engine == "wazuh")
+            rule = next(r for r in self.rules if r.identifier == "110201")
             path = root / rule.source
             path.parent.mkdir(parents=True)
             raw = (ROOT / rule.source).read_bytes()
@@ -127,7 +131,7 @@ class DetectionCommandTests(CommandTestCase):
                              "--json")
         self.assertEqual([r["id"] for r in json.loads(result)], ["110202"])
         result = self.invoke("defense", "rules", "--engine", "ELK", "--json")
-        self.assertEqual(len(json.loads(result)), 3)
+        self.assertEqual(len(json.loads(result)), 10)
         empty = self.invoke("defense", "rules", "--id", "9902", "--json",
                             expected=1)
         self.assertEqual(json.loads(empty), [])

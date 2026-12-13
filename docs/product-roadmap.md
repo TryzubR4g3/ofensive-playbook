@@ -36,3 +36,6 @@ Keep the [detection policies](../defensive/rules/README.md) separate from
 the reader. Validate each policy in staging with representative telemetry
 before enabling it. Track findings and compatibility changes in the
 [changelog](../CHANGELOG.md).
+
+Use the [application audit cases](../defensive/rules/application-audit.md)
+to compare Wazuh and Elastic Security alert coverage for the same decisions.

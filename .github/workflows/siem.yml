@@ -1,0 +1,31 @@
+name: Test SIEM policies
+
+on:
+  push:
+    paths: &inputs
+      - '.github/workflows/siem.yml'
+      - 'defensive/rules/wazuh/**'
+      - 'defensive/rules/elastic/**'
+      - 'tests/siem/**'
+  pull_request:
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wazuh:
+    name: Wazuh manager with synthetic EventChannel and application records
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Load rules and compare decoded events with alerts
+        run: |
+          docker run --rm --network none \
+            -v "$PWD/defensive/rules/wazuh:/policies:ro" \
+            -v "$PWD/tests/siem:/lab:ro" \
+            --entrypoint /bin/bash wazuh/wazuh-manager:4.12.0 /lab/wazuh.sh

@@ -1,0 +1,72 @@
+<!-- Local rules for trusted application audit events. Revision 1. -->
+<group name="breach_bastion,application_audit,">
+  <rule id="110211" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="bb.schema" type="pcre2">^audit-v1$</field>
+    <field name="bb.action" type="pcre2">^mfa\.session$</field>
+    <field name="bb.outcome" type="pcre2">^success$</field>
+    <field name="bb.mfa" type="pcre2">^pending$</field>
+    <description>Protected page served before MFA completion</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="110212" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="bb.schema" type="pcre2">^audit-v1$</field>
+    <field name="bb.action" type="pcre2">^mfa\.challenge$</field>
+    <field name="bb.outcome" type="pcre2">^success$</field>
+    <field name="bb.subject" type="pcre2">^mismatch$</field>
+    <description>MFA challenge issued for a different account</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="110213" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="bb.schema" type="pcre2">^audit-v1$</field>
+    <field name="bb.action" type="pcre2">^password\.reset$</field>
+    <field name="bb.outcome" type="pcre2">^success$</field>
+    <field name="bb.subject" type="pcre2">^mismatch$</field>
+    <description>Password reset completed for a different account</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="110214" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="bb.schema" type="pcre2">^audit-v1$</field>
+    <field name="bb.action" type="pcre2">^cart\.purchase$</field>
+    <field name="bb.outcome" type="pcre2">^success$</field>
+    <field name="bb.discount_source" type="pcre2">^client$</field>
+    <description>Purchase accepted a client-controlled discount</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="110215" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="bb.schema" type="pcre2">^audit-v1$</field>
+    <field name="bb.action" type="pcre2">^account\.delete$</field>
+    <field name="bb.outcome" type="pcre2">^success$</field>
+    <field name="bb.permission" type="pcre2">^denied$</field>
+    <description>Account deletion completed despite a denied permission</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="110216" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="bb.schema" type="pcre2">^audit-v1$</field>
+    <field name="bb.action" type="pcre2">^product\.update$</field>
+    <field name="bb.outcome" type="pcre2">^success$</field>
+    <field name="bb.permission" type="pcre2">^denied$</field>
+    <description>Price update completed despite a denied permission</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="110217" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="bb.schema" type="pcre2">^audit-v1$</field>
+    <field name="bb.action" type="pcre2">^avatar\.store$</field>
+    <field name="bb.outcome" type="pcre2">^success$</field>
+    <field name="bb.file_class" type="pcre2">^directory_override$</field>
+    <description>Avatar storage accepted a server configuration file</description>
+    <options>no_full_log</options>
+  </rule>
+</group>

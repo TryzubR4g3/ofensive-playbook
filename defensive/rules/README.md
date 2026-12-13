@@ -6,6 +6,11 @@ Confirm it against the service owner, event timeline and approved changes.
 The files are examples for local validation. The reader never loads a
 policy into a sensor.
 
+For authentication, pricing, deletion and upload decisions, use the
+[application audit guide](application-audit.md). It maps each case to
+[Wazuh JSON event rules](wazuh/application-audit.xml) and the
+[Elastic Security bundle](elastic/detections.ndjson).
+
 Run `python brain.py defense rules` for the live inventory. Filter with
 `--engine snort`, `--engine wazuh` or `--engine elk`. Check the local
 ID namespace before importing any rule. Keep previous policies available

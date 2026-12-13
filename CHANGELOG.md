@@ -21,6 +21,9 @@
 
 ### Defensive content
 
+- Added corresponding Wazuh and Elastic Security detections for seven
+  application audit signals with synthetic positive and negative events.
+
 - Added Snort 3 alerts, Wazuh Windows event rules and disabled Elastic
   Security detections. Added rule previews, engine filters, policy
   downloads and the `defense rules` command.

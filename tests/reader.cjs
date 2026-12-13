@@ -40,6 +40,14 @@ async function run() {
         }
         await page.locator('.engines a[href$="wazuh/index.html"]').click();
         assert.equal(await page.locator(".rule-list li").count(), 9);
+        if (width === 320 && mode === "dark") {
+          await page.locator('.rule-list a[href$="110211.html"]').click();
+          await page.getByRole("link", {name: "Case evidence"}).click();
+          await page.waitForURL("**/application-audit.html");
+          assert.equal(await page.locator("article table tbody a").count(), 7);
+          await page.goBack();
+          await page.goBack();
+        }
         await page.locator('.rule-list a[href$="110202.html"]').click();
         await page.waitForURL("**/wazuh/110202.html", {waitUntil: "load"});
         assert.match(await page.innerText("pre code"), /serviceFileName/);

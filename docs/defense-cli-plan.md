@@ -14,6 +14,30 @@ The [product roadmap](product-roadmap.md) lists reader checks. Validate
 [detection rules](../defensive/rules/README.md) independently of the
 catalog. The optional test engines are installed in the Linux CI job.
 
+## Detection tests
+
+The GitHub Actions workflow **Test SIEM policies** runs in disposable
+Linux jobs. It uses synthetic records only. Review the
+[application audit contract](../defensive/rules/application-audit.md) before changing
+the fields. Update the expected IDs and controls in the shared test
+fixtures when adding a detection. A positive must identify the expected
+rule. Every control must reach the engine without matching a local rule.
+
+- Wazuh uses an offline manager with the shipped XML policies. Compare
+  the manager archive and the local alert IDs to check both decoding
+  and rule selection. The harness submits synthetic Windows agent
+  envelopes and JSON audit records. It never starts a Windows agent.
+- The Elastic job creates a private Compose network with no published
+  ports and per-run credentials. Logstash receives JSON lines. The test
+  checks every Elasticsearch document ID, imports the disabled NDJSON
+  through Kibana and enables the rules only in the temporary space.
+  Compare alert ancestor IDs and rule IDs to the expected pairs. The
+  Compose project and its volumes are removed on exit.
+
+The tests do not establish production coverage. Check field mappings,
+time skew, ingestion latency and any active response configuration on
+the intended staging system before releasing a policy.
+
 ## Writeup format
 
 Use [Ra](../offensive/writeups/TRY/Hard/Ra.md) as the presentation reference and the

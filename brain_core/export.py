@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from . import CONTENT_PARTS, SECTIONS, section_path
+from . import web_rules
 from .detections import ENGINES, load_detections
 from .library import connect_documents, describe
 from .web_markdown import (
@@ -255,7 +256,9 @@ def _collect_documents(root: Path) -> tuple[dict, list[Path]]:
                 ", elk" if rule.engine == "elastic" else ""
             ),
             "text": f"{label} {rule.identifier} {rule.code}",
-            "guide": "defensive/rules/README.html" in pages,
+            "guide": web_rules.GUIDE in pages,
+            "application_guide": web_rules.APPLICATION_GUIDE in pages
+            and "bb.schema" in rule.code,
         }
     return pages, copies
 

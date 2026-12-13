@@ -8,8 +8,9 @@ from .web_markdown import render_code_block
 
 BASE = "defensive/rules"
 GUIDE = f"{BASE}/README.html"
+APPLICATION_GUIDE = f"{BASE}/application-audit.html"
 NOTICES = {
-    "wazuh": "This preview shows one child rule. The XML download includes "
+    "wazuh": "This preview shows one rule. The XML download includes "
              "the enclosing group and its other rules.",
     "elastic": "This preview formats one disabled detection for reading. "
                "The NDJSON download includes all rules in this policy.",
@@ -35,6 +36,8 @@ def preview(page: dict) -> str:
     raw = escape(page["source"].rsplit("/", 1)[-1])
     guide = ('<a href="../README.html">Review guide</a>'
              if page["guide"] else "")
+    if page.get("application_guide"):
+        guide += '<a href="../application-audit.html">Case evidence</a>'
     return f"""<div class="rule-meta">
 <span>{escape(page["platform"])}</span>
 <span class="mode {page["mode"]}">{escape(page["mode"])}</span>
@@ -78,6 +81,10 @@ def directory(directory: str, pages: dict, prefix: str) -> str:
         )
     guide = (f'<a href="{prefix}{GUIDE}">Review guide →</a>'
              if GUIDE in pages else "")
-    return f"""<div class="library-head"><h1>Detection rules</h1>{guide}</div>
+    if APPLICATION_GUIDE in pages:
+        guide += (f'<a href="{prefix}{APPLICATION_GUIDE}">'
+                  'Application cases →</a>')
+    return f"""<div class="library-head"><h1>Detection rules</h1>
+<nav class="quick" aria-label="Detection guides">{guide}</nav></div>
 <nav class="engines" aria-label="Filter by engine">{"".join(tabs)}</nav>
 <ul class="rule-list">{"".join(rows)}</ul>"""

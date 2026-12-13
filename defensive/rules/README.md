@@ -84,12 +84,15 @@ against the installed ruleset before testing in a staging manager.
 
 | Local ID | Parent | Expected fields | Review |
 |---|---|---|---|
-| 110201 | 60117 | Security channel and event 1102 | Confirm the log reset was authorized. The local rule extends the built-in match. |
+| 110201 | 63103 or 60117 | Security channel and event 1102 | Confirm the log reset was authorized. The Eventlog provider can take the 63103 branch. |
 | 110202 | 60103 or 60100 | Security event 4697 and `win.eventdata.serviceFileName` | Check the service executable, arguments and signer against approved installations. |
 
 Use the [custom rule workflow](https://documentation.wazuh.com/current/user-manual/ruleset/rules/custom.html)
-and a separate local XML file. Verify parent selection and field casing
-with a sanitized event in [wazuh-logtest](https://documentation.wazuh.com/current/user-manual/reference/tools/wazuh-logtest.html).
+and a separate local XML file. Check application JSON with
+[wazuh-logtest](https://documentation.wazuh.com/current/user-manual/reference/tools/wazuh-logtest.html).
+For Windows events, verify the agent envelope and parent selection with
+the native EventChannel decoder. Pasting an already decoded JSON alert
+into the JSON decoder skips that stage.
 Check for an existing active response that could act on the assigned
 levels or groups. The supplied group defines no response actions.
 
@@ -147,6 +150,11 @@ Use [upload validation and isolation](../techniques/file-upload.md) as the
 primary control. A clean signature scan gives limited assurance.
 
 ## Validation
+
+The **Test SIEM policies** workflow runs on changes to the Wazuh and
+Elastic policies or their test inputs in `tests/siem/`. The
+[maintenance guide](../../docs/defense-cli-plan.md#detection-tests)
+describes the isolation boundary and the expected alerts.
 
 Test a synthetic Windows Security event with ID 1102 and an ordinary event
 with ID 4624. Only the first should match the log clearing rule. For event

@@ -1,7 +1,7 @@
-<!-- Local rules for the Windows Security channel. Revision 1. -->
+<!-- Local rules for the Windows Security channel. Revision 2. -->
 <group name="breach_bastion,windows,windows_security,">
   <rule id="110201" level="10">
-    <if_sid>60117</if_sid>
+    <if_sid>63103,60117</if_sid>
     <field name="win.system.channel" type="pcre2">^Security$</field>
     <field name="win.system.eventID" type="pcre2">^1102$</field>
     <description>Windows Security log cleared</description>
@@ -13,7 +13,7 @@
     <if_sid>60103,60100</if_sid>
     <field name="win.system.channel" type="pcre2">^Security$</field>
     <field name="win.system.eventID" type="pcre2">^4697$</field>
-    <field name="win.eventdata.serviceFileName" type="pcre2">(?i)\\(?:Windows\\Temp|AppData\\Local\\Temp)\\</field>
+    <field name="win.eventdata.serviceFileName" type="pcre2">(?i)\\+(?:Windows\\+Temp|AppData\\+Local\\+Temp)\\+</field>
     <description>Windows service installation references a temporary path</description>
     <options>no_full_log</options>
     <mitre>

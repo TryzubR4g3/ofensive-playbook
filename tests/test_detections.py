@@ -66,10 +66,10 @@ class DetectionTests(unittest.TestCase):
         nodes = [ElementTree.fromstring(rule.code) for rule in self.rules
                  if rule.source.endswith("application-audit.xml")]
         for name, event, expected, _ in application_events():
+            fields = {f"bb.{key}": value for key, value in event.items()}
             matches = [
                 node.get("id") for node in nodes
-                if all(re.search(field.text, event.get(field.get("name")[3:],
-                                                       ""))
+                if all(re.search(field.text, fields.get(field.get("name"), ""))
                        for field in node.findall("field"))
             ]
             self.assertEqual(matches, [expected] if expected else [], name)

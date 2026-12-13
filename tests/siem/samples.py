@@ -26,6 +26,7 @@ WINDOWS = (
     ("Security", "4697", r"C:\WINDOWS\Temp\sample.exe", "110202", SERVICE),
     ("Security", "4697", r"C:\AppData\Local\Temp\a.exe", "110202", SERVICE),
     ("Security", "4697", r"C:\Windows\System32\sample.exe", None, None),
+    ("Security", "4697", r"C:\Windows\Templates\sample.exe", None, None),
     ("Security", "4697", "", None, None),
 )
 

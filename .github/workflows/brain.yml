@@ -20,6 +20,16 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
+      - name: Prefer Git Bash over the Windows WSL launcher
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $gitRoot = Split-Path -Parent (Split-Path -Parent (Get-Command git.exe).Source)
+          $gitBin = Join-Path $gitRoot 'bin'
+          if (-not (Test-Path (Join-Path $gitBin 'bash.exe'))) {
+            throw 'Git Bash is required for shell syntax checks.'
+          }
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value $gitBin
       - name: Check links and catalog
         run: python brain.py check
       - name: Validate defensive notes

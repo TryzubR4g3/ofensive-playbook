@@ -1,0 +1,30 @@
+title: Windows Service Installed With a Temporary Executable Path
+id: ccfe49e0-d234-4eb8-b7a4-c4388af69add
+status: test
+description: Check the service owner, executable signature and change ticket when installation references a temporary path.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4697
+    - https://attack.mitre.org/techniques/T1543/003/
+author: Breach & Bastion
+date: 2026-12-13
+tags:
+    - attack.persistence
+    - attack.t1543.003
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4697
+        ServiceFileName|contains:
+            - '\AppData\Local\Temp\'
+            - '\Windows\Temp\'
+    condition: selection
+fields:
+    - Computer
+    - SubjectUserName
+    - ServiceName
+    - ServiceFileName
+falsepositives:
+    - Temporary services used by approved installers
+level: medium

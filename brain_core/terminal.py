@@ -16,12 +16,16 @@ if sys.platform == "win32":
     except Exception:
         pass
 
-_COLOR_MODE = os.environ.get("BRAIN_COLOR", "auto").lower()
-_USE_COLOR = (
-    os.environ.get("NO_COLOR") is None
-    and _COLOR_MODE != "never"
-    and (_COLOR_MODE == "always" or sys.stdout.isatty())
-)
+
+def _color_enabled(mode: str) -> bool:
+    if "NO_COLOR" in os.environ or mode == "never":
+        return False
+    return mode == "always" or (
+        sys.stdout.isatty() and os.environ.get("TERM") != "dumb"
+    )
+
+
+_USE_COLOR = _color_enabled(os.environ.get("BRAIN_COLOR", "auto").lower())
 
 if sys.platform == "win32" and _USE_COLOR:
     # Enable ANSI escape processing in the Windows console.
@@ -30,31 +34,28 @@ if sys.platform == "win32" and _USE_COLOR:
 
 def configure_color(argv: list[str]) -> list[str]:
     """Remove color flags from argv and update the global color mode."""
-    global _USE_COLOR, _COLOR_MODE
+    global _USE_COLOR
+    mode = os.environ.get("BRAIN_COLOR", "auto").lower()
     cleaned: list[str] = []
     for arg in argv:
         if arg == "--color":
-            _COLOR_MODE = "always"
+            mode = "always"
         elif arg == "--no-color":
-            _COLOR_MODE = "never"
+            mode = "never"
         elif arg.startswith("--color="):
-            _COLOR_MODE = arg.split("=", 1)[1].lower()
+            mode = arg.split("=", 1)[1].lower()
         else:
             cleaned.append(arg)
             continue
 
-        if _COLOR_MODE not in {"auto", "always", "never"}:
+        if mode not in {"auto", "always", "never"}:
             print(
                 "usage: brain [--color=auto|always|never] <command> [args]",
                 file=sys.stderr,
             )
             sys.exit(2)
 
-        _USE_COLOR = (
-            os.environ.get("NO_COLOR") is None
-            and _COLOR_MODE != "never"
-            and (_COLOR_MODE == "always" or sys.stdout.isatty())
-        )
+    _USE_COLOR = _color_enabled(mode)
     return cleaned
 
 

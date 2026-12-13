@@ -1,0 +1,22 @@
+title: Windows Security Audit Log Cleared
+id: e251b55e-6475-47ea-9543-6495b9aa7913
+status: test
+description: Review unexpected clearing of the Windows Security log against the maintenance window and the actor's role.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-1102
+author: Breach & Bastion
+date: 2026-12-13
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 1102
+    condition: selection
+fields:
+    - Computer
+    - SubjectUserName
+    - SubjectLogonId
+falsepositives:
+    - Authorized log maintenance or lab resets
+level: high

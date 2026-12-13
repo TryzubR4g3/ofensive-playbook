@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{title} · {site_name}</title>
+  <script>
+    // Apply an explicit preference before the browser paints the stylesheet.
+    try {{
+      const theme = localStorage.getItem("breach-bastion.theme");
+      if (theme === "light" || theme === "dark") {{
+        document.documentElement.dataset.theme = theme;
+      }}
+    }} catch {{}}
+  </script>
+  <link rel="stylesheet" href="{prefix}assets/style.css?v={version}">
+  <script defer src="{prefix}assets/reader.js?v={version}"></script>
+  <script defer src="{prefix}assets/ranking.js?v={version}"></script>
+  <script defer src="{prefix}assets/search.js?v={version}"></script>
+  <script defer src="{prefix}assets/library.js?v={version}"></script>
+</head>
+<body{css} data-root="{prefix}">
+  <a class="skip" href="#main-content">Skip to content</a>
+  <div class="shell">
+    {sidebar}
+    <div class="main">
+      <header class="toolbar">
+        <div class="search" role="search">
+          <input id="q" type="search" aria-label="Search the repository"
+                 aria-controls="results" autocomplete="off"
+                 placeholder="Search library" maxlength="240" aria-expanded="false" role="combobox" aria-autocomplete="none" aria-haspopup="dialog">
+          <kbd aria-hidden="true">Ctrl K</kbd>
+          <div class="results" id="results" role="dialog" aria-label="Library search" hidden>
+            <div class="filters">
+              <select aria-label="Filter by collection" id="scope">
+                <option value="">All collections</option>
+              </select>
+              <select aria-label="Filter by type" id="kind">
+                <option value="">All types</option>
+              </select>
+            </div>
+            <p class="result-status" role="status"></p>
+            <div id="matches"></div>
+            <button type="button" id="more" hidden>Show more</button>
+          </div>
+        </div>
+        <div class="reader-actions">
+          <button type="button" class="personal" hidden>My library</button>
+          <label class="theme">
+            <span>Theme</span>
+            <select id="theme" aria-label="Color theme">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+        </div>
+      </header>
+      <main id="main-content" class="wrap" tabindex="-1">{body}</main>
+    </div>
+  </div>
+  <dialog id="library" aria-labelledby="library-title">
+    <header><h2 id="library-title">My library</h2>
+      <form method="dialog"><button>Close</button></form>
+    </header>
+    <p class="storage-status" role="status"></p>
+    <div class="reading-settings">
+      <label>Text size <select id="scale"><option value="standard">Standard</option><option value="large">Large</option><option value="larger">Extra large</option></select></label>
+      <label><input id="focus-mode" type="checkbox"> Focus mode</label>
+    </div>
+    <form id="annotation" hidden>
+      <h3>Save this page</h3>
+      <label>Section<select name="section"></select></label>
+      <label>Collection<input name="collection" maxlength="60" placeholder="Reading list"></label>
+      <label>Personal note<textarea name="note" rows="3" maxlength="4000"></textarea></label>
+      <button class="primary">Save bookmark</button>
+    </form>
+    <h3>Bookmarks</h3>
+    <div id="bookmarks"></div>
+    <h3>Recently viewed</h3>
+    <div id="recent"></div>
+    <div class="library-tools">
+      <button id="backup">Export JSON</button>
+      <button id="restore">Import JSON</button>
+      <input type="file" id="backup-file" accept=".json,application/json" hidden>
+      <button id="clear-history">Clear history</button>
+    </div>
+    <p class="hint">Stored in this browser. Backups include personal notes and preferences. Import merges bookmarks by page and section.</p>
+  </dialog>
+</body>
+</html>

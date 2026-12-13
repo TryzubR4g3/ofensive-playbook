@@ -6,7 +6,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import SECTIONS as ALL_SECTIONS
 from .aliases import key as machine_key, suggestions
+from .inventory import read_text, section_files
 
 SECTIONS = (
     "tools",
@@ -45,13 +47,9 @@ class MachineEntry:
 
 def collect_entries(root: Path) -> list[MachineEntry]:
     """Parse `Used on: **Machine**` lines with file and heading."""
-    from .legacy import iter_category, read_text, relpath
-
     entries: list[MachineEntry] = []
     for section in SECTIONS:
-        for path in iter_category(section):
-            if path.suffix not in {".md", ".txt"}:
-                continue
+        for path in section_files(root, section):
             heading = ""
             try:
                 lines = read_text(path).splitlines()
@@ -77,7 +75,7 @@ def collect_entries(root: Path) -> list[MachineEntry]:
                         MachineEntry(
                             name,
                             section,
-                            relpath(path).replace("\\", "/"),
+                            path.relative_to(root).as_posix(),
                             number,
                             heading,
                             line.strip(),
@@ -96,17 +94,13 @@ def machine_index(
     return index
 
 
-def _writeups_for(root: Path, machine: str) -> list[str]:
-    """Find writeups whose filename matches a machine."""
-    wanted = machine_key(machine)
-    found = []
-    writeups = root / "writeups"
-    if not writeups.is_dir():
-        return found
-    for path in sorted(writeups.rglob("*.md")):
-        if path.is_file() and machine_key(path.stem) == wanted:
-            found.append(path.relative_to(root).as_posix())
-    return found
+def _writeup_index(root: Path) -> dict[str, list[str]]:
+    """Group each writeup once, preserving duplicate names across labs."""
+    index: dict[str, list[str]] = {}
+    for path in section_files(root, "writeups"):
+        key = machine_key(path.stem)
+        index.setdefault(key, []).append(path.relative_to(root).as_posix())
+    return index
 
 
 def machine_report(root: Path, name: str) -> dict:
@@ -125,12 +119,11 @@ def machine_report(root: Path, name: str) -> dict:
         }
     group = index[wanted]
     display = group[0].machine
-    from .legacy import CATEGORY_ORDER
 
     ordered = sorted(
         group,
         key=lambda entry: (
-            CATEGORY_ORDER.get(entry.section, 99),
+            ALL_SECTIONS.index(entry.section),
             entry.path,
             entry.line,
         ),
@@ -139,20 +132,22 @@ def machine_report(root: Path, name: str) -> dict:
         "found": True,
         "machine": display,
         "entries": [entry.metadata() for entry in ordered],
-        "writeups": _writeups_for(root, display),
+        "writeups": _writeup_index(root).get(wanted, []),
     }
 
 
 def machine_listing(root: Path) -> list[dict]:
     """One row per machine with its note count, ordered by name."""
     index = machine_index(collect_entries(root))
+    writeups = _writeup_index(root)
     rows = []
-    for group in index.values():
+    for key, group in index.items():
         rows.append(
             {
                 "machine": group[0].machine,
-                "notes": len(group),
-                "writeups": len(_writeups_for(root, group[0].machine)),
+                "notes": len({entry.path for entry in group}),
+                "mentions": len(group),
+                "writeups": len(writeups.get(key, [])),
             }
         )
     rows.sort(key=lambda row: row["machine"].casefold())

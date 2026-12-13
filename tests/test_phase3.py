@@ -1,6 +1,8 @@
 """Regression tests for study paths, export, scaffolding and writeup lint."""
 
 import json
+import html
+import re
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -9,7 +11,8 @@ from pathlib import Path
 
 from brain_core import ROOT
 from brain_core.cli import export_command
-from brain_core.export import export_site
+from brain_core.export import check_site, export_site
+from brain_core.web_markdown import render_markdown
 from brain_core.paths import route_report, validate
 from brain_core.writeups import create_writeup, lint_file
 from tests.support import CommandTestCase
@@ -31,60 +34,166 @@ class PathTests(unittest.TestCase):
 
 
 class ExportTests(unittest.TestCase):
+    def test_citations_and_unresolved_sections_survive_export(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            docs = root / "docs"
+            docs.mkdir()
+            (docs / "guide.md").write_text(
+                "# Guide\n\n[Reference](source.md)\n\n[Old](#gone)",
+                encoding="utf-8",
+            )
+            (docs / "source.md").write_text("# Reference", encoding="utf-8")
+            out = root / "site"
+            export_site(root, out)
+            self.assertEqual(check_site(out), [
+                {"page": "docs/guide.html", "target": "#gone"}
+            ])
+            page = (out / "docs/source.html").read_text(encoding="utf-8")
+            self.assertIn("Referenced by (1)", page)
+            self.assertIn('href="../docs/guide.html"', page)
+
+    def test_contents_links_follow_unique_headings(self):
+        body = render_markdown(
+            "[Overview](#1-overview) and [Appendix](#appendix)\n\n"
+            "## 2. Overview and scope"
+        )
+        self.assertIn('href="#2-overview-and-scope"', body)
+        self.assertIn("Appendix <small>(section unavailable)</small>", body)
+
+    def test_links_use_safe_schemes_and_preserve_markup_as_text(self):
+        body = render_markdown(
+            '[unsafe](file:///private) ![image](data:text/plain,value) '
+            '[reference](<a b.md?view=1#heading>) <b>literal</b>'
+        )
+        self.assertNotIn("file:", body)
+        self.assertNotIn("data:", body)
+        self.assertIn('href="a b.html?view=1#heading"', body)
+        self.assertIn('&lt;b&gt;literal&lt;/b&gt;', body)
+
+    def test_export_protects_sources_and_indexes_public_documents(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            directory = root / "defensive" / "tools"
+            directory.mkdir(parents=True)
+            (directory / "report.md").write_text(
+                "# Review\n\n<!-- tags: audit, inventory -->\n\n" +
+                "word " * 1200 + "final observation",
+                encoding="utf-8",
+            )
+            (directory / ".private.md").write_text("Private", encoding="utf-8")
+            (directory / "unused.env").write_text("private", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                export_site(root, directory)
+            out = root / "dist"
+            export_site(root, out)
+            entries = json.loads(
+                (out / "search-index.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(entries), 1)
+            self.assertIn("final observation", entries[0]["text"])
+            self.assertEqual(entries[0]["tags"], "audit, inventory")
+            self.assertFalse((out / "defensive/tools/unused.env").exists())
+            category = (
+                out / "defensive/tools/index.html").read_text(encoding="utf-8")
+            self.assertIn(
+                'href="../../defensive/index.html" aria-current="location"',
+                category,
+            )
+
     def test_pages_links_search_index_and_assets(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "repo"
             out = Path(temp) / "site"
-            (root / "tools").mkdir(parents=True)
-            (root / "scripts").mkdir()
-            (root / "tools" / "a.md").write_text(
+            (root / "offensive" / "tools").mkdir(parents=True)
+            (root / "offensive" / "scripts").mkdir()
+            (root / "offensive" / "tools" / "a.md").write_text(
                 "# A\n\nSee [B](b.md) and [X](../scripts/x.py).\n",
                 encoding="utf-8",
             )
-            (root / "tools" / "b.md").write_text(
+            (root / "offensive" / "tools" / "b.md").write_text(
                 "# B\n\nTarget.\n", encoding="utf-8"
             )
-            (root / "scripts" / "x.py").write_text(
+            (root / "offensive" / "scripts" / "x.py").write_text(
                 "print('x')\nprint('y')\n", encoding="utf-8"
             )
 
             result = export_site(root, out)
 
             self.assertEqual(result["pages"], 3)
-            page = (out / "tools" / "a.html").read_text(encoding="utf-8")
+            page = (out / "offensive" / "tools" / "a.html").read_text(
+                encoding="utf-8"
+            )
             self.assertIn('href="b.html"', page)
+            version = page.split("style.css?v=", 1)[1].split('"', 1)[0]
+            self.assertRegex(version, r"^[0-9a-f]{10}$")
+            self.assertIn(f"search.js?v={version}", page)
+            self.assertIn(f'../../assets/reader.js?v={version}', page)
+            self.assertTrue((out / "assets" / "reader.js").is_file())
+            self.assertIn('aria-label="Breadcrumb"', page)
             self.assertIn('href="../scripts/x.py.html"', page)
-            self.assertTrue((out / "tools" / "index.html").is_file())
+            self.assertTrue(
+                (out / "offensive" / "tools" / "index.html").is_file()
+            )
             index = (out / "index.html").read_text(encoding="utf-8")
             self.assertIn('id="q"', index)
-            self.assertIn("tools/index.html", index)
-            self.assertIn("<title>brain</title>", index)
+            self.assertIn("offensive/tools/index.html", index)
+            self.assertIn(
+                "<title>Workspace · Breach &amp; Bastion</title>", index)
             entries = json.loads(
                 (out / "search-index.json").read_text(encoding="utf-8")
             )
             self.assertEqual(len(entries), 3)
-            self.assertTrue((out / "scripts" / "x.py").is_file())
-            viewer = (out / "scripts" / "x.py.html").read_text(
+            self.assertTrue(
+                (out / "offensive" / "scripts" / "x.py").is_file()
+            )
+            viewer = (out / "offensive" / "scripts" / "x.py.html").read_text(
                 encoding="utf-8"
             )
             self.assertIn("Download raw file", viewer)
             self.assertIn('<body class="viewer"', viewer)
             self.assertIn('class="line"', viewer)
-            self.assertIn("print(&#x27;x&#x27;)", viewer)
-            self.assertIn("print(&#x27;y&#x27;)", viewer)
-            self.assertIn('</span><span class="line">', viewer)
-            css = (out / "assets" / "style.css").read_text(encoding="utf-8")
-            self.assertIn("white-space:pre-wrap", css)
-            self.assertIn("body.viewer .wrap{max-width:1400px", css)
-            self.assertIn("body.viewer .prose{max-width:none", css)
-            self.assertNotIn("overflow:auto", css)
+            block = viewer.split('<pre tabindex="0"><code>', 1)[
+                1].split("</code>", 1)[0]
+            self.assertEqual(html.unescape(
+                re.sub("<[^>]+>", "", block)), "print('x')\nprint('y')\n")
+            self.assertTrue((out / "assets" / "style.css").is_file())
+            self.assertIn('id="theme"', viewer)
+            script = (out / "assets" / "search.js").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn(f"search-index.json?v={version}", script)
+            self.assertNotIn("__VERSION__", script)
+
+    def test_asset_version_changes_with_search_content(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "repo"
+            out = Path(temp) / "site"
+            (root / "offensive" / "tools").mkdir(parents=True)
+            note = root / "offensive" / "tools" / "a.md"
+            note.write_text("# A\n\nFirst.\n", encoding="utf-8")
+
+            def version():
+                page = (out / "offensive" / "tools" / "a.html").read_text(
+                    encoding="utf-8"
+                )
+                return page.split("style.css?v=", 1)[1].split('"', 1)[0]
+
+            export_site(root, out)
+            first = version()
+            note.write_text("# A\n\nSecond.\n", encoding="utf-8")
+            export_site(root, out)
+            self.assertNotEqual(version(), first)
+            script = (out / "assets" / "search.js").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn(f"search-index.json?v={version()}", script)
 
     def test_heading_anchors_code_labels_and_list_wrapping(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "repo"
             out = Path(temp) / "site"
-            (root / "tools").mkdir(parents=True)
-            (root / "tools" / "a.md").write_text(
+            (root / "offensive" / "tools").mkdir(parents=True)
+            (root / "offensive" / "tools" / "a.md").write_text(
                 "# A\n\n<!-- hidden -->\n\n"
                 "- first line\n  second line\n\n"
                 "## Map it\n\n```bash\necho hi\n```\n",
@@ -93,10 +202,13 @@ class ExportTests(unittest.TestCase):
 
             export_site(root, out)
 
-            page = (out / "tools" / "a.html").read_text(encoding="utf-8")
+            page = (out / "offensive" / "tools" / "a.html").read_text(
+                encoding="utf-8"
+            )
             self.assertIn('id="map-it"', page)
             self.assertIn('class="code-lang">bash', page)
-            self.assertNotIn("hidden", page)
+            self.assertNotIn("<!-- hidden -->", page)
+            self.assertNotIn("<p>hidden</p>", page)
             self.assertIn("<li>first line second line</li>", page)
 
 
@@ -105,11 +217,11 @@ class ExportCommandTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "repo"
             out = Path(temp) / "site"
-            (root / "tools").mkdir(parents=True)
-            (root / "tools" / "a.md").write_text(
+            (root / "offensive" / "tools").mkdir(parents=True)
+            (root / "offensive" / "tools" / "a.md").write_text(
                 "# A\n\nSee [B](b.md).\n", encoding="utf-8"
             )
-            (root / "tools" / "b.md").write_text(
+            (root / "offensive" / "tools" / "b.md").write_text(
                 "# B\n", encoding="utf-8"
             )
             (root / "README.md").write_text(
@@ -147,7 +259,9 @@ class WriteupTests(unittest.TestCase):
     def test_scaffold_and_lint(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            note = root / "defense" / "techniques" / "input-boundaries.md"
+            note = (
+                root / "defensive" / "techniques" / "input-boundaries.md"
+            )
             note.parent.mkdir(parents=True)
             note.write_text("# Input boundaries\n", encoding="utf-8")
             (note.parent / "web-access-control.md").write_text(
@@ -216,13 +330,15 @@ class CommandTests(CommandTestCase):
         payload = json.loads(self.invoke("path", "oscp", "--json"))
         self.assertTrue(payload["found"])
         misspelled = self.invoke("--color=never", "path", "oscpp", expected=1)
-        self.assertIn("quizá", misspelled)
+        self.assertIn("Did you mean", misspelled)
 
     def test_lint_all_and_single_file(self):
         report = json.loads(self.invoke("lint", "--all", "--json"))
         self.assertTrue(report["ok"])
         self.assertEqual(report["errors"], 0)
-        self.invoke("--color=never", "lint", "writeups/TRY/Hard/Ra.md")
+        self.invoke(
+            "--color=never", "lint", "offensive/writeups/TRY/Hard/Ra.md"
+        )
         self.invoke("lint", "missing.md", expected=2)
 
     def test_completion_includes_path_and_lint(self):

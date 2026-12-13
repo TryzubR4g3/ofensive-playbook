@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import section_path
 from .catalog import load_notes, normalize
 from .markdown import relative_links
 
@@ -29,6 +30,7 @@ class CoverageRow:
     control: str | None
     score: int
     status: str
+    controls: tuple[str, ...] = ()
 
     def metadata(self) -> dict:
         """Return a JSON-ready coverage row."""
@@ -36,6 +38,7 @@ class CoverageRow:
             "family": self.family,
             "notes": self.notes,
             "control": self.control,
+            "controls": list(self.controls),
             "score": self.score,
             "status": self.status,
         }
@@ -50,7 +53,7 @@ def collect_families(root: Path) -> list[Family]:
     """Build one family per exploit or technique subdirectory."""
     families: list[Family] = []
     for base in BASES:
-        directory = root / base
+        directory = section_path(root, base)
         if not directory.is_dir():
             continue
         for folder in sorted(directory.iterdir()):
@@ -67,7 +70,9 @@ def collect_families(root: Path) -> list[Family]:
                 for _, link in relative_links(text):
                     try:
                         target = (path.parent / link).resolve()
-                        target.relative_to((root / "defense").resolve())
+                        target.relative_to(
+                            section_path(root, "defense").resolve()
+                        )
                     except (OSError, ValueError):
                         continue
                     if target.is_file():
@@ -77,7 +82,7 @@ def collect_families(root: Path) -> list[Family]:
             tokens = frozenset(normalize(folder.name).split())
             families.append(
                 Family(
-                    f"{base}/{folder.name}",
+                    f"offensive/{base}/{folder.name}",
                     len(files),
                     tokens,
                     frozenset(links),
@@ -89,6 +94,7 @@ def collect_families(root: Path) -> list[Family]:
 
 def build_coverage(families: list[Family], notes) -> list[CoverageRow]:
     """Classify a family as covered, inferred or missing."""
+    notes = tuple(notes)
     note_tokens = {
         note.id: set(
             normalize(
@@ -120,8 +126,9 @@ def build_coverage(families: list[Family], notes) -> list[CoverageRow]:
                     family.name,
                     family.notes,
                     direct[0],
-                    max(best_score, 1),
+                    scores[direct[0]],
                     "covered",
+                    tuple(direct),
                 )
             )
         elif best_score:

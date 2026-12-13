@@ -1,0 +1,3 @@
+# Opt-in inline policy for web servers where both paths are forbidden.
+drop http $EXTERNAL_NET any -> $HOME_NET any (msg:"BB WEB Block root environment configuration request"; flow:established,to_server; http.uri; content:"/.env"; startswith; nocase; pcre:"/^\/\.env(?:\?|$)/i"; sid:9901011; rev:1;)
+drop http $EXTERNAL_NET any -> $HOME_NET any (msg:"BB WEB Block Git configuration request"; flow:established,to_server; http.uri; content:"/.git/config"; startswith; nocase; pcre:"/^\/\.git\/config(?:\?|$)/i"; sid:9901012; rev:1;)

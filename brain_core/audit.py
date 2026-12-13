@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from . import section_path
 from .markdown import relative_links
 
 START = "<!-- brain:report -->"
@@ -29,7 +30,7 @@ REPORT_STATUS = re.compile(
 
 def audit_writeups(root: Path, notes) -> dict:
     """Audit report headers and original note links in all writeups."""
-    writeups = root / "writeups"
+    writeups = section_path(root, "writeups")
     note_paths = {root / note.path for note in notes.values()}
     covered = 0
     by_platform = {}
@@ -90,8 +91,9 @@ def audit_writeups(root: Path, notes) -> dict:
                 continue
             target_parts = target.relative_to(root).parts
             if (
-                not target_parts
-                or target_parts[0] not in REUSABLE
+                len(target_parts) < 2
+                or target_parts[0] != "offensive"
+                or target_parts[1] not in REUSABLE
                 or target.suffix not in {".md", ".txt"}
             ):
                 continue

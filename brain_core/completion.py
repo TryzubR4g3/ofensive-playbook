@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from . import SECTIONS
 from .legacy_topics import TOPICS
-from .links import NOTE_SUFFIXES
+from .inventory import section_files
 
 COMMANDS = (
     "search",
@@ -23,6 +24,7 @@ COMMANDS = (
     "cwe",
     "path",
     "export",
+    "serve",
     "new",
     "lint",
     "used-on",
@@ -49,19 +51,13 @@ SHELLS = ("bash", "zsh", "powershell")
 
 def _stems(root: Path) -> list[str]:
     """Collect note stems for completion."""
-    names: set[str] = set()
-    for section in SECTIONS:
-        directory = root / section
-        if not directory.is_dir():
-            continue
-        for path in directory.rglob("*"):
-            if not path.is_file():
-                continue
-            if path.name.casefold() == "readme.md":
-                continue
-            if path.suffix in NOTE_SUFFIXES:
-                names.add(path.stem)
-    return sorted(names)
+    return sorted({
+        path.stem
+        for section in SECTIONS
+        for path in section_files(root, section)
+        if path.name.casefold() != "readme.md"
+        and re.fullmatch(r"[\w.-]+", path.stem)
+    })
 
 
 def _words(root: Path) -> str:
@@ -80,29 +76,48 @@ def script(shell: str, root: Path) -> str:
             f"unsupported shell '{shell}' (choose {', '.join(SHELLS)})"
         )
     words = _words(root)
+    defense = "search show audit check advisory"
+    filters = "--type --tag --limit --json"
     if shell == "bash":
         return f"""# Add to ~/.bashrc:  eval "$(brain completion bash)"
 _brain_complete() {{
-    local cur
+    local cur candidates
     cur="${{COMP_WORDS[COMP_CWORD]}}"
-    COMPREPLY=( $(compgen -W "{words}" -- "$cur") )
+    candidates="{words}"
+    if [[ ${{COMP_WORDS[1]}} == defense ]]; then
+        if [[ $COMP_CWORD == 2 ]]; then candidates="{defense}"
+        elif [[ ${{COMP_WORDS[2]}} == search ]]; then candidates="{filters}"
+        fi
+    fi
+    COMPREPLY=( $(compgen -W "$candidates" -- "$cur") )
 }}
 complete -F _brain_complete brain
 """
     if shell == "zsh":
         return f"""# Add to ~/.zshrc:  eval "$(brain completion zsh)"
 _brain() {{
-    local -a words
-    words=({words})
-    compadd -- $words
+    local -a candidates
+    candidates=({words})
+    if [[ $words[2] == defense && $CURRENT == 3 ]]; then
+        candidates=({defense})
+    elif [[ $words[2] == defense && $words[3] == search ]]; then
+        candidates=({filters})
+    fi
+    compadd -- $candidates
 }}
 compdef _brain brain
 """
-    return f"""# Add to $PROFILE:
+    return rf"""# Add to $PROFILE:
 #   brain completion powershell | Out-String | Invoke-Expression
 Register-ArgumentCompleter -Native -CommandName brain -ScriptBlock {{
     param($wordToComplete, $commandAst, $cursorPosition)
-    '{words}'.Split(' ') | Where-Object {{ $_ -like "$wordToComplete*" }} |
+    $candidates = '{words}'
+    if ($commandAst.ToString() -match '^\s*brain\s+defense\s+search\s') {{
+        $candidates = '{filters}'
+    }} elseif ($commandAst.ToString() -match '^\s*brain\s+defense\s+\S*$') {{
+        $candidates = '{defense}'
+    }}
+    $candidates.Split(' ') | Where-Object {{ $_ -like "$wordToComplete*" }} |
         ForEach-Object {{ [System.Management.Automation.CompletionResult]::new(
             $_, $_, 'ParameterValue', $_) }}
 }}

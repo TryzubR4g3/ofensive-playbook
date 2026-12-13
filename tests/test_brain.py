@@ -4,6 +4,9 @@ import json
 import os
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from dataclasses import replace
+from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
@@ -11,6 +14,7 @@ from brain_core import ROOT
 from brain_core.advisories import format_advisory, get_advisory
 from brain_core.audit import audit_writeups
 from brain_core.catalog import check_notes, load_notes, normalize, rank_notes
+from brain_core.cli import main
 from brain_core.markdown import relative_links
 from tests.support import CommandTestCase
 
@@ -57,10 +61,14 @@ class CatalogTests(unittest.TestCase):
         audit = audit_writeups(ROOT, self.notes)
         self.assertEqual(audit["errors"], [])
         self.assertEqual(audit["missing_reports"], [])
-        writeups = list((ROOT / "writeups").rglob("*.md"))
+        writeups = list((ROOT / "offensive" / "writeups").rglob("*.md"))
         self.assertEqual(audit["reports"], len(writeups))
         portswigger_count = len(
-            list((ROOT / "writeups" / "PortSwigger").rglob("*.md"))
+            list(
+                (ROOT / "offensive" / "writeups" / "PortSwigger").rglob(
+                    "*.md"
+                )
+            )
         )
         self.assertEqual(
             audit["by_platform"]["PortSwigger"],
@@ -74,11 +82,24 @@ class CatalogTests(unittest.TestCase):
         }
         self.assertEqual(set(audit["limited_sources"]), expected_limited)
 
+    def test_identifiers_must_appear_together_and_exact_titles_win(self):
+        source = self.notes["spectral"]
+        note = replace(
+            source, id="review", title="Release review",
+            tags=("CWE-915", "API3:2023"),
+            body="Tracks CVE-2020-1234 and CVE-2021-5678.",
+        )
+        for absent in ("CWE-2023", "CVE-2021-1234", "API3:2021"):
+            self.assertEqual(rank_notes([note], absent), [])
+        self.assertEqual(rank_notes([note], "cve-2020-1234 review"), [note])
+        alias = replace(note, id="a", title="Checklist", tags=(note.title,))
+        self.assertEqual(rank_notes([alias, note], "RELEASE review")[0], note)
+
     def test_duplicate_ids_fail_validation(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             for folder in ("tools", "techniques"):
-                directory = root / "defense" / folder
+                directory = root / "defensive" / folder
                 directory.mkdir(parents=True)
                 (directory / "same-id.md").write_text(
                     "# Example\n\n<!-- tags: example -->\n\nOverview.\n",
@@ -189,6 +210,53 @@ class AdvisoryTests(unittest.TestCase):
 
 
 class CommandTests(CommandTestCase):
+    def test_defense_exact_tag_is_combined_with_type(self):
+        rows = json.loads(self.invoke(
+            "defense", "search", "--tag", "cwe-915", "--type", "technique",
+            "--json",
+        ))
+        self.assertEqual([row["id"] for row in rows], ["api-mass-assignment"])
+        self.invoke("defense", "search", "--tag", "CWE-91", expected=1)
+
+    def test_help_handles_commands_and_subcommands_without_running_them(self):
+        for path in (["stats"], ["defense", "search"], ["scripts", "check"]):
+            with self.subTest(path=path):
+                self.assertEqual(
+                    self.invoke("help", *path), self.invoke(*path, "--help")
+                )
+        self.invoke("help", "open", "README.md", expected=2)
+
+    def test_stats_json_and_invalid_arguments(self):
+        report = json.loads(self.invoke("--color=always", "stats", "--json"))
+        self.assertIn("docs", report["sections"])
+        self.assertEqual(report["files"], sum(report["sections"].values()))
+        self.assertGreater(report["machines"], 0)
+        self.invoke("stats", "--unknown", expected=2)
+
+    def test_unknown_command_writes_only_a_short_diagnostic_to_stderr(self):
+        output, error = StringIO(), StringIO()
+        with redirect_stdout(output), redirect_stderr(error):
+            status = main(["--color=never", "sttas", "--help"])
+        self.assertEqual(status, 2)
+        self.assertEqual(output.getvalue(), "")
+        self.assertIn("Did you mean: stats?", error.getvalue())
+        self.assertLessEqual(len(error.getvalue().splitlines()), 3)
+
+    def test_defense_shortlist_reports_total_and_honors_type_in_hints(self):
+        text = self.invoke("defense", "search", "api", "--limit", "1")
+        self.assertRegex(text, r"1 of \d+ matches")
+        self.assertIn("brain defense show ", text)
+        miss = self.invoke(
+            "defense", "search", "api-mass-assigment", "--type", "tool",
+            expected=1,
+        )
+        self.assertNotIn("brain defense show api-mass-assignment", miss)
+
+    def test_defense_filters_can_separate_query_terms(self):
+        prefix = ("defense", "search", "--json")
+        expected = self.invoke(*prefix, "api", "review", "--type", "playbook")
+        actual = self.invoke(*prefix, "api", "--type", "playbook", "review")
+        self.assertEqual(json.loads(actual), json.loads(expected))
 
     def test_search_show_and_exit_codes(self):
         results = json.loads(
@@ -223,7 +291,7 @@ class CommandTests(CommandTestCase):
         self.assertIn("writeups", stats)
         self.assertIn("scripts", stats)
 
-    def test_purple_search_covers_offensive_and_defensive_sections(self):
+    def test_unified_search_covers_offensive_and_defensive_sections(self):
         offensive = self.invoke("--color=never", "search", "kerberos")
         self.assertIn("tools", offensive)
         defensive = self.invoke(
@@ -281,7 +349,9 @@ class CommandTests(CommandTestCase):
         )
         self.assertTrue(payload["files"])
         self.assertTrue(
-            payload["files"][0]["path"].endswith("tools/recon/nmap.md")
+            payload["files"][0]["path"].endswith(
+                "offensive/tools/recon/nmap.md"
+            )
         )
 
     def test_legacy_help_and_multiword_lookup(self):
@@ -293,8 +363,8 @@ class CommandTests(CommandTestCase):
         )
         normalized = output.replace("\\", "/")
         self.assertIn("Ambiguous", normalized)
-        self.assertIn("tools/ad/bloodhound.md", normalized)
-        self.assertIn("tools/recon/bloodhound.md", normalized)
+        self.assertIn("offensive/tools/ad/bloodhound.md", normalized)
+        self.assertIn("offensive/tools/recon/bloodhound.md", normalized)
         self.assertIn("use: brain open", normalized)
         inline = self.invoke(
             "--color=never",
@@ -311,12 +381,12 @@ class CommandTests(CommandTestCase):
     def test_ambiguous_lookup_reports_every_match(self):
         cases = {
             "bloodhound": {
-                "tools/ad/bloodhound.md",
-                "tools/recon/bloodhound.md",
+                "offensive/tools/ad/bloodhound.md",
+                "offensive/tools/recon/bloodhound.md",
             },
             "evil-winrm": {
-                "tools/exploitation/evil-winrm.md",
-                "tools/windows/evil-winrm.md",
+                "offensive/tools/exploitation/evil-winrm.md",
+                "offensive/tools/windows/evil-winrm.md",
             },
         }
         for name, expected in cases.items():
@@ -388,7 +458,7 @@ class CommandTests(CommandTestCase):
         self.assertFalse(payload["ambiguous"])
         self.assertEqual(
             [match["path"] for match in payload["matches"]],
-            ["tools/recon/nmap.md"],
+            ["offensive/tools/recon/nmap.md"],
         )
 
     def test_search_shows_section_badges_and_scopes(self):

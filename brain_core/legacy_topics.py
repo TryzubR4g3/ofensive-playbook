@@ -1,11 +1,11 @@
 """Curated topic definitions used by the legacy commands."""
 
 # Each topic resolves to a union of:
-#   tools        = exact tool stems in tools/
+#   tools        = exact tool stems in offensive/tools/
 #   exploits     = substrings that must appear in exploit filenames
 #   payloads     = substrings that must appear in payload filenames
-#   all_exploits = include every file in exploits/
-#   all_payloads = include every file in payloads/
+#   all_exploits = include every file in offensive/exploits/
+#   all_payloads = include every file in offensive/payloads/
 TOPICS: dict[str, dict] = {
     "recon": {
         "desc": "Port scan, banner grab, directory brute, service banners",

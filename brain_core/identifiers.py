@@ -5,6 +5,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from . import SECTIONS, section_path
+from .inventory import read_text, section_files
+
 CVE = re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE)
 CWE = re.compile(r"CWE-\d+", re.IGNORECASE)
 IDS = re.compile(r"<!--\s*ids:\s*([^>]*?)\s*-->", re.IGNORECASE)
@@ -13,40 +16,37 @@ H1 = re.compile(r"^#\s+\S")
 
 def collect(root: Path, identifier: str) -> list[dict]:
     """Return every line that mentions one identifier."""
-    from .legacy import iter_all, read_text, relpath
-
     wanted = identifier.upper()
     boundary = re.compile(
         rf"(?<![A-Z0-9-]){re.escape(wanted)}(?![0-9])"
     )
     matches = []
-    for section, path in iter_all():
-        if path.suffix not in {".md", ".txt"}:
-            continue
-        try:
-            lines = read_text(path).splitlines()
-        except OSError:
-            continue
-        for number, line in enumerate(lines, 1):
-            if IDS.search(line):
+    for section in SECTIONS:
+        for path in section_files(root, section):
+            try:
+                lines = read_text(path).splitlines()
+            except OSError:
                 continue
-            if boundary.search(line.upper()):
-                matches.append(
-                    {
-                        "identifier": wanted,
-                        "section": section,
-                        "path": relpath(path).replace("\\", "/"),
-                        "line": number,
-                        "text": line.strip(),
-                    }
-                )
+            for number, line in enumerate(lines, 1):
+                if IDS.search(line):
+                    continue
+                if boundary.search(line.upper()):
+                    matches.append(
+                        {
+                            "identifier": wanted,
+                            "section": section,
+                            "path": path.relative_to(root).as_posix(),
+                            "line": number,
+                            "text": line.strip(),
+                        }
+                    )
     return matches
 
 
 def add_ids(root: Path) -> list[str]:
     """Add an `ids:` comment to exploit notes that cite identifiers."""
     changed = []
-    directory = root / "exploits"
+    directory = section_path(root, "exploits")
     if not directory.is_dir():
         return changed
     for path in sorted(directory.rglob("*.md")):

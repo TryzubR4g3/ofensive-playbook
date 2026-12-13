@@ -1,7 +1,16 @@
 # File Format Conventions
 
 Follow the repository workflow and use this document for file formats. Write
-repository prose in English and keep original writeup evidence intact. Use [Ra](writeups/TRY/Hard/Ra.md) as the presentation reference.
+repository prose in English and keep original writeup evidence intact. Use [Ra](offensive/writeups/TRY/Hard/Ra.md) as the presentation reference.
+
+## Application code
+
+Follow PEP 8 for Python. Keep command parsing, filesystem access, Markdown
+rendering and browser interactions in modules with clear responsibilities.
+Use descriptive names and document public interfaces in English. Explain
+non-obvious decisions beside the code, particularly where rendering must
+preserve the original text. Run style checks on changed Python files and
+exercise the affected behavior through its normal entry point.
 
 ## Writeup report blocks
 
@@ -34,7 +43,7 @@ State the case context and the controls under review.
 
 ## Defensive references
 
-- [Relevant catalog note](../../../defense/techniques/example.md)
+- [Relevant catalog note](../../../defensive/techniques/example.md)
 
 <!-- /brain:report -->
 
@@ -45,7 +54,7 @@ Resolve the link relative to the writeup's directory. Include at least one
 existing note from the defensive catalog. Keep the lab sequence and all
 substantive details visible. When copyediting is requested, correct the
 English in the existing prose and keep code, output and quotations verbatim.
-Link the relevant offensive analysis under `techniques/` from the visible lab
+Link the relevant offensive analysis under `offensive/techniques/` from the visible lab
 record. Explain what the evidence revealed, why it mattered, and what outcome
 the case reached.
 
@@ -57,7 +66,7 @@ Create a new case from the repository root so the report block starts valid:
 python brain.py new writeup TRY/Medium/NewBox --platform TryHackMe --difficulty Medium
 ```
 
-The command writes `writeups/TRY/Medium/NewBox.md` with the H1, the report
+The command writes `offensive/writeups/TRY/Medium/NewBox.md` with the H1, the report
 block, the required sections and one existing defensive reference. Network labs
 use the Ra-style layout: metadata, attack-chain overview, table of contents and
 numbered reconnaissance, enumeration, access, escalation, objective, takeaways
@@ -70,7 +79,7 @@ with the lab record.
 Validate the result with:
 
 ```bash
-python brain.py lint writeups/TRY/Medium/NewBox.md
+python brain.py lint offensive/writeups/TRY/Medium/NewBox.md
 python brain.py lint --all
 ```
 
@@ -124,8 +133,8 @@ from a writeup or from a related note.
 
 ## Defensive catalog notes
 
-Place each note in `defense/techniques/`, `defense/tools/` or
-`defense/playbooks/`. Use a globally unique kebab-case filename so the
+Place each note in `defensive/techniques/`, `defensive/tools/` or
+`defensive/playbooks/`. Use a globally unique kebab-case filename so the
 CLI can resolve the same ID through `defense show`. Start with a single H1,
 a comma-separated `<!-- tags: ... -->` comment and a summary paragraph.
 Separate the three with blank lines.
@@ -144,7 +153,7 @@ See the [maintenance guide](docs/defense-cli-plan.md) for audit and testing exam
 
 The following sections cover the top-level reference directories.
 
-## 1 — Tool Notes (`tools/`)
+## 1 — Tool Notes (`offensive/tools/`)
 
 ### Structure (strict order)
 
@@ -171,8 +180,8 @@ Used on: **Machine1**, **Machine2**
 ...
 
 ## Related
-- [exploit-name.md](../../exploits/path/exploit-name.md) — one-line context
-- [technique-name.md](../../techniques/path/name.md) — one-line context
+- [exploit-name.md](../../offensive/exploits/path/exploit-name.md) — one-line context
+- [technique-name.md](../../offensive/techniques/path/name.md) — one-line context
 ````
 
 ### Rules
@@ -227,7 +236,7 @@ Link to those notes with a one-line description of the relationship.
 
 ---
 
-## 2 — Exploit Notes (`exploits/`)
+## 2 — Exploit Notes (`offensive/exploits/`)
 
 ### Structure (strict order)
 
@@ -268,8 +277,8 @@ Used on: **Machine1**, **Machine2**
 <One short paragraph — optional but encouraged.>
 
 ## Related
-- [tool.md](../../tools/path/tool.md)
-- [technique.md](../../techniques/path/technique.md)
+- [tool.md](../../offensive/tools/path/tool.md)
+- [technique.md](../../offensive/techniques/path/technique.md)
 - [other-exploit.md](../path/other-exploit.md) — when to chain
 ````
 
@@ -281,15 +290,15 @@ Used on: **Machine1**, **Machine2**
 - `## How to Recognize It` is what makes an exploit findable during recon —
   include every signal you'd see before you knew the vuln existed (nmap output,
   HTTP titles, response patterns, error strings)
-- Do not duplicate commands already in a `tools/` note — link to it instead
+- Do not duplicate commands already in a `offensive/tools/` note — link to it instead
 - Step headers are numbered and goal-named: `### 3. Obtain a shell as www-data`
 
 ---
 
-## 3 — Technique Notes (`techniques/`)
+## 3 — Technique Notes (`offensive/techniques/`)
 
 Techniques are **theory and methodology** — not command references.
-Commands live in `tools/`. A technique file answers "what is this and when do I use it";
+Commands live in `offensive/tools/`. A technique file answers "what is this and when do I use it";
 a tool file answers "what exact flag did I use".
 
 ### Structure (strict order)
@@ -315,14 +324,14 @@ Used on: **Machine** ← only if learned/applied on a specific machine; omit for
 
 ## Payload / Steps
 <Minimal representative payload or flow. Not a full command reference —
-link to tools/ for that. One or two code blocks maximum.>
+link to offensive/tools/ for that. One or two code blocks maximum.>
 
 ```sql
 -- representative payload only
 SELECT * FROM users WHERE id=1 UNION SELECT null,username,password FROM users--
 ```
 
-See [sqlmap.md](../../tools/web/sqlmap.md) for the full command reference.
+See [sqlmap.md](../../offensive/tools/web/sqlmap.md) for the full command reference.
 
 ## Variants
 | Variant | When | Notes |
@@ -334,8 +343,8 @@ See [sqlmap.md](../../tools/web/sqlmap.md) for the full command reference.
 <Mitigation — short, one paragraph.>
 
 ## Related
-- [tool.md](../../tools/path/tool.md) — tool used to exploit this
-- [exploit.md](../../exploits/path/exploit.md) — real instance of this technique
+- [tool.md](../../offensive/tools/path/tool.md) — tool used to exploit this
+- [exploit.md](../../offensive/exploits/path/exploit.md) — real instance of this technique
 ````
 
 ### Rules
@@ -344,7 +353,7 @@ See [sqlmap.md](../../tools/web/sqlmap.md) for the full command reference.
   Write it as a list of observable signals, not a definition. Bad: "Use when the app
   has SQLi". Good: "Login form returns generic error but responds differently with
   `' AND 1=1--` vs `' AND 1=2--`".
-- No full command references — one minimal representative snippet max, then link to `tools/`
+- No full command references — one minimal representative snippet max, then link to `offensive/tools/`
 - `Used on:` at file level only; no `Used on:` inside `## Steps`
 - `## How to Recognize It` is for exploits, not techniques. Techniques use `## When to Use`.
 

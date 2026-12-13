@@ -1,0 +1,4 @@
+# Web exposure and authentication monitoring. Use behind TLS termination.
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"BB WEB Request for root environment configuration"; flow:established,to_server; http.uri; content:"/.env"; startswith; nocase; pcre:"/^\/\.env(?:\?|$)/i"; sid:9901001; rev:1;)
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"BB WEB Request for Git configuration"; flow:established,to_server; http.uri; content:"/.git/config"; startswith; nocase; pcre:"/^\/\.git\/config(?:\?|$)/i"; sid:9901002; rev:1;)
+alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"BB WEB Repeated login submissions from one source"; flow:established,to_server; http.method; content:"POST"; bsize:4; http.uri; content:"/login"; startswith; pcre:"/^\/login(?:\?|$)/"; threshold:type threshold, track by_src, count 15, seconds 60; sid:9901003; rev:1;)

@@ -6,6 +6,7 @@ import os
 import re
 from pathlib import Path
 
+from . import section_path
 from .audit import END, REPORT_STATUS, SECTIONS, START
 from .markdown import relative_links
 
@@ -195,12 +196,12 @@ def create_writeup(
     if target.endswith(".md"):
         target = target[:-3]
     if not target or ".." in target.split("/"):
-        raise ValueError("writeup path must stay inside writeups/")
+        raise ValueError("writeup path must stay inside offensive/writeups/")
     if status not in {"Documented", "Limited detail"}:
         raise ValueError("status must be Documented or Limited detail")
     if template not in TEMPLATES:
         raise ValueError("template must be auto, lab or web")
-    destination = root / "writeups" / f"{target}.md"
+    destination = section_path(root, "writeups") / f"{target}.md"
     if destination.exists():
         raise FileExistsError(
             f"{destination.relative_to(root).as_posix()} already exists"
@@ -216,7 +217,8 @@ def create_writeup(
         kind = "web" if web else "lab"
     note = "web-access-control.md" if kind == "web" else "input-boundaries.md"
     reference = os.path.relpath(
-        root / "defense" / "techniques" / note, destination.parent
+        section_path(root, "defense") / "techniques" / note,
+        destination.parent,
     ).replace("\\", "/")
     label = (
         "Web authorization and account recovery"
@@ -270,9 +272,13 @@ def lint_text(root: Path, path: Path, text: str) -> list[dict]:
         for number, link in links:
             target = (path.parent / link).resolve()
             try:
-                target.relative_to((root / "defense").resolve())
+                target.relative_to(section_path(root, "defense").resolve())
             except ValueError:
-                add("error", number, f"reference is outside defense/: {link}")
+                add(
+                    "error",
+                    number,
+                    f"reference is outside defensive/: {link}",
+                )
                 continue
             if not target.is_file():
                 add("error", number, f"missing defensive reference: {link}")
@@ -328,7 +334,7 @@ def lint_file(root: Path, path: Path) -> list[dict]:
 def lint_all(root: Path) -> list[dict]:
     """Lint every writeup and add its path."""
     results = []
-    for path in sorted((root / "writeups").rglob("*.md")):
+    for path in sorted(section_path(root, "writeups").rglob("*.md")):
         if not path.is_file():
             continue
         for issue in lint_file(root, path):

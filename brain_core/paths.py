@@ -46,7 +46,7 @@ ROUTES: dict[str, Route] = {
         ),
         (
             Step(
-                "playbooks/recon/infrastructure-discovery.md",
+                "offensive/playbooks/recon/infrastructure-discovery.md",
                 "Map the surface",
                 (
                     "Start with service discovery and a written "
@@ -54,7 +54,7 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "playbooks/enumeration/linux.md",
+                "offensive/playbooks/enumeration/linux.md",
                 "Enumerate the foothold",
                 (
                     "Collect users, services, mounts and writable paths "
@@ -62,7 +62,7 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "playbooks/recon/web-discovery.md",
+                "offensive/playbooks/recon/web-discovery.md",
                 "Review the web surface",
                 (
                     "Cover directories, parameters and default content "
@@ -70,7 +70,8 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "playbooks/post-exploitation/linux-privilege-escalation.md",
+                "offensive/playbooks/post-exploitation/"
+                "linux-privilege-escalation.md",
                 "Escalate locally",
                 (
                     "Work from sudo and SUID through cron, services "
@@ -78,7 +79,7 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "playbooks/network/pivoting-and-tunneling.md",
+                "offensive/playbooks/network/pivoting-and-tunneling.md",
                 "Reach the next network",
                 "Pivot only after the local host is stable and documented.",
             ),
@@ -90,7 +91,7 @@ ROUTES: dict[str, Route] = {
         "Domain enumeration through credential access and path abuse.",
         (
             Step(
-                "playbooks/enumeration/ad-enumeration.md",
+                "offensive/playbooks/enumeration/ad-enumeration.md",
                 "Enumerate the domain",
                 (
                     "Build the user, group, computer and trust picture "
@@ -98,17 +99,17 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "exploits/ad/asreproast.md",
+                "offensive/exploits/ad/asreproast.md",
                 "Request AS-REP hashes",
                 "Target accounts without Kerberos pre-authentication.",
             ),
             Step(
-                "exploits/ad/kerberos-roasting.md",
+                "offensive/exploits/ad/kerberos-roasting.md",
                 "Request service tickets",
                 "Find SPNs and crack the returned TGS-REP hashes offline.",
             ),
             Step(
-                "exploits/ad/ntlm-capture-crack.md",
+                "offensive/exploits/ad/ntlm-capture-crack.md",
                 "Capture and relay NTLM",
                 (
                     "Use coercion and poisoning only where the "
@@ -116,7 +117,7 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "exploits/ad/password-spraying.md",
+                "offensive/exploits/ad/password-spraying.md",
                 "Test credentials carefully",
                 (
                     "Spray with lockout thresholds in mind and record "
@@ -124,7 +125,8 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "playbooks/exploitation/active-directory-exploitation.md",
+                "offensive/playbooks/exploitation/"
+                "active-directory-exploitation.md",
                 "Chain the access",
                 (
                     "Turn the collected credentials into sessions, "
@@ -132,7 +134,7 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "exploits/ad/adidns-poisoning.md",
+                "offensive/exploits/ad/adidns-poisoning.md",
                 "Abuse name resolution",
                 "Escalate from a writable DNS record to credential capture.",
             ),
@@ -147,7 +149,7 @@ ROUTES: dict[str, Route] = {
         ),
         (
             Step(
-                "playbooks/recon/web-discovery.md",
+                "offensive/playbooks/recon/web-discovery.md",
                 "Discover content",
                 (
                     "Map vhosts, directories and parameters before "
@@ -155,7 +157,7 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "techniques/sqli/boolean-based-blind-sqli.md",
+                "offensive/techniques/sqli/boolean-based-blind-sqli.md",
                 "Test injection",
                 (
                     "Use a blind boolean signal when errors and unions "
@@ -163,7 +165,7 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "exploits/web-rce/apache-path-traversal-rce.md",
+                "offensive/exploits/web-rce/apache-path-traversal-rce.md",
                 "Read outside the root",
                 (
                     "Confirm traversal, then locate logs, keys and "
@@ -171,7 +173,7 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "exploits/web-rce/werkzeug-debug-rce.md",
+                "offensive/exploits/web-rce/werkzeug-debug-rce.md",
                 "Turn debug access into code",
                 (
                     "Use the debugger console only when it is exposed "
@@ -179,7 +181,7 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "payloads/webshells/jsp-war-reverse-shell.md",
+                "offensive/payloads/webshells/jsp-war-reverse-shell.md",
                 "Deploy a shell",
                 (
                     "Keep the payload aligned with the application "
@@ -187,7 +189,7 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "defense/techniques/input-boundaries.md",
+                "defensive/techniques/input-boundaries.md",
                 "Review the boundary",
                 (
                     "Close the route by checking the control that "
@@ -205,7 +207,7 @@ ROUTES: dict[str, Route] = {
         ),
         (
             Step(
-                "playbooks/enumeration/smb.md",
+                "offensive/playbooks/enumeration/smb.md",
                 "Enumerate SMB",
                 (
                     "Start with shares, sessions and signing before "
@@ -213,7 +215,7 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "playbooks/enumeration/rid-brute.md",
+                "offensive/playbooks/enumeration/rid-brute.md",
                 "Enumerate users",
                 (
                     "Recover account names when LDAP is closed but RID "
@@ -221,17 +223,17 @@ ROUTES: dict[str, Route] = {
                 ),
             ),
             Step(
-                "exploits/ad/ntlm-capture-crack.md",
+                "offensive/exploits/ad/ntlm-capture-crack.md",
                 "Capture authentication",
                 "Collect NetNTLM responses and crack them offline.",
             ),
             Step(
-                "exploits/ad/password-spraying.md",
+                "offensive/exploits/ad/password-spraying.md",
                 "Reuse passwords",
                 "Spray only inside the lockout policy and log each candidate.",
             ),
             Step(
-                "exploits/ad/shadow-credentials.md",
+                "offensive/exploits/ad/shadow-credentials.md",
                 "Escalate with PKINIT",
                 (
                     "Use shadow credentials when write access to an "

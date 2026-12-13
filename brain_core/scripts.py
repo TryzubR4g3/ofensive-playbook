@@ -1,10 +1,12 @@
-"""Syntax-check the standalone extracts under `scripts/`."""
+"""Syntax-check the standalone extracts under `offensive/scripts/`."""
 
 from __future__ import annotations
 
 import shutil
 import subprocess
 from pathlib import Path
+
+from . import section_path
 
 LANGUAGES = {
     ".py": "python",
@@ -21,7 +23,7 @@ EXTERNAL = {
 }
 
 # Decompiler output kept as evidence, not as an executable Python 3 program.
-SKIPPED = {"scripts/bytecode-analysis/output.py"}
+SKIPPED = {"offensive/scripts/bytecode-analysis/output.py"}
 
 
 def _run(command: list[str]) -> tuple[bool, str]:
@@ -39,7 +41,7 @@ def _run(command: list[str]) -> tuple[bool, str]:
 def check_scripts(root: Path) -> list[dict]:
     """Run the available syntax checker for each extract."""
     results = []
-    directory = root / "scripts"
+    directory = section_path(root, "scripts")
     if not directory.is_dir():
         return results
     for path in sorted(directory.rglob("*")):

@@ -1,8 +1,22 @@
 # Writeup review and CLI maintenance
 
+## Library checks
+
+`brain_core/inventory.py` handles file discovery and decoding.
+`brain_core/library.py` extracts declared metadata and connects citations.
+`brain_core/export.py` builds and verifies the static edition. Rendering
+lives in `web_markdown.py` and `web_pages.py`. Browser behavior and styles
+live under `brain_core/web/`.
+
+Use `python brain.py check --editorial --json` to locate duplicate titles
+and notes without incoming references. Review each finding in context.
+The [product roadmap](product-roadmap.md) lists reader checks. Validate
+[detection rules](../defensive/rules/README.md) independently of the
+catalog. The optional test engines are installed in the Linux CI job.
+
 ## Writeup format
 
-Use [Ra](../writeups/TRY/Hard/Ra.md) as the presentation reference and the
+Use [Ra](../offensive/writeups/TRY/Hard/Ra.md) as the presentation reference and the
 [report block template](../CONVENTIONS.md#writeup-report-blocks) for the
 metadata the CLI validates. Review and format each writeup by hand. Keep
 the original lab record visible below the report block and link reusable
@@ -24,26 +38,26 @@ An earlier link review recorded eight unresolved relative references in Silentiu
 
 | Case topic | Catalog note | Review focus |
 |---|---|---|
-| Mass assignment in cart updates | [API mass assignment](../defense/techniques/api-mass-assignment.md) | Property write permissions, server-owned discounts and persisted totals |
-| Interactive API documentation | [Function authorization](../defense/techniques/api-function-authorization.md) | Server-side permissions for each operation |
-| Undocumented API operation | [API inventory](../defense/techniques/api-inventory.md) | Align routes, methods and versions with the contract |
-| Server-side parameter pollution in account recovery | [Parameter boundaries](../defense/techniques/api-parameter-pollution.md) | Typed serialization, declared cardinality and reset credential delivery |
-| Server-side parameter pollution in a REST URL | [Parameter boundaries](../defense/techniques/api-parameter-pollution.md) and [API inventory](../defense/techniques/api-inventory.md) | Canonical route validation, field permissions across versions and public error schemas |
-| SQL injection in a product category filter | [Input and interpreter boundaries](../defense/techniques/input-boundaries.md) | Parameterized queries and server-side product visibility |
-| SQL injection in the login flow | [SQL injection in login queries](../defense/techniques/sql-login-query.md) | Bound account lookup, credential verification and session issuance |
-| Username enumeration via login response text or timing | [Attack analysis](../techniques/creds/login-response-discrepancies.md) and [defensive controls](../defense/techniques/username-enumeration.md) | Account existence disclosure, exact error text, and timing comparisons |
-| Login throttling and account lockout | [Attack analysis](../techniques/creds/login-throttling-failures.md) and [defensive controls](../defense/techniques/login-throttling.md) | Trusted client identity, counter isolation, and consistent lockout responses |
-| Second-factor bypass after the password step | [Attack analysis](../techniques/creds/2fa-step-bypass.md) and [defensive controls](../defense/techniques/web-access-control.md) | Server-side second-factor state and account binding |
-| Four-digit 2FA code brute force | [Attack analysis](../techniques/creds/2fa-step-bypass.md) and [defensive controls](../defense/techniques/login-throttling.md) | Code entropy, attempt limits and partial-session handling |
-| Password reset token replay with a client-supplied username | [Attack analysis](../techniques/creds/password-reset-flaws.md) and [defensive controls](../defense/techniques/web-access-control.md) | Token-to-account binding, single-use expiry and uniform responses |
-| Password reset poisoning through a forwarding header | [Attack analysis](../techniques/creds/password-reset-flaws.md) and [defensive controls](../defense/techniques/web-access-control.md) | Canonical link host, trusted proxy header handling and token lifetime |
-| Password change brute force | [Attack analysis](../techniques/creds/password-reset-flaws.md) and [defensive controls](../defense/techniques/login-throttling.md) | Current-password check, rate limits and generic failures |
-| Stay-logged-in cookie brute force | [Web authorization and account recovery](../defense/techniques/web-access-control.md) and [credential exposure prevention](../defense/techniques/secret-handling.md) | Opaque server-side session tokens, password-derived cookie risk and rate limits |
-| Offline password cracking through XSS | [Input and interpreter boundaries](../defense/techniques/input-boundaries.md) and [credential exposure prevention](../defense/techniques/secret-handling.md) | Context-aware output encoding, `HttpOnly` cookies and cookie contents |
-| File upload validation | [Upload validation and isolation](../defense/techniques/file-upload.md) | File validation and storage outside executable paths |
-| Excessive agency in LLM tools | [LLM tool authorization](../defense/techniques/llm-tool-authorization.md) | Least-privilege service identities, downstream authorization, and audit correlation |
-| OS command injection through an LLM-connected API | [Input and interpreter boundaries](../defense/techniques/input-boundaries.md) | Structured service calls, process isolation, and downstream evidence |
-| Indirect prompt injection in product reviews | [Indirect prompt injection](../defense/techniques/llm-indirect-prompt-injection.md) | External content provenance and authorization for account mutations |
+| Mass assignment in cart updates | [API mass assignment](../defensive/techniques/api-mass-assignment.md) | Property write permissions, server-owned discounts and persisted totals |
+| Interactive API documentation | [Function authorization](../defensive/techniques/api-function-authorization.md) | Server-side permissions for each operation |
+| Undocumented API operation | [API inventory](../defensive/techniques/api-inventory.md) | Align routes, methods and versions with the contract |
+| Server-side parameter pollution in account recovery | [Parameter boundaries](../defensive/techniques/api-parameter-pollution.md) | Typed serialization, declared cardinality and reset credential delivery |
+| Server-side parameter pollution in a REST URL | [Parameter boundaries](../defensive/techniques/api-parameter-pollution.md) and [API inventory](../defensive/techniques/api-inventory.md) | Canonical route validation, field permissions across versions and public error schemas |
+| SQL injection in a product category filter | [Input and interpreter boundaries](../defensive/techniques/input-boundaries.md) | Parameterized queries and server-side product visibility |
+| SQL injection in the login flow | [SQL injection in login queries](../defensive/techniques/sql-login-query.md) | Bound account lookup, credential verification and session issuance |
+| Username enumeration via login response text or timing | [Attack analysis](../offensive/techniques/creds/login-response-discrepancies.md) and [defensive controls](../defensive/techniques/username-enumeration.md) | Account existence disclosure, exact error text, and timing comparisons |
+| Login throttling and account lockout | [Attack analysis](../offensive/techniques/creds/login-throttling-failures.md) and [defensive controls](../defensive/techniques/login-throttling.md) | Trusted client identity, counter isolation, and consistent lockout responses |
+| Second-factor bypass after the password step | [Attack analysis](../offensive/techniques/creds/2fa-step-bypass.md) and [defensive controls](../defensive/techniques/web-access-control.md) | Server-side second-factor state and account binding |
+| Four-digit 2FA code brute force | [Attack analysis](../offensive/techniques/creds/2fa-step-bypass.md) and [defensive controls](../defensive/techniques/login-throttling.md) | Code entropy, attempt limits and partial-session handling |
+| Password reset token replay with a client-supplied username | [Attack analysis](../offensive/techniques/creds/password-reset-flaws.md) and [defensive controls](../defensive/techniques/web-access-control.md) | Token-to-account binding, single-use expiry and uniform responses |
+| Password reset poisoning through a forwarding header | [Attack analysis](../offensive/techniques/creds/password-reset-flaws.md) and [defensive controls](../defensive/techniques/web-access-control.md) | Canonical link host, trusted proxy header handling and token lifetime |
+| Password change brute force | [Attack analysis](../offensive/techniques/creds/password-reset-flaws.md) and [defensive controls](../defensive/techniques/login-throttling.md) | Current-password check, rate limits and generic failures |
+| Stay-logged-in cookie brute force | [Web authorization and account recovery](../defensive/techniques/web-access-control.md) and [credential exposure prevention](../defensive/techniques/secret-handling.md) | Opaque server-side session tokens, password-derived cookie risk and rate limits |
+| Offline password cracking through XSS | [Input and interpreter boundaries](../defensive/techniques/input-boundaries.md) and [credential exposure prevention](../defensive/techniques/secret-handling.md) | Context-aware output encoding, `HttpOnly` cookies and cookie contents |
+| File upload validation | [Upload validation and isolation](../defensive/techniques/file-upload.md) | File validation and storage outside executable paths |
+| Excessive agency in LLM tools | [LLM tool authorization](../defensive/techniques/llm-tool-authorization.md) | Least-privilege service identities, downstream authorization, and audit correlation |
+| OS command injection through an LLM-connected API | [Input and interpreter boundaries](../defensive/techniques/input-boundaries.md) | Structured service calls, process isolation, and downstream evidence |
+| Indirect prompt injection in product reviews | [Indirect prompt injection](../defensive/techniques/llm-indirect-prompt-injection.md) | External content provenance and authorization for account mutations |
 
 The audit reports source status and coverage for the writeups present in each
 checkout. Each case guides the reader through the evidence and states the
@@ -53,7 +67,7 @@ result directly.
 
 The inventory covers 110 writeups and 1,601 fenced blocks. The 9 December 2026
 extraction pass copied 41 standalone programs into 13 categories under
-[`scripts/`](../scripts/README.md), using the extension of the language that
+[`offensive/scripts/`](../offensive/scripts/README.md), using the extension of the language that
 executes the code. The three newer authentication reports contain request
 captures and commands, so they add no standalone program. Command sequences,
 request captures, decompiler output and source fragments stay in their writeup
@@ -86,14 +100,14 @@ the wrapper.
 | `brain_core/legacy.py`, `brain_core/legacy_topics.py` | Unified search over every section, note and script display, topic scopes and back-references |
 
 The [catalog note format](../CONVENTIONS.md#defensive-catalog-notes) describes
-the inputs to the catalog loader. The audit walks `writeups/` recursively
+the inputs to the catalog loader. The audit walks `offensive/writeups/` recursively
 and groups results by the first directory under that root.
 
-The unified index reads `tools/`, `techniques/`, `exploits/`, `payloads/`,
-`privesc/`, `playbooks/`, `scripts/`, `defense/`, `docs/` and `writeups/`. For
-`scripts/` it indexes Markdown plus the native code extensions and skips the
+The unified index reads `offensive/tools/`, `offensive/techniques/`, `offensive/exploits/`, `offensive/payloads/`,
+`offensive/privesc/`, `offensive/playbooks/`, `offensive/scripts/`, `defensive/`, `docs/` and `offensive/writeups/`. For
+`offensive/scripts/` it indexes Markdown plus the native code extensions and skips the
 category `README.md` files, so counts and search hits refer to code. The writeup
-index walks the whole `writeups/` tree, which covers every platform directory
+index walks the whole `offensive/writeups/` tree, which covers every platform directory
 without maintaining a list of difficulties.
 
 A query is split into whitespace-separated terms and a line matches only when
@@ -102,19 +116,19 @@ match, exact phrase and match density, and each header carries a coloured
 section badge. `--json` returns the same data as structured records. Section
 names before the query scope the search and can be repeated.
 
-Back-references are derived with a single token pass over `writeups/` rather
+Back-references are derived with a single token pass over `offensive/writeups/` rather
 than comparing every note name against every line.
 
 `brain machine` groups the `Used on:` lines with their file, line and heading,
 and adds the writeup whose filename matches the machine. `brain coverage`
-compares each directory under `exploits/` and `techniques/` with the defensive
+compares each directory under `offensive/exploits/` and `offensive/techniques/` with the defensive
 catalog: a direct link marks the family `covered`, shared tags mark it
 `inferred`, and no overlap marks it `missing`. `brain cve` and `brain cwe`
 index identifiers across every section, and `brain scripts check` runs the
 available Python, Bash, Node and PHP syntax checkers. `brain path` prints the
-four curated routes, `brain export` writes `dist/brain` with one page per
-Markdown note and per extracted script, plus a client-side search index. The
-current checkout writes 508 pages and 508 search entries. `brain new` and
+four curated routes. `brain export` writes `dist/brain` with a page per
+Markdown note, script and plain-text document, plus the browser search index.
+`brain serve` previews that export on localhost. `brain new` and
 `brain lint` scaffold and validate writeup report blocks. The linter reports
 report-block and link failures as errors and unlabeled fences or malformed
 `Used on:` lines as warnings, so `brain lint --all` can gate CI while the
@@ -127,6 +141,7 @@ note commands; this table covers the maintenance and audit commands.
 
 | Command | Flags | Tested example |
 |---|---|---|
+| `stats` | `--json` | `python brain.py stats --json` |
 | `check` | `--json` | `python brain.py check --json` |
 | `new writeup` | `--platform`, `--difficulty`, `--status`, `--title`, `--template auto\|lab\|web` | `python brain.py new writeup TRY/Medium/Box --difficulty Medium` |
 | `lint` | `<file>` or `--all`, `--json` | `python brain.py lint --all --json` |
@@ -180,7 +195,7 @@ unlabeled fences and malformed `Used on:` lines as warnings. `brain scripts
 check` runs the available Python, Bash, Node and PHP syntax checkers. The
 launcher smoke confirms that `brain guide` still starts through Bash.
 
-The [Brain CLI workflow](../.github/workflows/brain.yml) runs the same checks
+The [Breach & Bastion CLI workflow](../.github/workflows/brain.yml) runs the same checks
 on Python 3.11, 3.12 and 3.13 for Ubuntu and Windows, with `fail-fast: false`
 so every matrix cell reports, plus a Linux-only `bash brain guide` smoke.
 
@@ -188,8 +203,8 @@ When working on PortSwigger files, compare the local audit with Git's file
 status before reporting completion.
 
 ```bash
-git status --short --untracked-files=all -- writeups/PortSwigger/
-git ls-files -- writeups/PortSwigger/
+git status --short --untracked-files=all -- offensive/writeups/PortSwigger/
+git ls-files -- offensive/writeups/PortSwigger/
 ```
 
 Use `defense audit` to review documented evidence gaps and historical links.

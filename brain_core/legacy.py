@@ -9,7 +9,7 @@ Usage
   brain guide                    Beginner examples and search recipes.
   brain <topic> [keyword]        Search inside a curated topic scope.
                                  `brain enumeration find` -> every `find`
-                                 command in enumeration tools/exploits,
+                                 command in enumeration tools and exploits,
                                  with file:line.
   brain topics                   List every topic and what it covers.
   brain defense --help           Browse defensive techniques,
@@ -93,10 +93,12 @@ import json
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 from typing import Iterable, NamedTuple
 
-from . import ROOT
+from . import ROOT, SECTIONS
+from .inventory import read_text, section_files
 from .aliases import (
     canonical as canonical_alias,
     key as name_key,
@@ -117,19 +119,6 @@ from .terminal import (
     red,
     yellow,
 )
-
-DIRS = {
-    "tools": [ROOT / "tools"],
-    "exploits": [ROOT / "exploits"],
-    "privesc": [ROOT / "privesc"],
-    "playbooks": [ROOT / "playbooks"],
-    "techniques": [ROOT / "techniques"],
-    "payloads": [ROOT / "payloads"],
-    "scripts": [ROOT / "scripts"],
-    "defense": [ROOT / "defense"],
-    "docs": [ROOT / "docs"],
-    "writeups": [ROOT / "writeups"],
-}
 
 SEARCH_PREVIEW_LIMIT = 8
 
@@ -388,53 +377,17 @@ SEARCH_CATEGORY_ALIASES = {
 
 COMMAND_SEARCH_ALIASES = {"commands", "command", "cmd"}
 
-# Standalone extracts keep their native extension, so the scripts category is
-# indexed by suffix instead of only Markdown.
-CODE_SUFFIXES = (".py", ".sh", ".ps1", ".c", ".php", ".js", ".sql", ".asp")
-
-
-# ---- File walkers ----
-
 
 def iter_category(cat: str) -> Iterable[Path]:
-    """Yield files in one section."""
-    for d in DIRS[cat]:
-        if not d.is_dir():
-            continue
-        if cat == "payloads":
-            patterns = ["*.md", "*.txt"]
-        elif cat == "scripts":
-            patterns = ["*.md", *(f"*{suffix}" for suffix in CODE_SUFFIXES)]
-        else:
-            patterns = ["*.md"]
-        seen: set[Path] = set()
-        for pattern in patterns:
-            for p in sorted(d.rglob(pattern)):
-                if p in seen:
-                    continue
-                # Scripts keeps its inventory indexes next to the code.
-                if cat == "scripts" and p.name == "README.md":
-                    continue
-                seen.add(p)
-                yield p
+    """Yield the same documents used by the catalog inventory."""
+    return section_files(ROOT, cat)
 
 
 def iter_all() -> Iterable[tuple[str, Path]]:
     """Yield every section and file."""
-    for cat in (
-        "tools",
-        "techniques",
-        "exploits",
-        "payloads",
-        "privesc",
-        "playbooks",
-        "scripts",
-        "defense",
-        "docs",
-        "writeups",
-    ):
-        for p in iter_category(cat):
-            yield cat, p
+    for cat in SECTIONS:
+        for path in iter_category(cat):
+            yield cat, path
 
 
 def relpath(p: Path) -> str:
@@ -442,46 +395,6 @@ def relpath(p: Path) -> str:
         return str(p.relative_to(ROOT))
     except ValueError:
         return str(p)
-
-
-def read_text(p: Path) -> str:
-    """Read a file with the repository encoding fallbacks."""
-    encodings = ("utf-8", "utf-8-sig", "cp1252", "latin-1")
-    for enc in encodings:
-        try:
-            return _repair_text(p.read_text(encoding=enc))
-        except UnicodeDecodeError:
-            continue
-        except OSError:
-            return ""
-    try:
-        return _repair_text(p.read_text(encoding="utf-8", errors="replace"))
-    except OSError:
-        return ""
-
-
-def _repair_text(text: str) -> str:
-    replacements = {
-        "\u00e2\u20ac\u201d": "\u2014",
-        "\u00e2\u20ac\u201c": "\u2013",
-        "\u00e2\u20ac\u2019": "'",
-        "\u00e2\u20ac\u02dc": "'",
-        "\u00e2\u20ac\u0153": '"',
-        "\u00e2\u20ac\u009d": '"',
-        "\u00e2\u20ac\u00a2": "\u2022",
-        "\u00e2\u20ac\u00a6": "\u2026",
-        "\u00e2\u20ac\u00a6": "\u2026",
-        "\u00e2\u2020\u2019": "\u2192",
-        "\u00e2\u2030\u00a4": "\u2264",
-        "\u00e2\u2030\u00a5": "\u2265",
-        "\u00c2\u00a0": " ",
-        "\u00c2\u00a7": "\u00a7",
-        "\u00c2\u00b7": "\u00b7",
-        "\u00c3\u2014": "\u00d7",
-    }
-    for bad, good in replacements.items():
-        text = text.replace(bad, good)
-    return text
 
 
 class LineHit(NamedTuple):
@@ -725,34 +638,10 @@ def _topic_hits(
 
 
 def cmd_stats(argv: list[str]) -> int:
-    """Print section and topic counts."""
-    from .machines import machine_listing
+    """Keep the legacy dispatcher aligned with the main CLI."""
+    from .cli import stats_command
 
-    counts = {cat: sum(1 for _ in iter_category(cat)) for cat in DIRS}
-    topics_count = len(TOPICS)
-    machines = machine_listing(ROOT)
-    parts = (
-        ("tools", "tools"),
-        ("exploits", "exploits"),
-        ("privesc", "privesc"),
-        ("techniques", "techniques"),
-        ("playbooks", "playbooks"),
-        ("payloads", "payloads"),
-        ("scripts", "scripts"),
-        ("defense", "defensive notes"),
-        ("writeups", "writeups"),
-    )
-    print(
-        " · ".join(
-            f"{SECTION_STYLES[cat](str(counts.get(cat, 0)))} {dim(label)}"
-            for cat, label in parts
-        )
-    )
-    print(
-        f"{bold(str(topics_count))} {dim('topics')} · "
-        f"{bold(str(len(machines)))} {dim('machines tracked')}"
-    )
-    return 0
+    return stats_command(argv)
 
 
 def cmd_topics(_: list[str]) -> int:
@@ -999,7 +888,7 @@ def cmd_list(argv: list[str]) -> int:
     which = argv[0] if argv else "all"
     cats = tuple(CATEGORY_ORDER) if which == "all" else (which,)
     for cat in cats:
-        if cat not in DIRS:
+        if cat not in SECTIONS:
             print(red(f"Unknown category: {cat}"))
             return 2
         files = list(iter_category(cat))
@@ -1238,7 +1127,7 @@ def cmd_search(argv: list[str], code_only: bool = False) -> int:
         if hints:
             print(
                 dim(
-                    "  quizá: "
+                    "  Did you mean: "
                     + " · ".join(f"brain search {hint}" for hint in hints)
                 )
             )
@@ -1427,7 +1316,7 @@ def _resolve_file(
         print(red(f"No {cat[:-1]} matching '{name}'."))
         hints = name_suggestions(name, (p.stem for p in iter_category(cat)))
         if hints:
-            print(dim("  quizá: " + " · ".join(hints)))
+            print(dim("  Did you mean: " + " · ".join(hints)))
     return None
 
 
@@ -1618,11 +1507,14 @@ def cmd_machine(argv: list[str]) -> int:
         if json_out:
             print(json.dumps(rows, indent=2, ensure_ascii=False))
         else:
+            width = max((len(row["machine"]) for row in rows), default=12)
+            print(bold(f"{'Machine':<{width}}  Notes  Mentions  Reports"))
             for row in rows:
-                counts = dim(
-                    f"{row['notes']} notes, {row['writeups']} writeup(s)"
+                print(
+                    cyan(f"{row['machine']:<{width}}")
+                    + f"  {row['notes']:>5}  {row['mentions']:>8}"
+                    + f"  {row['writeups']:>7}"
                 )
-                print(f"  {cyan(row['machine'])}  {counts}")
             print(dim(f"\n{len(rows)} machine(s). Run: brain machine <name>"))
         return 0
 
@@ -1639,12 +1531,12 @@ def cmd_machine(argv: list[str]) -> int:
     if not report["found"]:
         print(red(f"No machine tagged '{name}'."))
         if report["suggestions"]:
-            print(dim("  quizá: " + " · ".join(report["suggestions"])))
+            print(dim("  Did you mean: " + " · ".join(report["suggestions"])))
         return 1
 
     print(
         bold(f"Machine: {report['machine']}")
-        + dim(f"  ({len(report['entries'])} note(s))")
+        + dim(f"  ({len(report['entries'])} mentions)")
     )
     if report["writeups"]:
         print("  writeup: " + blue(", ".join(report["writeups"])))
@@ -1682,6 +1574,8 @@ def cmd_coverage(argv: list[str]) -> int:
         )
         return 0
 
+    print(bold("Defensive references by family"))
+    print(dim("Covered = linked in a note. Inferred = review required."))
     print(f"  {'family':32} {'notes':>5}  {'control':28} status")
     print(dim("  " + "-" * 78))
     colours = {"covered": green, "inferred": yellow, "missing": red}
@@ -1691,6 +1585,8 @@ def cmd_coverage(argv: list[str]) -> int:
             f"  {row.family:32} {row.notes:>5}  {control:28} "
             f"{colours[row.status](row.status)}"
         )
+        for related in row.controls[1:]:
+            print(f"  {' ':39}  {related}")
     counts = {
         status: sum(1 for row in rows if row.status == status)
         for status in ("covered", "inferred", "missing")
@@ -1842,7 +1738,7 @@ def cmd_path(argv: list[str]) -> int:
     if not report["found"]:
         print(red(f"Unknown path '{argv[0]}'."))
         if report["suggestions"]:
-            print(dim("  quizá: " + " · ".join(report["suggestions"])))
+            print(dim("  Did you mean: " + " · ".join(report["suggestions"])))
         print(dim("  available: " + ", ".join(names())))
         return 1
 
@@ -1915,11 +1811,12 @@ def main(argv: list[str]) -> int:
         return 0
     cmd, rest = argv[0], argv[1:]
 
-    if rest and rest[0] in {"--help", "-h"}:
+    key = TOPIC_ALIASES.get(cmd, cmd)
+    if rest and rest[0] in {"--help", "-h"} and (
+        cmd in FIXED_COMMANDS or cmd in CATEGORY_COMMANDS or key in TOPICS
+    ):
         print(__doc__)
         return 0
-
-    key = TOPIC_ALIASES.get(cmd, cmd)
 
     # Category commands (tool, exploit, technique, writeup ...) take
     # priority when followed by a known or partial file name, including
@@ -1969,12 +1866,12 @@ def main(argv: list[str]) -> int:
     if cmd in FIXED_COMMANDS:
         return FIXED_COMMANDS[cmd](rest) or 0
 
-    print(red(f"Unknown command or topic: {cmd}\n"))
-    print(
-        dim(
-            "Try `brain guide` for beginner examples, `brain topics` "
-            "for scopes, or `brain find <keyword>` for broad search.\n"
-        )
-    )
-    print(__doc__)
+    from .completion import COMMANDS
+
+    names = set(COMMANDS).union(FIXED_COMMANDS, CATEGORY_COMMANDS, TOPICS)
+    hints = name_suggestions(cmd, sorted(names | TOPIC_ALIASES.keys()), 1)
+    print(red(f"Unknown command or topic: {cmd}"), file=sys.stderr)
+    if hints:
+        print("Did you mean: " + ", ".join(hints) + "?", file=sys.stderr)
+    print("Run brain --help to list commands.", file=sys.stderr)
     return 2

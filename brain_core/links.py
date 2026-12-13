@@ -2,30 +2,13 @@
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import SECTIONS
+from .inventory import INDEX_NAMES, NOTE_SECTIONS, SKIP_DIRS, section_files
 from .markdown import relative_links
-
-SKIP_DIRS = {".git", ".freebuff", "dist", "node_modules", "__pycache__"}
-NOTE_SECTIONS = tuple(
-    section for section in SECTIONS if section not in {"docs", "writeups"}
-)
-NOTE_SUFFIXES = {
-    ".md",
-    ".txt",
-    ".py",
-    ".sh",
-    ".ps1",
-    ".c",
-    ".php",
-    ".js",
-    ".sql",
-    ".asp",
-}
-INDEX_NAMES = {"readme.md"}
 
 H1 = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
 
@@ -43,11 +26,11 @@ class BrokenLink:
 
 def markdown_files(root: Path):
     """Every Markdown file outside generated or vendor directories."""
-    for path in sorted(root.rglob("*.md")):
-        if any(part in SKIP_DIRS for part in path.parts):
-            continue
-        if path.is_file():
-            yield path
+    for parent, directories, files in os.walk(root):
+        directories[:] = sorted(set(directories) - SKIP_DIRS)
+        for filename in sorted(files):
+            if filename.endswith(".md"):
+                yield Path(parent, filename)
 
 
 def _relative(path: Path, root: Path) -> str:
@@ -72,12 +55,13 @@ def iter_links(root: Path):
 def check_links(root: Path) -> list[BrokenLink]:
     """Return relative links whose target does not exist."""
     broken = []
+    resolved_root = root.resolve()
     for path, line, link in iter_links(root):
         try:
             target = (path.parent / link).resolve()
         except (OSError, ValueError):
             continue
-        if not target.exists():
+        if not target.is_relative_to(resolved_root) or not target.exists():
             broken.append(BrokenLink(_relative(path, root), line, link))
     return broken
 
@@ -88,17 +72,9 @@ def note_files(root: Path, section: str | None = None):
     for name in sections:
         if name not in NOTE_SECTIONS:
             continue
-        directory = root / name
-        if not directory.is_dir():
-            continue
-        for path in sorted(directory.rglob("*")):
-            if not path.is_file() or path.suffix not in NOTE_SUFFIXES:
-                continue
-            if path.name.casefold() in INDEX_NAMES:
-                continue
-            if any(part in SKIP_DIRS for part in path.parts):
-                continue
-            yield name, path
+        for path in section_files(root, name):
+            if path.name.casefold() not in INDEX_NAMES:
+                yield name, path
 
 
 def _title(path: Path) -> str:
@@ -116,10 +92,12 @@ def _title(path: Path) -> str:
 def inbound_references(root: Path) -> dict[Path, list[tuple[str, int]]]:
     """Map every linked file to the Markdown files that reference it.
 
-    Section indexes such as ``scripts/README.md`` are catalogs, not evidence
-    that a note is reachable in context, so they do not count as inbound links.
+    Section indexes such as ``offensive/scripts/README.md`` are catalogs,
+    not evidence that a note is reachable in context, so they do not count
+    as inbound links.
     """
     inbound: dict[Path, list[tuple[str, int]]] = {}
+    resolved_root = root.resolve()
     for path, line, link in iter_links(root):
         if path.name.casefold() in INDEX_NAMES:
             continue
@@ -127,7 +105,11 @@ def inbound_references(root: Path) -> dict[Path, list[tuple[str, int]]]:
             target = (path.parent / link).resolve()
         except (OSError, ValueError):
             continue
-        if not target.is_file() or target == path.resolve():
+        if (
+            not target.is_relative_to(resolved_root)
+            or not target.is_file()
+            or target == path.resolve()
+        ):
             continue
         inbound.setdefault(target, []).append((_relative(path, root), line))
     return inbound
@@ -156,3 +138,17 @@ def orphan_counts(orphans: list[dict]) -> dict[str, int]:
     for note in orphans:
         counts[note["section"]] = counts.get(note["section"], 0) + 1
     return counts
+
+
+def editorial_review(root: Path) -> dict:
+    """List review candidates without treating them as broken documents."""
+    by_title: dict[str, list[str]] = {}
+    for _, path in note_files(root):
+        title = _title(path).casefold()
+        by_title.setdefault(title, []).append(_relative(path, root))
+    return {
+        "unlinked_notes": orphan_notes(root),
+        "repeated_titles": {
+            title: paths for title, paths in by_title.items() if len(paths) > 1
+        },
+    }

@@ -7,6 +7,7 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import section_path
 from .markdown import relative_links
 
 NOTE_TYPES = {
@@ -16,6 +17,11 @@ NOTE_TYPES = {
 }
 TAGS = re.compile(r"<!-- tags: (.+) -->")
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+# Spaces also accept the folded form used by existing ranking callers.
+IDENTIFIER = re.compile(
+    r"\b(?:cwe[- ]\d+|cve[- ]\d{4}[- ]\d{4,}|api\d+[: -]\d{4})\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -44,7 +50,7 @@ def load_notes(root: Path) -> dict[str, Note]:
     """Load and validate every curated defensive note."""
     notes = {}
     for kind, folder in NOTE_TYPES.items():
-        directory = root / "defense" / folder
+        directory = section_path(root, "defense") / folder
         for path in sorted(directory.glob("*.md")):
             if not path.is_file() or path.resolve().parent != directory:
                 continue
@@ -83,34 +89,62 @@ def normalize(text: str) -> str:
 
 
 def rank_notes(notes, query: str, kind: str | None = None) -> list[Note]:
-    """Rank notes that contain every query term."""
+    """Return all matching notes, preferring exact IDs, titles and tags."""
+    candidates = [note for note in notes if not kind or note.type == kind]
+    query = normalize(query)
+    if not query:
+        return sorted(candidates, key=lambda note: note.id)
     terms = set(query.split())
+    identifiers = set(IDENTIFIER.findall(query))
     ranked = []
-    for note in notes:
-        if kind and note.type != kind:
-            continue
+    for note in candidates:
         title = normalize(note.title)
         slug = normalize(note.id)
         aliases = {normalize(tag) for tag in note.tags}
         titles = set((title + " " + slug).split())
         tags = set(" ".join(aliases).split())
-        content = set(
-            normalize(note.body.partition("\n## References")[0]).split()
-        )
+        body = note.body.partition("\n## References")[0]
+        content = set(normalize(body).split())
         if not terms <= titles | tags | content:
             continue
+        if identifiers:
+            # Inspect each original field before punctuation folding can
+            # join parts of unrelated identifiers or adjoining lines.
+            found = {
+                normalize(match)
+                for field in (note.title, note.id, *note.tags, body)
+                for match in IDENTIFIER.findall(field)
+            }
+            if not identifiers <= found:
+                continue
         score = (
             6 * len(terms & titles)
             + 4 * len(terms & tags)
             + len(terms & content)
         )
-        if query in (title, slug):
-            score += 16
-        elif query and query in aliases:
-            score += 8
-        ranked.append((score, note))
-    ranked.sort(key=lambda hit: (-hit[0], hit[1].id))
-    return [note for _, note in ranked]
+        # Match quality precedes token frequency, even for long queries.
+        priority = 2
+        if query in (slug, title):
+            priority = 0
+        elif query in aliases:
+            priority = 1
+        ranked.append((priority, -score, note.id, note))
+    ranked.sort(key=lambda hit: hit[:3])
+    return [hit[3] for hit in ranked]
+
+
+def match_reason(note: Note, query: str) -> str:
+    """Explain the highest-priority field in a ranked catalog result."""
+    query = normalize(query)
+    if not query:
+        return "Catalog listing"
+    if query in (normalize(note.id), normalize(note.title)):
+        return "Exact title or ID"
+    if query in {normalize(tag) for tag in note.tags}:
+        return "Exact tag"
+    if IDENTIFIER.search(query):
+        return "Complete identifier"
+    return "Matching terms in title, tags or text"
 
 
 def check_notes(root: Path, notes) -> list[str]:

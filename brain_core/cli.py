@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
+import textwrap
 from pathlib import Path
 
 from . import ROOT
-from .terminal import configure_color
+from .terminal import bold, configure_color, cyan, dim, green, red
 
 HELP = """Usage: brain [--color=auto|always|never] <command> [args]
 
+Find and read notes
   search <terms>            Search every note, command, payload,
                             script and writeup
                             (every word on the same line)
@@ -25,9 +28,11 @@ HELP = """Usage: brain [--color=auto|always|never] <command> [args]
                             Read a note; JSON lists every matching path
   <topic> [keyword]         Search one phase scope (recon, privesc, web, ...)
   topics                    List every topic scope
-  stats                     Count the notes in every section
-  check [--json]            Validate links, catalog notes and reports
-  completion <shell>        Print completion for bash, zsh or powershell
+  list <section|all>        List the files in a section
+  open <path>               Print or open a note with $EDITOR
+  guide                     Show worked examples for both halves
+
+Explore the repository
   orphans [--json] [--section X]
                             Notes that no Markdown file links to
   machine <name> [--json]   Notes, writeup and scripts used on one machine
@@ -38,26 +43,31 @@ HELP = """Usage: brain [--color=auto|always|never] <command> [args]
   cve <CVE-ID> [--json]     Every note and writeup that cites a CVE
   cwe <CWE-ID> [--json]     Every note that cites a CWE
   code <language> <terms>   Search extracted scripts by language
+  used-on <machine>         Notes tagged with one machine
+  backrefs <note>           Writeups that link to a note
+
+Repository maintenance
+  stats [--json]            Count files by section, topics and machines
+  check [--json]            Validate links, catalog notes and reports
+  completion <shell>        Print completion for bash, zsh or PowerShell
   scripts check [--json]    Syntax-check the extracted scripts
   export [--out DIR]        Build the HTML edition; --clean removes old
                             output and --check verifies generated links
+  serve [--out DIR] [--port N]
+                            Preview an exported workspace on localhost
   new writeup <path>        Scaffold a Ra-style lab or web writeup
   lint <file|--all> [--json]
                             Validate report blocks, fences, links and Used on
-  used-on <machine>         Notes tagged with one machine
-  backrefs <note>           Writeups that link to a note
-  list <section|all>        List the files in a section
-                            (docs is searchable too)
-  open <path>               Print or open a note with $EDITOR
+
+Defensive catalog
   defense search [terms]    Ranked search over defensive techniques,
                             tools and playbooks
   defense show <id>         Read a catalog note
   defense advisory <CVE>    Show references and cached remediation data
   defense audit             Report writeup coverage and link issues
   defense check             Validate catalog notes and writeup reports
-  guide                     Show worked examples for both halves
 
-Use brain guide for examples and open the README for the full map."""
+Use brain help <command> for options or brain guide for examples."""
 
 
 def positive_int(value: str) -> int:
@@ -68,9 +78,76 @@ def positive_int(value: str) -> int:
     return number
 
 
+def stats_command(argv: list[str]) -> int:
+    """Count each section and the distinct machines cited in the notes."""
+    from . import SECTIONS
+    from .inventory import section_files
+    from .legacy_topics import TOPICS
+    from .machines import collect_entries, machine_index
+
+    parser = argparse.ArgumentParser(
+        prog="brain stats", description="Summarize the local repository."
+    )
+    parser.add_argument(
+        "--json", action="store_true", help="print counts as JSON"
+    )
+    args = parser.parse_args(argv)
+    sections = {
+        name: sum(1 for _ in section_files(ROOT, name)) for name in SECTIONS
+    }
+    total = sum(sections.values())
+    machines = len(machine_index(collect_entries(ROOT)))
+    if args.json:
+        print_json({
+            "sections": sections, "files": total,
+            "topics": len(TOPICS), "machines": machines,
+        })
+    else:
+        print(bold("Breach & Bastion") + "  " + dim("Repository stats"))
+        print()
+        width = max(len(name) for name in sections) + 2
+        print(dim(f"{'Section':<{width}}{'Files':>5}"))
+        for name, count in sections.items():
+            print(f"{name:<{width}}{count:>5}")
+        print(bold(f"{'Total':<{width}}{total:>5}"))
+        print(f"\n{len(TOPICS)} topics · {machines} machines tracked")
+    return 0
+
+
 def print_json(value) -> None:
     """Print stable, readable JSON."""
     print(json.dumps(value, ensure_ascii=False, indent=2))
+
+
+def print_catalog_results(results, limit: int, query: str) -> None:
+    """Render a ranked shortlist and an actionable command for its top hit."""
+    from .catalog import match_reason
+
+    shown = results[:limit]
+    total = len(results)
+    noun = "match" if total == 1 else "matches"
+    count = f"{len(shown)} of {total}" if len(shown) < total else str(total)
+    width = max(20, min(96, shutil.get_terminal_size().columns))
+    print(bold("Defensive catalog") + f"  {count} {noun}")
+    digits = len(str(len(shown)))
+    indent = " " * (digits + 2)
+    details = textwrap.TextWrapper(
+        width=width, initial_indent=indent, subsequent_indent=indent
+    )
+    for rank, note in enumerate(shown, 1):
+        prefix = f"{rank:>{digits}}. "
+        title = textwrap.fill(
+            note.title, width, initial_indent=prefix, subsequent_indent=indent
+        )
+        print()
+        print(bold(title))
+        print(cyan(details.fill(f"{note.type} · {note.id}")))
+        if query:
+            print(dim(details.fill(match_reason(note, query))))
+        print(details.fill(note.summary))
+    print()
+    print(dim("Open first result"))
+    print(f"brain defense show {shown[0].id}")
 
 
 def defense(root: Path, argv: list[str]) -> int:
@@ -92,6 +169,7 @@ def defense(root: Path, argv: list[str]) -> int:
     commands = parser.add_subparsers(dest="action")
     search = commands.add_parser("search", help="search the curated catalog")
     search.add_argument("query", nargs="*", help="search terms")
+    search.add_argument("--tag", help="require an exact catalog tag")
     search.add_argument(
         "--type", choices=NOTE_TYPES, help="filter by note type"
     )
@@ -124,7 +202,12 @@ def defense(root: Path, argv: list[str]) -> int:
     commands.add_parser(
         "check", help="validate catalog notes and writeup reports"
     )
-    args = parser.parse_args(argv)
+    if argv[:1] == ["search"]:
+        # Parse the leaf directly so filters can sit between query terms.
+        args = search.parse_intermixed_args(argv[1:])
+        args.action = "search"
+    else:
+        args = parser.parse_args(argv)
 
     if args.action is None:
         parser.print_help()
@@ -197,24 +280,34 @@ def defense(root: Path, argv: list[str]) -> int:
     query = normalize(" ".join(args.query))
     if args.query and not query:
         search.error("enter a term containing letters or numbers")
-    results = rank_notes(notes.values(), query, args.type)[: args.limit]
+    candidates = list(notes.values())
+    if args.tag is not None:
+        tag = normalize(args.tag)
+        if not tag:
+            search.error("enter a tag containing letters or numbers")
+        candidates = [
+            note for note in candidates
+            if tag in {normalize(value) for value in note.tags}
+        ]
+    results = rank_notes(candidates, query, args.type)
     if args.json:
-        print_json([note.metadata() for note in results])
+        print_json([note.metadata() for note in results[:args.limit]])
     elif results:
-        for note in results:
-            print(f"[{note.type}] {note.title} ({note.id})\n  {note.summary}")
-        print("\nRead a full note with brain defense show <id>.")
+        print_catalog_results(results, args.limit, query)
     else:
         from .aliases import suggestions as name_suggestions
 
-        hints = name_suggestions(query, (note.id for note in notes.values()))
+        names = (
+            note.id for note in candidates
+            if not args.type or note.type == args.type
+        )
+        hints = name_suggestions(query, names)
+        print("No matches. Try fewer terms or a broader note type.")
         if hints:
             print(
-                "No matches. Try fewer terms, a broader note type, or: "
-                + ", ".join(f"brain defense show {hint}" for hint in hints)
+                "  Did you mean: "
+                + " · ".join(f"brain defense show {hint}" for hint in hints)
             )
-        else:
-            print("No matches. Try fewer terms or a broader note type.")
     return 0 if results else 1
 
 
@@ -239,7 +332,7 @@ def export_command(root: Path, argv: list[str]) -> int:
             clean_site(root, output)
         result = export_site(root, output)
     except (OSError, ValueError) as error:
-        print(f"Export failed: {error}", file=sys.stderr)
+        print(red(f"Export failed: {error}"), file=sys.stderr)
         return 1
     print(
         f"Exported {result['pages']} pages and "
@@ -249,10 +342,36 @@ def export_command(root: Path, argv: list[str]) -> int:
         broken = check_site(output)
         for item in broken:
             print(f"{item['page']}: {item['target']}")
-        print(
+        report = (
             f"Checked generated site: {len(broken)} broken internal link(s)."
         )
+        print(red(report) if broken else green(report))
         return 1 if broken else 0
+    return 0
+
+
+def serve_command(root: Path, argv: list[str]) -> int:
+    """Preview an existing export without serving the source tree."""
+    from .preview import serve
+
+    parser = argparse.ArgumentParser(
+        prog="brain serve", description="Preview the HTML edition locally."
+    )
+    parser.add_argument(
+        "--out", type=Path, default=root / "dist" / "brain",
+        help="exported directory (default: dist/brain)",
+    )
+    parser.add_argument(
+        "--port", type=int, default=8000, help="local port (default: 8000)"
+    )
+    args = parser.parse_args(argv)
+    if not 1 <= args.port <= 65535:
+        parser.error("--port must be between 1 and 65535")
+    try:
+        serve(args.out, args.port)
+    except (OSError, ValueError) as error:
+        print(red(f"Preview failed: {error}"), file=sys.stderr)
+        return 1
     return 0
 
 
@@ -263,7 +382,9 @@ def new_writeup(root: Path, argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="brain new")
     sub = parser.add_subparsers(dest="kind", required=True)
     writeup = sub.add_parser("writeup", help="create a writeup skeleton")
-    writeup.add_argument("target", help="path under writeups/, without .md")
+    writeup.add_argument(
+        "target", help="path under offensive/writeups/, without .md"
+    )
     writeup.add_argument(
         "--platform", help="platform label (default: first path segment)"
     )
@@ -394,6 +515,8 @@ def check(root: Path, argv: list[str]) -> int:
         prog="brain check",
         description="Validate links, catalog notes and reports.",
     )
+    parser.add_argument("--editorial", action="store_true",
+                        help="include non-blocking editorial review items")
     parser.add_argument(
         "--json", action="store_true", help="print a structured report"
     )
@@ -418,6 +541,11 @@ def check(root: Path, argv: list[str]) -> int:
         issues.append(f"catalog: {error}")
 
     ok = not broken and not issues
+    extra = {}
+    if args.editorial:
+        from .links import editorial_review
+
+        extra["editorial"] = editorial_review(root)
     if args.json:
         print_json(
             {
@@ -426,9 +554,15 @@ def check(root: Path, argv: list[str]) -> int:
                 "issues": issues,
                 "notes": notes_count,
                 "reports": reports,
+                **extra,
             }
         )
     else:
+        if args.editorial:
+            print(bold("Editorial review"))
+            for name, items in extra["editorial"].items():
+                print(f"{name.replace('_', ' ').capitalize():24} {len(items)}")
+            print(dim("Use --editorial --json for paths and titles."))
         for link in broken:
             print(f"{link.path}:{link.line}  {link.target}")
         for issue in issues:
@@ -451,10 +585,15 @@ def completion(root: Path, argv: list[str]) -> int:
         print("usage: brain completion " + "|".join(SHELLS))
         return 0
     try:
-        print(script(argv[0], root), end="")
+        output = script(argv[0], root)
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2
+    # Shell scripts must keep LF endings so bash, zsh and PowerShell can
+    # evaluate them on Windows as well as on Unix.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(newline="\n")
+    print(output, end="")
     return 0
 
 
@@ -483,17 +622,34 @@ def print_audit(report: dict) -> None:
 def main(argv: list[str]) -> int:
     """Dispatch a brain command."""
     args = configure_color(argv)
+    if args[:1] == ["help"] and len(args) > 1:
+        path = args[1:]
+        # Only known subcommand parsers may receive a two-part help path.
+        # A filename or positional operand must never trigger a command.
+        nested = len(path) == 2 and (
+            path[0] in {"defense", "defensa", "new"}
+            or path == ["scripts", "check"]
+        )
+        if len(path) > 1 and not nested:
+            print("usage: brain help <command> [subcommand]", file=sys.stderr)
+            return 2
+        args = [*path, "--help"]
     if not args or args[0] in {"--help", "-h", "help"}:
-        print(HELP)
+        for line in HELP.splitlines():
+            print(bold(line) if line and not line.startswith(" ") else line)
         return 0
     if args[0] == "check":
         return check(ROOT, args[1:])
+    if args[0] == "stats":
+        return stats_command(args[1:])
     if args[0] == "completion":
         return completion(ROOT, args[1:])
     if args[0] == "scripts" and args[1:2] == ["check"]:
         return scripts_check(ROOT, args[2:])
     if args[0] == "export":
         return export_command(ROOT, args[1:])
+    if args[0] == "serve":
+        return serve_command(ROOT, args[1:])
     if args[0] == "new":
         return new_writeup(ROOT, args[1:])
     if args[0] == "lint":

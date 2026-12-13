@@ -304,7 +304,7 @@ and press `Ctrl+C` to stop the server. The `dist/` directory is ignored by Git.
 | `cve <CVE-ID> [--json]` | Every note, writeup and command that cites a CVE |
 | `cwe <CWE-ID> [--json]` | Every note that cites a CWE |
 | `code <language> <terms>` | Search extracted scripts by language |
-| `scripts check [--json]` | Syntax-check the extracted scripts |
+| `scripts check [--json]` | Syntax-check extracts using the parsers found on PATH. On Windows, put Git Bash ahead of the WSL launcher. |
 | `export [--out DIR] [--clean] [--check]` | Build the HTML edition; clean old output and verify generated links |
 | `serve [--out DIR] [--port N]` | Preview an existing export on the loopback interface (defaults to `dist/brain` and port 8000) |
 | `new writeup <path>` | Scaffold a Ra-style lab or web writeup |

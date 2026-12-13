@@ -61,10 +61,13 @@ def check_scripts(root: Path) -> list[dict]:
                 status, detail = "failed", str(error)
         else:
             tool, options = EXTERNAL[path.suffix]
-            if not shutil.which(tool):
+            executable = shutil.which(tool)
+            if not executable:
                 status, detail = "skipped", f"{tool} not available"
             else:
-                ok, detail = _run([tool, *options, str(path)])
+                # Windows can resolve a bare name to the WSL launcher
+                # even when Git Bash comes first on PATH.
+                ok, detail = _run([executable, *options, str(path)])
                 status = "ok" if ok else "failed"
         results.append(
             {

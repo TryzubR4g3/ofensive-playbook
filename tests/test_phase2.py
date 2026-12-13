@@ -194,6 +194,22 @@ class IdentifierTests(unittest.TestCase):
 
 
 class ScriptTests(unittest.TestCase):
+    def test_parser_uses_the_executable_found_on_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            path = root / "offensive" / "scripts" / "sample.sh"
+            path.parent.mkdir(parents=True)
+            path.write_text("# sample\n", encoding="utf-8")
+            executable = str(root / "Git Bash" / "bash.exe")
+            with (
+                patch("brain_core.scripts.shutil.which",
+                      return_value=executable),
+                patch("brain_core.scripts._run") as run,
+            ):
+                run.return_value = (True, "")
+                check_scripts(root)
+            run.assert_called_once_with([executable, "-n", str(path)])
+
     def test_valid_and_broken_python_extracts(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

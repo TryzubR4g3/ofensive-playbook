@@ -163,8 +163,9 @@ result. Set `BRAIN_CACHE_DIR` to override the cache directory.
 ## Detection rules
 
 The [detection library](defensive/rules/README.md) covers HTTP inspection
-with Snort 3 and Suricata, Windows events with Wazuh and Sigma, Elastic
-Security queries for Windows and web logs, and YARA scans of staged files.
+with Snort 3 and Suricata, Windows events with Wazuh, Windows and Linux
+file events with Sigma, Elastic Security queries for Windows and web logs,
+and YARA scans of staged files.
 Suricata blocking rules are separate. No command installs a policy.
 
 Open **Browse detection rules** in the reader to compare engines. Each
@@ -173,6 +174,8 @@ Use `engine:wazuh 4697`, `engine:elk` or `type:rule status:drop` in search.
 In the terminal, run `python brain.py defense rules --id 9902001` for one
 exact ID or `python brain.py defense rules --json` for the inventory.
 `defense check` checks IDs and reads the inventory without starting engines.
+The [detection tests](docs/defense-cli-plan.md#detection-tests) run the
+policies against synthetic traffic, audit events and file fragments.
 
 The [application audit guide](defensive/rules/application-audit.md) maps
 seven PortSwigger cases to paired Wazuh and Elastic Security detections.

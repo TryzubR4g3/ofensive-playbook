@@ -1,0 +1,26 @@
+title: Server-side script written under an upload directory
+id: b4ce4af0-ab9b-4373-b07c-07db7cca48f8
+status: test
+description: Inspect the final storage path and the process that wrote a script into an upload directory.
+author: Breach & Bastion
+date: 2026-12-13
+logsource:
+    product: linux
+    category: file_event
+detection:
+    selection:
+        TargetFilename|contains: '/uploads/'
+        TargetFilename|endswith:
+            - '.php'
+            - '.php3'
+            - '.php5'
+            - '.phtml'
+            - '.phar'
+    condition: selection
+fields:
+    - Computer
+    - Image
+    - TargetFilename
+falsepositives:
+    - Approved publishing jobs on sites with a legacy uploads layout
+level: medium

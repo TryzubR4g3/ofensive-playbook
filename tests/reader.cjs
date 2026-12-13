@@ -39,7 +39,7 @@ async function run() {
           await page.screenshot({path: "dist/qa/detections-" + width + ".png"});
         }
         await page.locator('.engines a[href$="wazuh/index.html"]').click();
-        assert.equal(await page.locator(".rule-list li").count(), 9);
+        assert.equal(await page.locator(".rule-list li").count(), 12);
         if (width === 320 && mode === "dark") {
           await page.locator('.rule-list a[href$="110211.html"]').click();
           await page.getByRole("link", {name: "Case evidence"}).click();

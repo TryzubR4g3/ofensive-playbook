@@ -1,0 +1,25 @@
+title: Kerberos ticket issued without preauthentication
+id: 10422e31-449a-4a46-86cf-eb7330f6980b
+status: test
+description: Confirm the account exception is authorized and inspect the source host.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768
+author: Breach & Bastion
+date: 2026-12-13
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4768
+        PreAuthType: '0'
+        Status: '0x0'
+    condition: selection
+fields:
+    - Computer
+    - TargetUserName
+    - ServiceName
+    - IpAddress
+falsepositives:
+    - Approved accounts with legacy preauthentication exceptions
+level: high

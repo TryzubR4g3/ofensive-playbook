@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 from brain_core import ROOT
 from brain_core.detections import load_detections
 from brain_core.export import check_site, export_site
-from tests.siem.samples import WINDOWS, application_events
+from tests.siem.samples import application_events, windows_events
 from tests.support import CommandTestCase, temporary_workspace
 
 
@@ -21,8 +21,8 @@ class DetectionTests(unittest.TestCase):
 
     def test_inventory_and_modes(self):
         self.assertEqual(Counter(rule.engine for rule in self.rules), {
-            "snort": 3, "suricata": 5, "sigma": 2, "wazuh": 9,
-            "elastic": 10, "yara": 2,
+            "snort": 9, "suricata": 11, "sigma": 8, "wazuh": 12,
+            "elastic": 13, "yara": 7,
         })
         for rule in self.rules:
             if rule.mode == "drop":
@@ -46,18 +46,20 @@ class DetectionTests(unittest.TestCase):
     def test_windows_field_conditions_on_synthetic_events(self):
         # Exercise only the shared regular expression subset. Wazuh
         # parent selection and decoding still require manager validation.
-        for channel, event, service, expected, _ in WINDOWS:
+        for channel, event, data, expected, _ in windows_events():
             fields = {
                 "win.system.eventID": event,
                 "win.system.channel": channel,
-                "win.eventdata.serviceFileName": service,
             }
+            for key, value in data.items():
+                fields["win.eventdata." + key[0].lower() + key[1:]] = value
             matched = []
             for rule in self.rules:
-                if not rule.source.endswith("windows-security.xml"):
+                if rule.engine != "wazuh" or not rule.source.endswith(
+                        "-security.xml"):
                     continue
                 node = ElementTree.fromstring(rule.code)
-                if all(re.search(field.text, fields[field.get("name")])
+                if all(re.search(field.text, fields.get(field.get("name"), ""))
                        for field in node.findall("field")):
                     matched.append(rule.identifier)
             self.assertEqual(matched, [expected] if expected else [])
@@ -79,6 +81,12 @@ class DetectionTests(unittest.TestCase):
             "9902001": ("/.env", "/.environment"),
             "9902002": ("/.git/config", "/.git/configuration"),
             "9902003": ("/login", "/login/help"),
+            "9902004": ("/.git/HEAD", "/.git/HEAD.txt"),
+            "9902005": ("/data/test.sql", "/data/test.sqlite"),
+            "9902006": ("/uploads/test.php", "/uploads/test.php.jpg"),
+            "9902007": ("/webdav/test.php", "/webdav/test.jpg"),
+            "9902008": ("/manager/html/upload", "/manager/html/uploads"),
+            "9902009": ("/v1.40/containers/create", "/containers/createx"),
         }
         for rule in self.rules:
             if rule.engine != "snort":
@@ -131,7 +139,7 @@ class DetectionCommandTests(CommandTestCase):
                              "--json")
         self.assertEqual([r["id"] for r in json.loads(result)], ["110202"])
         result = self.invoke("defense", "rules", "--engine", "ELK", "--json")
-        self.assertEqual(len(json.loads(result)), 10)
+        self.assertEqual(len(json.loads(result)), 13)
         empty = self.invoke("defense", "rules", "--id", "9902", "--json",
                             expected=1)
         self.assertEqual(json.loads(empty), [])

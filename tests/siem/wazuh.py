@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 from xml.etree import ElementTree
 
-from samples import WINDOWS, application_events
+from samples import application_events, windows_events
 
 HOME = Path("/var/ossec")
 QUEUE = HOME / "queue/sockets/queue"
@@ -14,11 +14,14 @@ ARCHIVE = HOME / "logs/archives/archives.json"
 ALERTS = HOME / "logs/alerts/alerts.json"
 
 
-def windows_message(channel, event, path, number):
+def windows_message(channel, event, fields, number):
     """Model the EventChannel XML envelope produced by the Windows agent."""
     cleared = event == "1102"
     provider = "Eventlog" if cleared else "Security-Auditing"
     keywords = "0x4020000000000000" if cleared else "0x8020000000000000"
+    data = "".join(
+        f"<Data Name='{key}'>{value}</Data>" for key, value in fields.items()
+    )
     xml = (
         # Match the single-quoted attributes produced by Windows EventChannel.
         "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'>"
@@ -30,7 +33,7 @@ def windows_message(channel, event, path, number):
         f'<Channel>{channel}</Channel><Computer>lab-{number}</Computer>'
         '</System><EventData>'
         "<Data Name='SubjectUserName'>sample</Data>"
-        f"<Data Name='ServiceFileName'>{path}</Data>"
+        f"{data}"
         '</EventData></Event>'
     )
     return "f:EventChannel:" + json.dumps({"Event": xml, "Message": "Test"})
@@ -61,8 +64,9 @@ def run():
     if not Path("/.dockerenv").exists() or not Path("/lab").is_dir():
         raise RuntimeError("Run only inside the isolated test container.")
     samples = {}
-    for number, (channel, event, path, expected, _) in enumerate(WINDOWS):
-        message = windows_message(channel, event, path, number)
+    for number, row in enumerate(windows_events()):
+        channel, event, fields, expected, _ = row
+        message = windows_message(channel, event, fields, number)
         samples[f"lab-{number}"] = message, expected
     for name, data, expected, _ in application_events():
         data["sample"] = name

@@ -1,0 +1,23 @@
+title: Windows account or system hive backup file created
+id: 27b26087-d6c0-49f7-be2a-67255e7e22be
+status: test
+description: Confirm the source process, backup job, destination permissions and retention policy.
+author: Breach & Bastion
+date: 2026-12-13
+logsource:
+    product: windows
+    category: file_event
+detection:
+    selection:
+        TargetFilename|endswith:
+            - '\sam.bak'
+            - '\system.bak'
+            - '\security.bak'
+    condition: selection
+fields:
+    - Computer
+    - Image
+    - TargetFilename
+falsepositives:
+    - Authorized system backups and unrelated files with the same names
+level: medium

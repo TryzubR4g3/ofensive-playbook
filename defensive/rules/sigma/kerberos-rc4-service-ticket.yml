@@ -1,0 +1,25 @@
+title: Kerberos service ticket issued with RC4
+id: 6731d128-0bc9-4432-b998-b383a373d931
+status: test
+description: Check service compatibility and compare ticket volume with the requester baseline.
+references:
+    - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769
+author: Breach & Bastion
+date: 2026-12-13
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4769
+        TicketEncryptionType: '0x17'
+        Status: '0x0'
+    condition: selection
+fields:
+    - Computer
+    - TargetUserName
+    - ServiceName
+    - IpAddress
+falsepositives:
+    - Legacy services that still require RC4
+level: medium

@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from samples import WEB, WINDOWS, application_events
+from samples import WEB, application_events, windows_events
 
 ES = "https://es:9200"
 KIBANA = "http://kibana:5601"
@@ -86,10 +86,10 @@ def samples():
     """Yield the document ID, log fields and expected rule for each event."""
     for name, data, _, expected in application_events():
         yield name, {"bb": data}, expected
-    for i, (channel, code, path, _, expected) in enumerate(WINDOWS):
+    for i, (channel, code, fields, _, expected) in enumerate(windows_events()):
         winlog = {"channel": channel}
-        if path:
-            winlog["event_data"] = {"ServiceFileName": path}
+        if fields:
+            winlog["event_data"] = fields
         yield f"win-{i}", {"winlog": winlog, "event": {"code": code}}, expected
     cases = [
         ("/.env", 200, WEB), ("/.git/config", 299, WEB),

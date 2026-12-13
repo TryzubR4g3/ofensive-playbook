@@ -31,6 +31,32 @@ WINDOWS = (
 )
 
 
+DIRECTORY = (
+    ("5136", "AttributeLDAPDisplayName", "msDS-KeyCredentialLink",
+     "description", "OperationType", "%%14674", "%%14675", "110221",
+     "fb44a283-b80b-482f-b15b-183f8f07d4f5"),
+    ("4768", "PreAuthType", "0", "2", "Status", "0x0", "0x18", "110222",
+     "201732e7-a4ab-4c20-81d0-a6ffdf3725e5"),
+    ("4769", "TicketEncryptionType", "0x17", "0x12", "Status", "0x0",
+     "0x7", "110223", "c09041c0-8453-496b-8d85-ed129f59f240"),
+)
+
+
+def windows_events():
+    """Share native event field names and labels across all three engines."""
+    for channel, event, service, wazuh, elastic in WINDOWS:
+        fields = {"ServiceFileName": service} if service else {}
+        yield channel, event, fields, wazuh, elastic
+    for row in DIRECTORY:
+        code, key, value, normal, gate, yes, no, wazuh, elastic = row
+        fields = {key: value, gate: yes}
+        yield "Security", code, fields, wazuh, elastic
+        yield "Security", code, {key: normal, gate: yes}, None, None
+        yield "Security", code, {key: value, gate: no}, None, None
+        yield "Security", code, {gate: yes}, None, None
+        yield "System", code, fields, None, None
+
+
 def application_events():
     """Yield a positive and four controls for every application decision."""
     for action, field, bad, normal, wazuh, elastic in APPLICATIONS:

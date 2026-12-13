@@ -65,18 +65,32 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends suricata yara
-          python -m pip install pysigma==0.11.23
-      - name: Parse monitoring and inline policies independently
+          python -m pip install pysigma-backend-sqlite==2.3.0 scapy==2.6.1
+      - name: Prepare offline traffic and test positive and negative samples
         run: |
-          sudo suricata -T -S "$PWD/defensive/rules/suricata/monitor.rules"
-          sudo suricata -T -S "$PWD/defensive/rules/suricata/inline-opt-in.rules"
-      - name: Check Sigma and YARA fixtures
-        run: python tests/validate_rules.py
-      - name: Load the HTTP policy in Snort 3
+          mkdir -p "$RUNNER_TEMP/replay"/{suricata,inline}
+          python tests/validate_network.py "$RUNNER_TEMP/replay" capture
+          python tests/validate_rules.py
+      - name: Replay HTTP in Suricata monitoring and simulated inline modes
+        if: ${{ !cancelled() }}
         run: |
-          docker run --rm -v "$PWD/defensive/rules/snort:/policies:ro" alpine:3.23 sh -ec '
-            apk add --no-cache snort
+          lab="$RUNNER_TEMP/replay"
+          rules="$PWD/defensive/rules/suricata"
+          sudo suricata --runmode single -r "$lab/lab.pcap" \
+            -l "$lab/suricata" -S "$rules/monitor.rules"
+          sudo suricata --runmode single --simulate-ips -r "$lab/lab.pcap" \
+            -l "$lab/inline" -S "$rules/inline-opt-in.rules"
+          python tests/validate_network.py "$lab" suricata
+          python tests/validate_network.py "$lab" inline
+      - name: Replay the same traffic in Snort 3
+        if: ${{ !cancelled() }}
+        run: |
+          lab="$RUNNER_TEMP/replay"
+          docker run --rm -v "$PWD/defensive/rules/snort:/policies:ro" \
+            -v "$lab:/data:ro" alpine:3.23 sh -ec '
+            apk add --no-cache snort >&2
             config=$(find /etc /usr -name snort.lua -print -quit)
             test -n "$config"
-            snort -T -c "$config" -R /policies/monitor.rules
-          '
+            snort -q -c "$config" -R /policies/monitor.rules -r /data/lab.pcap -A alert_json
+          ' > "$lab/snort.json"
+          python tests/validate_network.py "$lab" snort

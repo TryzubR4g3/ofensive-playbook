@@ -1,0 +1,20 @@
+title: Root SSH authorization file created or overwritten
+id: 47d78b2b-37c3-4403-ab38-f3029b04a7bf
+status: test
+description: Compare the writing process and key inventory with the approved host provisioning record.
+author: Breach & Bastion
+date: 2026-12-13
+logsource:
+    product: linux
+    category: file_event
+detection:
+    selection:
+        TargetFilename: '/root/.ssh/authorized_keys'
+    condition: selection
+fields:
+    - Computer
+    - Image
+    - TargetFilename
+falsepositives:
+    - Configuration management or an approved key rotation
+level: medium

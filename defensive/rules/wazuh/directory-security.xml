@@ -1,0 +1,35 @@
+<!-- Windows domain controller audit events. Revision 1. -->
+<group name="breach_bastion,windows,windows_security,">
+  <rule id="110221" level="9">
+    <if_sid>60229</if_sid>
+    <field name="win.system.channel" type="pcre2">^Security$</field>
+    <field name="win.system.eventID" type="pcre2">^5136$</field>
+    <field name="win.eventdata.attributeLDAPDisplayName" type="pcre2">^msDS-KeyCredentialLink$</field>
+    <field name="win.eventdata.operationType" type="pcre2">^%%14674$</field>
+    <description>Directory key credential value added</description>
+    <options>no_full_log</options>
+    <group>directory_review,</group>
+  </rule>
+
+  <rule id="110222" level="9">
+    <if_sid>60103</if_sid>
+    <field name="win.system.channel" type="pcre2">^Security$</field>
+    <field name="win.system.eventID" type="pcre2">^4768$</field>
+    <field name="win.eventdata.preAuthType" type="pcre2">^0$</field>
+    <field name="win.eventdata.status" type="pcre2">^0x0$</field>
+    <description>Kerberos ticket issued without preauthentication</description>
+    <options>no_full_log</options>
+    <group>directory_review,</group>
+  </rule>
+
+  <rule id="110223" level="6">
+    <if_sid>60106</if_sid>
+    <field name="win.system.channel" type="pcre2">^Security$</field>
+    <field name="win.system.eventID" type="pcre2">^4769$</field>
+    <field name="win.eventdata.ticketEncryptionType" type="pcre2">^0x17$</field>
+    <field name="win.eventdata.status" type="pcre2">^0x0$</field>
+    <description>Kerberos service ticket issued with RC4</description>
+    <options>no_full_log</options>
+    <group>directory_review,</group>
+  </rule>
+</group>

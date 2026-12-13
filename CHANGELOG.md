@@ -21,6 +21,9 @@
 
 ### Defensive content
 
+- Added HTTP, directory, file event and artifact checks for HTB and
+  TryHackMe cases. Test the policies with offline packet replay, compiled
+  Sigma queries, YARA scans and isolated Wazuh and Elastic Stack jobs.
 - Added corresponding Wazuh and Elastic Security detections for seven
   application audit signals with synthetic positive and negative events.
 

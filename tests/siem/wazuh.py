@@ -20,16 +20,17 @@ def windows_message(channel, event, path, number):
     provider = "Eventlog" if cleared else "Security-Auditing"
     keywords = "0x4020000000000000" if cleared else "0x8020000000000000"
     xml = (
-        '<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">'
-        f'<System><Provider Name="Microsoft-Windows-{provider}"/>'
+        # Match the single-quoted attributes produced by Windows EventChannel.
+        "<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'>"
+        f"<System><Provider Name='Microsoft-Windows-{provider}'/>"
         f'<EventID>{event}</EventID><Version>0</Version>'
         f'<Level>{4 if cleared else 0}</Level>'
         f'<Keywords>{keywords}</Keywords>'
         f'<EventRecordID>{number}</EventRecordID>'
         f'<Channel>{channel}</Channel><Computer>lab-{number}</Computer>'
         '</System><EventData>'
-        '<Data Name="SubjectUserName">sample</Data>'
-        f'<Data Name="ServiceFileName">{path}</Data>'
+        "<Data Name='SubjectUserName'>sample</Data>"
+        f"<Data Name='ServiceFileName'>{path}</Data>"
         '</EventData></Event>'
     )
     return "f:EventChannel:" + json.dumps({"Event": xml, "Message": "Test"})
@@ -85,6 +86,10 @@ def run():
         if not missing and alerts == archived == expected:
             break
         if time.monotonic() > end:
+            if ARCHIVE.exists():
+                for line in ARCHIVE.read_text().splitlines():
+                    if "EventChannel" in line:
+                        print(line[:1200])
             raise AssertionError(
                 f"Undecoded: {sorted(missing)}. Missing alerts: "
                 f"{set(expected) - set(alerts)}. Received: {alerts}. "

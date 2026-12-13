@@ -26,6 +26,18 @@ jobs:
       - name: Load rules and compare decoded events with alerts
         run: |
           docker run --rm --network none \
+            --ulimit nofile=458752:458752 \
             -v "$PWD/defensive/rules/wazuh:/policies:ro" \
             -v "$PWD/tests/siem:/lab:ro" \
             --entrypoint /bin/bash wazuh/wazuh-manager:4.12.0 /lab/wazuh.sh
+
+  elastic:
+    name: Import and run detections on the Elastic Stack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify Logstash ingestion and Elastic Security alerts
+        run: bash tests/siem/elastic.sh

@@ -1,0 +1,55 @@
+# Internal DNS only. No published ports, external clusters or persistent data.
+networks:
+  default:
+    internal: true
+
+services:
+  es:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.8
+    environment:
+      discovery.type: single-node
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "true"
+      xpack.security.http.ssl.key: server.key
+      xpack.security.http.ssl.certificate: server.crt
+      xpack.security.enrollment.enabled: "false"
+      ingest.geoip.downloader.enabled: "false"
+      ELASTIC_PASSWORD: ${LAB_PASSWORD:?}
+    volumes:
+      - ${LAB_DIR:?}/server.crt:/usr/share/elasticsearch/config/server.crt:ro
+      - ${LAB_DIR:?}/server.key:/usr/share/elasticsearch/config/server.key:ro
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.19.8
+    environment:
+      ELASTICSEARCH_HOSTS: '["https://es:9200"]'
+      ELASTICSEARCH_USERNAME: kibana_system
+      ELASTICSEARCH_PASSWORD: ${KIBANA_PASSWORD:?}
+      ELASTICSEARCH_SSL_CERTIFICATEAUTHORITIES: /lab.crt
+      XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: ${LAB_KEY:?}
+      XPACK_FLEET_ISAIRGAPPED: "true"
+      TELEMETRY_ENABLED: "false"
+    volumes:
+      - ${LAB_DIR:?}/server.crt:/lab.crt:ro
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.19.8
+    environment:
+      LS_JAVA_OPTS: -Xms512m -Xmx512m
+      XPACK_MONITORING_ENABLED: "false"
+      LAB_PASSWORD: ${LAB_PASSWORD:?}
+    volumes:
+      - ${LAB_DIR:?}/server.crt:/lab.crt:ro
+      - ./logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+
+  verifier:
+    image: python:3.12-slim
+    environment:
+      LAB_PASSWORD: ${LAB_PASSWORD:?}
+      KIBANA_PASSWORD: ${KIBANA_PASSWORD:?}
+    volumes:
+      - ${LAB_DIR:?}/server.crt:/lab.crt:ro
+      - .:/lab:ro
+      - ../../defensive/rules/elastic:/policies:ro
+    entrypoint: ["python", "-Bu", "/lab/elastic.py"]

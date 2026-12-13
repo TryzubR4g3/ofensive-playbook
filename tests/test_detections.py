@@ -7,7 +7,7 @@ from collections import Counter
 from uuid import UUID
 from xml.etree import ElementTree
 
-from brain_core import ROOT
+from brain_core import ROOT, web_rules
 from brain_core.detections import load_detections
 from brain_core.export import check_site, export_site
 from tests.siem.samples import application_events, windows_events
@@ -42,6 +42,19 @@ class DetectionTests(unittest.TestCase):
             file.write_text(json.dumps(record), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "disabled"):
                 load_detections(root)
+
+    def test_case_links_cover_the_expected_rules(self):
+        source = ROOT / "defensive/rules/host-cases.md"
+        pages = {web_rules.HOST_GUIDE: {"text": source.read_text("utf-8")}}
+        matches = [rule for rule in self.rules if web_rules.has_host_case(
+            rule.identifier, pages
+        )]
+        self.assertEqual(Counter(rule.engine for rule in matches), {
+            "snort": 6, "suricata": 6, "sigma": 6, "wazuh": 3,
+            "elastic": 3, "yara": 5,
+        })
+        ids = {rule.identifier.partition("-")[0] for rule in matches}
+        self.assertEqual(len(ids), len(matches))
 
     def test_windows_field_conditions_on_synthetic_events(self):
         # Exercise only the shared regular expression subset. Wazuh

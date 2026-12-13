@@ -259,6 +259,7 @@ def _collect_documents(root: Path) -> tuple[dict, list[Path]]:
             "guide": web_rules.GUIDE in pages,
             "application_guide": web_rules.APPLICATION_GUIDE in pages
             and "bb.schema" in rule.code,
+            "host_guide": web_rules.has_host_case(rule.identifier, pages),
         }
     return pages, copies
 

@@ -6,6 +6,11 @@ Confirm it against the service owner, event timeline and approved changes.
 The files are examples for local validation. The reader never loads a
 policy into a sensor.
 
+The [HTB and TryHackMe guide](host-cases.md) links HTTP requests, directory
+changes, Kerberos events, file writes and backup contents to the original
+case records. Start with the alert ID and check the evidence needed to
+distinguish an incident from a legitimate administrative change.
+
 For authentication, pricing, deletion and upload decisions, use the
 [application audit guide](application-audit.md). It maps each case to
 [Wazuh JSON event rules](wazuh/application-audit.xml) and the
@@ -118,8 +123,11 @@ Logstash output.
 
 ## Sigma endpoint events
 
-Use these Sigma rules with the Windows Security channel. Map fields to
-the destination SIEM or EDR schema before enabling alerts.
+Use the Windows Security channel for the two rules below and the
+[directory rules](host-cases.md#directory-audit-events). Route the
+[file event rules](host-cases.md#file-creation-and-overwrite-events)
+to the appropriate Linux or Windows source. Map fields to the destination
+SIEM or EDR schema before enabling alerts.
 
 - [Security log cleared](sigma/security-log-cleared.yml) matches event 1102.
   Review the subject, host and maintenance ticket. Approved log resets can
@@ -141,6 +149,8 @@ containing a PHP opening tag and pairs of private key delimiters in
 publication artifacts. Scan isolated copies. Documentation samples, benign
 metadata and test keys can match. Review the file type, provenance and
 publication scope before acting. Avoid placing matched key material in logs.
+Use the [release checks](yara/exposure.yar) for configuration files,
+database exports and backups.
 
 ```bash
 yara defensive/rules/yara/uploads.yar path/to/staged-file

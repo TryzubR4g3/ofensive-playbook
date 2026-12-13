@@ -47,6 +47,14 @@ async function run() {
           assert.equal(await page.locator("article table tbody a").count(), 7);
           await page.goBack();
           await page.goBack();
+          await page.locator('.rule-list a[href$="110221.html"]').click();
+          await page.getByRole("link", {name: "HTB and TryHackMe cases"}).click();
+          await page.waitForURL("**/host-cases.html");
+          assert.equal(await page.locator('article a[href$="/Logging.html"]').count(), 1);
+          assert.equal(await page.locator('article a[href$="/Wreath.html"]').count(), 1);
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+          await page.goBack();
+          await page.goBack();
         }
         await page.locator('.rule-list a[href$="110202.html"]').click();
         await page.waitForURL("**/wazuh/110202.html", {waitUntil: "load"});

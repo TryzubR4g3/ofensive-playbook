@@ -177,6 +177,11 @@ exact ID or `python brain.py defense rules --json` for the inventory.
 The [detection tests](docs/defense-cli-plan.md#detection-tests) run the
 policies against synthetic traffic, audit events and file fragments.
 
+Use the [HTB and TryHackMe guide](defensive/rules/host-cases.md) to trace
+alerts to their source cases and check likely false positives. For example,
+`python brain.py defense rules --id 110221` shows the Wazuh fields for a
+directory key credential addition.
+
 The [application audit guide](defensive/rules/application-audit.md) maps
 seven PortSwigger cases to paired Wazuh and Elastic Security detections.
 These require trusted application events. Try

@@ -9,6 +9,7 @@ from .web_markdown import render_code_block
 BASE = "defensive/rules"
 GUIDE = f"{BASE}/README.html"
 APPLICATION_GUIDE = f"{BASE}/application-audit.html"
+HOST_GUIDE = f"{BASE}/host-cases.html"
 NOTICES = {
     "wazuh": "This preview shows one rule. The XML download includes "
              "the enclosing group and its other rules.",
@@ -19,6 +20,13 @@ NOTICES = {
     "yara": "Review matches on isolated files before taking action.",
     "suricata": "Review the HTTP inspection point and local network ranges.",
 }
+
+
+def has_host_case(identifier: str, pages: dict) -> bool:
+    """Match explicit inline IDs or the first group of a policy UUID."""
+    guide = pages.get(HOST_GUIDE, {}).get("text", "")
+    short_id = identifier.partition("-")[0]
+    return f"`{short_id}`" in guide
 
 
 def preview(page: dict) -> str:
@@ -38,6 +46,8 @@ def preview(page: dict) -> str:
              if page["guide"] else "")
     if page.get("application_guide"):
         guide += '<a href="../application-audit.html">Case evidence</a>'
+    if page.get("host_guide"):
+        guide += '<a href="../host-cases.html">HTB and TryHackMe cases</a>'
     return f"""<div class="rule-meta">
 <span>{escape(page["platform"])}</span>
 <span class="mode {page["mode"]}">{escape(page["mode"])}</span>
@@ -84,6 +94,9 @@ def directory(directory: str, pages: dict, prefix: str) -> str:
     if APPLICATION_GUIDE in pages:
         guide += (f'<a href="{prefix}{APPLICATION_GUIDE}">'
                   'Application cases →</a>')
+    if HOST_GUIDE in pages:
+        guide += (f'<a href="{prefix}{HOST_GUIDE}">'
+                  'HTB and TryHackMe cases →</a>')
     return f"""<div class="library-head"><h1>Detection rules</h1>
 <nav class="quick" aria-label="Detection guides">{guide}</nav></div>
 <nav class="engines" aria-label="Filter by engine">{"".join(tabs)}</nav>

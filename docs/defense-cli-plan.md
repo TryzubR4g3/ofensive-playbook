@@ -16,6 +16,20 @@ catalog. The optional test engines are installed in the Linux CI job.
 
 ## Detection tests
 
+The **Breach & Bastion CLI** workflow checks the
+[HTB and TryHackMe signals](../defensive/rules/host-cases.md) and existing
+policies in its Linux detection job.
+
+- `tests/validate_network.py` writes inert, bodyless HTTP exchanges to a
+  local capture. Snort and Suricata read the same file. Compare the exact
+  source port and SID pairs, including the login threshold. The separate
+  Suricata simulation requires a blocked verdict for each expected drop.
+  No packets are sent to a live interface.
+- `tests/validate_rules.py` routes synthetic records by log source and
+  runs the SQL produced by the pySigma SQLite backend in memory. The YARA
+  CLI scans each temporary fragment. The observed sets must match the
+  fixture labels, including controls that should produce no alerts.
+
 The GitHub Actions workflow **Test SIEM policies** runs in disposable
 Linux jobs. It uses synthetic records only. Review the
 [application audit contract](../defensive/rules/application-audit.md) before changing

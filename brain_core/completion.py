@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from . import SECTIONS
+from .detections import ENGINES
 from .legacy_topics import TOPICS
 from .inventory import section_files
 
@@ -76,7 +77,8 @@ def script(shell: str, root: Path) -> str:
             f"unsupported shell '{shell}' (choose {', '.join(SHELLS)})"
         )
     words = _words(root)
-    defense = "search show audit check advisory"
+    defense = "search show audit check advisory rules"
+    policies = "--engine --id --json elk " + " ".join(ENGINES)
     filters = "--type --tag --limit --json"
     if shell == "bash":
         return f"""# Add to ~/.bashrc:  eval "$(brain completion bash)"
@@ -87,6 +89,7 @@ _brain_complete() {{
     if [[ ${{COMP_WORDS[1]}} == defense ]]; then
         if [[ $COMP_CWORD == 2 ]]; then candidates="{defense}"
         elif [[ ${{COMP_WORDS[2]}} == search ]]; then candidates="{filters}"
+        elif [[ ${{COMP_WORDS[2]}} == rules ]]; then candidates="{policies}"
         fi
     fi
     COMPREPLY=( $(compgen -W "$candidates" -- "$cur") )
@@ -102,6 +105,8 @@ _brain() {{
         candidates=({defense})
     elif [[ $words[2] == defense && $words[3] == search ]]; then
         candidates=({filters})
+    elif [[ $words[2] == defense && $words[3] == rules ]]; then
+        candidates=({policies})
     fi
     compadd -- $candidates
 }}
@@ -114,6 +119,8 @@ Register-ArgumentCompleter -Native -CommandName brain -ScriptBlock {{
     $candidates = '{words}'
     if ($commandAst.ToString() -match '^\s*brain\s+defense\s+search\s') {{
         $candidates = '{filters}'
+    }} elseif ($commandAst.ToString() -match '^\s*brain\s+defense\s+rules ') {{
+        $candidates = '{policies}'
     }} elseif ($commandAst.ToString() -match '^\s*brain\s+defense\s+\S*$') {{
         $candidates = '{defense}'
     }}

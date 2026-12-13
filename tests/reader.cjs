@@ -34,6 +34,27 @@ async function run() {
       for (const mode of ["dark", "light"]) {
         await page.goto(url);
         await page.selectOption("#theme", mode);
+        await page.getByText("Browse detection rules", {exact: false}).first().click();
+        if (process.env.READER_SHOTS && mode === "dark") {
+          await page.screenshot({path: "dist/qa/detections-" + width + ".png"});
+        }
+        await page.locator('.engines a[href$="wazuh/index.html"]').click();
+        assert.equal(await page.locator(".rule-list li").count(), 2);
+        await page.locator('.rule-list a[href$="110202.html"]').click();
+        await page.waitForURL("**/wazuh/110202.html", {waitUntil: "load"});
+        assert.match(await page.innerText("pre code"), /serviceFileName/);
+        assert.equal(await page.locator("a[download]").getAttribute("href"), "windows-security.xml");
+        const overflow = await page.evaluate(() => [...document.querySelectorAll("html, body *")]
+          .filter(node => node.clientWidth && node.scrollWidth > node.clientWidth + 1 &&
+            node.matches("html, pre, .wrap, .prose, nav, .code-block"))
+          .map(node => [node.tagName, node.className, node.scrollWidth, node.clientWidth]));
+        assert.deepEqual(overflow, [], JSON.stringify({width, mode, overflow}));
+        await page.fill("#q", "engine:elk 4697");
+        await page.locator("#matches a").first().waitFor();
+        assert.equal(await page.locator("#matches a").count(), 1);
+        await page.locator("#matches a").first().click();
+        assert.equal(await page.locator("a[download]").getAttribute("href"), "detections.ndjson");
+        await page.goto(url);
         await page.keyboard.press("Control+k");
         await page.fill("#q", "CWE-915 type:technique");
         await page.locator("#matches a").first().waitFor();

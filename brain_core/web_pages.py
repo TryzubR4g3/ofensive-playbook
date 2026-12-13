@@ -8,6 +8,8 @@ import html
 from pathlib import Path
 
 from . import SECTION_PATHS
+from . import web_rules
+from .detections import ENGINES
 from .web_markdown import render_code_block
 
 ROOT_LABELS = {
@@ -98,6 +100,10 @@ SECTION_INFO = {
 
 def _label(part: str) -> str:
     """Return the display label for a section or directory name."""
+    if part in ENGINES:
+        return ENGINES[part][0]
+    if part == "rules":
+        return "Detection rules"
     if part in SECTION_INFO:
         return SECTION_INFO[part][0]
     return part.replace("-", " ").replace("_", " ")
@@ -257,8 +263,6 @@ def _listing(directory: str, pages: dict[str, dict]) -> str:
         is_file = child.endswith(".html")
         name = child[:-5] if is_file else child.rstrip("/")
         href = child if is_file else "./" + child + "index.html"
-        if name == "rules" and "defensive/rules/README.html" in pages:
-            href = "./rules/README.html"
         if (directory == SECTION_URLS["defense"] and not is_file
                 and name in DEFENSIVE_CATEGORIES):
             prefix = f"{directory}/{child}"
@@ -365,14 +369,17 @@ def workspace(
              ("Lab reports", counts.get("writeups", 0)))
     metrics = "".join(
         f"<div><dt>{name}</dt><dd>{value}</dd></div>" for name, value in stats)
+    has_rules = any(page["type"] == "rule" for page in pages.values())
+    catalog = "defensive/rules/index.html" if has_rules else web_rules.GUIDE
     featured = [
         ("defensive/playbooks/api-security-review.html", "Review API access"),
-        ("defensive/rules/README.html", "Browse detection rules"),
+        (catalog, "Browse detection rules"),
         ("docs/glossary.html", "Look up a term"),
     ]
     quick = "".join(
         f'<a href="{url}">{label}<span aria-hidden="true"> ↗</span></a>'
-        for url, label in featured if url in pages
+        for url, label in featured
+        if url in pages or (url == catalog and has_rules)
     )
     return f"""<div class="library-head">
 <h1>Technical library</h1>
@@ -388,6 +395,12 @@ def document_body(relative: str, page: dict, prefix: str) -> str:
     """Choose the file viewer or Markdown reader for a document."""
     if page.get("kind") == "source":
         return _source_body(relative, page, prefix)
+    if page["type"] == "rule":
+        return (
+            _breadcrumb(relative, prefix, page["title"])
+            + f'<article class="prose" data-url="{html.escape(relative)}">'
+            + web_rules.preview(page) + "</article>" + _footer(page["source"])
+        )
     return _article(relative, page, prefix)
 
 
@@ -417,5 +430,10 @@ def directory_page(directory, pages, counts, version, refs):
         )
     depth = directory.count("/") + 1
     prefix = "../" * depth
+    if (directory == web_rules.BASE or
+            directory in {f"{web_rules.BASE}/{key}" for key in ENGINES}):
+        if any(page["type"] == "rule" for page in pages.values()):
+            title = _label(directory.rsplit("/", 1)[-1])
+            body = web_rules.directory(directory, pages, prefix)
     body = _breadcrumb(directory, prefix, title) + body
     return render_page(title, active, body, prefix, counts, version, refs)

@@ -1,0 +1,133 @@
+"""Check rule inventory, offline selectors and defensive CLI filters."""
+
+import json
+import re
+import unittest
+from collections import Counter
+from uuid import UUID
+from xml.etree import ElementTree
+
+from brain_core import ROOT
+from brain_core.detections import load_detections
+from brain_core.export import check_site, export_site
+from tests.support import CommandTestCase, temporary_workspace
+
+
+class DetectionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rules = load_detections(ROOT)
+
+    def test_inventory_and_modes(self):
+        self.assertEqual(Counter(rule.engine for rule in self.rules), {
+            "snort": 3, "suricata": 5, "sigma": 2, "wazuh": 2,
+            "elastic": 3, "yara": 2,
+        })
+        for rule in self.rules:
+            if rule.mode == "drop":
+                self.assertTrue(rule.source.endswith("inline-opt-in.rules"))
+
+    def test_duplicate_ids_and_enabled_imports_are_rejected(self):
+        with temporary_workspace() as root:
+            directory = root / "defensive" / "rules" / "elastic"
+            directory.mkdir(parents=True)
+            file = directory / "policy.ndjson"
+            rule = next(r for r in self.rules if r.engine == "elastic")
+            file.write_text((rule.code + "\n") * 2, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate rule ID"):
+                load_detections(root)
+            record = json.loads(rule.code)
+            record["enabled"] = True
+            file.write_text(json.dumps(record), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "disabled"):
+                load_detections(root)
+
+    def test_windows_field_conditions_on_synthetic_events(self):
+        # Exercise only the shared regular expression subset. Wazuh
+        # parent selection and decoding still require manager validation.
+        cases = [
+            ("Security", "1102", "", ["110201"]),
+            ("Security", "4624", "", []),
+            ("System", "1102", "", []),
+            ("Security", "4697", r"C:\WINDOWS\Temp\sample.exe", ["110202"]),
+            ("Security", "4697", r"C:\AppData\Local\Temp\a.exe", ["110202"]),
+            ("Security", "4697", r"C:\Windows\System32\sample.exe", []),
+            ("Security", "4697", "", []),
+        ]
+        for channel, event, service, expected in cases:
+            fields = {
+                "win.system.eventID": event,
+                "win.system.channel": channel,
+                "win.eventdata.serviceFileName": service,
+            }
+            matched = []
+            for rule in self.rules:
+                if rule.engine != "wazuh":
+                    continue
+                node = ElementTree.fromstring(rule.code)
+                if all(re.search(field.text, fields[field.get("name")])
+                       for field in node.findall("field")):
+                    matched.append(rule.identifier)
+            self.assertEqual(matched, expected)
+
+    def test_snort_path_patterns_on_synthetic_paths(self):
+        examples = {
+            "9902001": ("/.env", "/.environment"),
+            "9902002": ("/.git/config", "/.git/configuration"),
+            "9902003": ("/login", "/login/help"),
+        }
+        for rule in self.rules:
+            if rule.engine != "snort":
+                continue
+            self.assertEqual(rule.mode, "alert")
+            uri = rule.code.split("http_uri:path;")[1]
+            pattern = re.search(r'pcre:"/(.*)/i?";', uri)[1]
+            positive, negative = examples[rule.identifier]
+            self.assertRegex(positive, pattern)
+            self.assertNotRegex(negative, pattern)
+
+    def test_elastic_import_contract(self):
+        for rule in self.rules:
+            if rule.engine != "elastic":
+                continue
+            row = json.loads(rule.code)
+            self.assertEqual(str(UUID(row["rule_id"])), row["rule_id"])
+            self.assertIs(row["enabled"], False)
+            self.assertEqual(row["actions"], [])
+            self.assertEqual(row["interval"], "5m")
+            self.assertEqual(row["from"], "now-6m")
+            if row["type"] == "eql":
+                self.assertEqual(row["language"], "eql")
+                self.assertIn(
+                    "winlog.event_data.ServiceFileName", row["query"]
+                )
+                self.assertIn(r"*\\Windows\\Temp\\*", row["query"])
+            else:
+                self.assertEqual(row["language"], "kuery")
+                self.assertEqual(row["type"], "query")
+
+    def test_export_preserves_original_policy_bytes(self):
+        with temporary_workspace() as root:
+            rule = next(r for r in self.rules if r.engine == "wazuh")
+            path = root / rule.source
+            path.parent.mkdir(parents=True)
+            raw = (ROOT / rule.source).read_bytes()
+            path.write_bytes(raw)
+            out = root / "dist"
+            export_site(root, out)
+            self.assertEqual((out / rule.source).read_bytes(), raw)
+            self.assertEqual(check_site(out), [])
+            listing = out / "defensive/rules/index.html"
+            self.assertIn("110201.html", listing.read_text(encoding="utf-8"))
+
+
+class DetectionCommandTests(CommandTestCase):
+    def test_filters_and_unknown_id(self):
+        result = self.invoke("defense", "rules", "4697", "--engine", "wazuh",
+                             "--json")
+        self.assertEqual([r["id"] for r in json.loads(result)], ["110202"])
+        result = self.invoke("defense", "rules", "--engine", "ELK", "--json")
+        self.assertEqual(len(json.loads(result)), 3)
+        empty = self.invoke("defense", "rules", "--id", "9902", "--json",
+                            expected=1)
+        self.assertEqual(json.loads(empty), [])

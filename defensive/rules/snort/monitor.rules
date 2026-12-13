@@ -1,0 +1,4 @@
+# Snort 3. Inspect HTTP requests to the protected web segment.
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"BB WEB Root environment file requested"; flow:to_server,established; service:http; http_uri:path; content:"/.env",nocase,fast_pattern; pcre:"/^\/\.env$/i"; sid:9902001; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"BB WEB Git configuration requested"; flow:to_server,established; service:http; http_uri:path; content:"/.git/config",nocase,fast_pattern; pcre:"/^\/\.git\/config$/i"; sid:9902002; rev:1;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"BB WEB Repeated login submissions from one source"; flow:to_server,established; service:http; http_method; content:"POST"; pcre:"/^POST$/"; http_uri:path; content:"/login",fast_pattern; pcre:"/^\/login$/"; detection_filter:track by_src,count 14,seconds 60; sid:9902003; rev:1;)

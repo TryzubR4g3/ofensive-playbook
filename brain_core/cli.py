@@ -63,6 +63,7 @@ Defensive catalog
   defense search [terms]    Ranked search over defensive techniques,
                             tools and playbooks
   defense show <id>         Read a catalog note
+  defense rules [terms]     Find detections by engine, identifier or text
   defense advisory <CVE>    Show references and cached remediation data
   defense audit             Report writeup coverage and link issues
   defense check             Validate catalog notes and writeup reports
@@ -154,6 +155,7 @@ def defense(root: Path, argv: list[str]) -> int:
     """Dispatch the defense subcommands."""
     from .advisories import CVE_ID, format_advisory, get_advisory
     from .audit import audit_writeups
+    from .detections import ENGINES, load_detections
     from .catalog import (
         NOTE_TYPES,
         check_notes,
@@ -167,6 +169,11 @@ def defense(root: Path, argv: list[str]) -> int:
         description="Search defensive techniques, tools and playbooks.",
     )
     commands = parser.add_subparsers(dest="action")
+    rules = commands.add_parser("rules", help="find detection policies")
+    rules.add_argument("terms", nargs="*", help="match all terms")
+    rules.add_argument("--engine", type=str.lower, choices=[*ENGINES, "elk"])
+    rules.add_argument("--id", help="match an exact rule ID")
+    rules.add_argument("--json", action="store_true", help="list metadata")
     search = commands.add_parser("search", help="search the curated catalog")
     search.add_argument("query", nargs="*", help="search terms")
     search.add_argument("--tag", help="require an exact catalog tag")
@@ -202,10 +209,11 @@ def defense(root: Path, argv: list[str]) -> int:
     commands.add_parser(
         "check", help="validate catalog notes and writeup reports"
     )
-    if argv[:1] == ["search"]:
+    if argv and argv[0] in {"search", "rules"}:
         # Parse the leaf directly so filters can sit between query terms.
-        args = search.parse_intermixed_args(argv[1:])
-        args.action = "search"
+        leaf = search if argv[0] == "search" else rules
+        args = leaf.parse_intermixed_args(argv[1:])
+        args.action = argv[0]
     else:
         args = parser.parse_args(argv)
 
@@ -235,12 +243,33 @@ def defense(root: Path, argv: list[str]) -> int:
         return int(args.refresh and not record["data"])
 
     try:
+        if args.action == "rules":
+            engine = "elastic" if args.engine == "elk" else args.engine
+            matches = [
+                rule for rule in load_detections(root)
+                if (not engine or engine == rule.engine)
+                and (args.id is None or
+                     args.id.casefold() == rule.identifier.casefold())
+                and rule.matches(args.terms)
+            ]
+            if args.json:
+                print_json([rule.metadata() for rule in matches])
+            elif not matches:
+                print("No matching detections.")
+            else:
+                for rule in matches:
+                    label = ENGINES[rule.engine][0]
+                    print(f"{cyan(label)}  {bold(rule.identifier)}  "
+                          f"{rule.mode}")
+                    print(f"  {rule.title}\n  {dim(rule.source)}")
+            return int(not matches)
         notes = load_notes(root)
         if not notes:
             raise ValueError("The defensive catalog is empty")
         if args.action in {"audit", "check"}:
             report = audit_writeups(root, notes)
             if args.action == "check":
+                policies = load_detections(root)
                 issues = check_notes(root, notes) + report["errors"]
                 issues += [
                     f"{name} has no report header"
@@ -251,7 +280,8 @@ def defense(root: Path, argv: list[str]) -> int:
                 if not issues:
                     print(
                         f"Validated {len(notes)} catalog notes and "
-                        f"{report['reports']} writeup reports."
+                        f"{report['reports']} writeup reports. "
+                        f"Indexed {len(policies)} detection rules."
                     )
                 return int(bool(issues))
             elif args.json:

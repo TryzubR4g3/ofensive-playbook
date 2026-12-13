@@ -138,6 +138,9 @@ References section, and the search ranks title and tag matches above prose.
 | `defense search CWE-434 --type technique --limit 5` | Find up to five technique notes by CWE, title or keyword |
 | `defense search --tag CWE-915 --json` | Require an exact catalog tag, ignoring case and punctuation |
 | `defense show api-function-authorization` | Read the Markdown note for a search result ID |
+| `defense rules --engine snort` | Show Snort 3 alerts and policy paths |
+| `defense rules --engine wazuh 4697 --json` | Find rules mentioning an event in a Wazuh policy |
+| `defense rules --engine elk` | List disabled Elastic Security detections |
 | `defense advisory CVE-2021-44228` | Show official references and cached remediation details |
 | `defense advisory CVE-2021-44228 --refresh --json` | Refresh public advisory data and return structured results |
 | `defense audit --json` | Report coverage by platform, incomplete sources and historical link issues |
@@ -159,11 +162,17 @@ result. Set `BRAIN_CACHE_DIR` to override the cache directory.
 
 ## Detection rules
 
-The [detection library](defensive/rules/README.md) includes Suricata HTTP
-monitoring, a separate inline policy, Sigma rules for Windows Security
-events and YARA checks for staged files. Each group lists its prerequisites,
-likely false positives and verification steps. Download the raw policy
-from the reader or use the files in `defensive/rules/`.
+The [detection library](defensive/rules/README.md) covers HTTP inspection
+with Snort 3 and Suricata, Windows events with Wazuh and Sigma, Elastic
+Security queries for Windows and web logs, and YARA scans of staged files.
+Suricata blocking rules are separate. No command installs a policy.
+
+Open **Browse detection rules** in the reader to compare engines. Each
+rule has a searchable preview and a download of its complete policy file.
+Use `engine:wazuh 4697`, `engine:elk` or `type:rule status:drop` in search.
+In the terminal, run `python brain.py defense rules --id 9902001` for one
+exact ID or `python brain.py defense rules --json` for the inventory.
+`defense check` checks IDs and reads the inventory without starting engines.
 
 ## Writeups and PortSwigger coverage
 
@@ -313,7 +322,7 @@ and press `Ctrl+C` to stop the server. The `dist/` directory is ignored by Git.
 | `completion <shell>` | Print completion for bash, zsh or PowerShell |
 | `stats [--json]` | File counts for every section, the file total, topics and tracked machines |
 | `open <path>` | Print or open a note with `$EDITOR` |
-| `defense search\|show\|advisory\|audit\|check` | Defensive catalog commands |
+| `defense search\|show\|rules\|advisory\|audit\|check` | Defensive catalog commands |
 | `guide` | Worked examples for both halves |
 
 `new writeup` accepts `--platform`, `--difficulty`, `--status`

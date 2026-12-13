@@ -6,6 +6,18 @@ Confirm it against the service owner, event timeline and approved changes.
 The files are examples for local validation. The reader never loads a
 policy into a sensor.
 
+Run `python brain.py defense rules` for the live inventory. Filter with
+`--engine snort`, `--engine wazuh` or `--engine elk`. Check the local
+ID namespace before importing any rule. Keep previous policies available
+for rollback and review false positives before routing alerts to a queue.
+
+| Observation | Network policy | Windows or web logs |
+|---|---|---|
+| Requests for configuration files | [Snort 3](snort/monitor.rules) or [Suricata](suricata/monitor.rules) | [Elastic Security](elastic/detections.ndjson) checks for a successful response |
+| Repeated login submissions | [Snort 3](snort/monitor.rules) or [Suricata](suricata/monitor.rules) | Compare with authentication outcomes in application logs |
+| Security log cleared | No packet evidence required | [Wazuh](wazuh/windows-security.xml), [Elastic Security](elastic/detections.ndjson) or [Sigma](sigma/security-log-cleared.yml) |
+| New service references a temporary path | No packet evidence required | [Wazuh](wazuh/windows-security.xml), [Elastic Security](elastic/detections.ndjson) or [Sigma](sigma/service-in-temporary-directory.yml) |
+
 ## Network monitoring and prevention
 
 Download the [Suricata monitoring policy](suricata/monitor.rules).
@@ -38,7 +50,65 @@ suricata -T -S defensive/rules/suricata/monitor.rules
 suricata -T -S defensive/rules/suricata/inline-opt-in.rules
 ```
 
-## Endpoint events
+## Snort 3
+
+The [Snort 3 policy](snort/monitor.rules) uses HTTP inspection and the
+normalized URI path. Check the address ranges and ensure the sensor sees
+HTTP requests after TLS termination. SIDs `9902001` and `9902002` cover
+the same configuration paths as Suricata. A request alone cannot establish
+whether the server returned private data.
+
+SID `9902003` uses Snort's [detection filter](https://docs.snort.org/rules/options/post/detection_filter).
+It begins alerting when one source exceeds 14 matching POST requests in
+60 seconds. Later requests can generate additional events. Account for
+shared proxies and avoid counting alerts from two sensors as separate
+requests. Check the [URI selector](https://docs.snort.org/rules/options/payload/http/uri)
+against the application's route definitions.
+
+Use the local path to your Snort 3 configuration for this syntax check.
+
+```bash
+snort -T -c /etc/snort/snort.lua -R defensive/rules/snort/monitor.rules
+```
+
+## Wazuh
+
+The [Wazuh group](wazuh/windows-security.xml) expects decoded Windows
+Security events. Review the [upstream parent rules](https://github.com/wazuh/wazuh/blob/v4.12.0/ruleset/rules/0580-win-security_rules.xml)
+against the installed ruleset before testing in a staging manager.
+
+| Local ID | Parent | Expected fields | Review |
+|---|---|---|---|
+| 110201 | 60117 | Security channel and event 1102 | Confirm the log reset was authorized. The local rule extends the built-in match. |
+| 110202 | 60103 or 60100 | Security event 4697 and `win.eventdata.serviceFileName` | Check the service executable, arguments and signer against approved installations. |
+
+Use the [custom rule workflow](https://documentation.wazuh.com/current/user-manual/ruleset/rules/custom.html)
+and a separate local XML file. Verify parent selection and field casing
+with a sanitized event in [wazuh-logtest](https://documentation.wazuh.com/current/user-manual/reference/tools/wazuh-logtest.html).
+Check for an existing active response that could act on the assigned
+levels or groups. The supplied group defines no response actions.
+
+## Elastic Security for ELK
+
+Review the disabled [NDJSON rules](elastic/detections.ndjson) in an
+isolated Kibana space. Use the [Elastic Security rule import](https://www.elastic.co/docs/solutions/security/detect-and-alert/manage-detection-rules).
+Compare `rule_id` values before import to avoid replacing local work.
+Keep the rules disabled while reviewing the data views and previewing
+matches. Set the index patterns to match your Elastic Agent, Beats or
+Logstash output.
+
+- The Windows rules use `winlog.channel` and `event.code`. The service
+  rule also needs `winlog.event_data.ServiceFileName`. Check that the
+  field is mapped as a keyword and preserves backslashes for the
+  [EQL comparison](https://www.elastic.co/docs/reference/query-languages/eql/eql-syntax).
+- The web rule needs `url.path` and numeric `http.response.status_code`.
+  Compare a synthetic 200 response on a private configuration path with
+  a 403 on that path and a 200 on an ordinary page. Only the first should
+  match. Check for catch-all pages before classifying a data exposure.
+- Each rule runs every five minutes with a six-minute lookback when
+  enabled. Check ingestion lag, duplicates and maintenance windows first.
+
+## Sigma endpoint events
 
 Use these Sigma rules with the Windows Security channel. Map fields to
 the destination SIEM or EDR schema before enabling alerts.

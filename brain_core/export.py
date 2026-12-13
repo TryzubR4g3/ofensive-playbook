@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from . import CONTENT_PARTS, SECTIONS, section_path
+from .detections import ENGINES, load_detections
 from .library import connect_documents, describe
 from .web_markdown import (
     CODE_LANGUAGES, page_title, plain_text, render_markdown,
@@ -212,11 +213,6 @@ def _collect_documents(root: Path) -> tuple[dict, list[Path]]:
                 path = source.relative_to(root).with_suffix(".html")
                 pages[path.as_posix()] = _markdown_page(source, section, root)
                 continue
-            if section == "defense" and "rules" in source.parts and (
-                suffix in {".yml", ".yar", ".rules"}
-            ):
-                copies.append(source)
-                continue
             if suffix in PUBLIC_ASSETS:
                 copies.append(source)
             if suffix not in CODE_LANGUAGES and suffix != ".txt":
@@ -242,6 +238,25 @@ def _collect_documents(root: Path) -> tuple[dict, list[Path]]:
         relative = source.with_suffix(".html").name
         pages[relative] = _markdown_page(source, "root", root)
     connect_documents(pages)
+    # One policy may contain several rules. Keep a single raw download
+    # and a stable, individually searchable page for each native ID.
+    for rule in load_detections(root):
+        source = root / rule.source
+        if source not in copies:
+            copies.append(source)
+        url = f"defensive/rules/{rule.engine}/{rule.identifier}.html"
+        if url in pages:
+            raise ValueError(f"duplicate output page: {url}")
+        label = ENGINES[rule.engine][0]
+        pages[url] = {
+            **rule.metadata(), "section": "defense", "type": "rule",
+            "platform": label, "status": rule.mode, "code": rule.code,
+            "tags": f"{rule.engine}, {rule.mode}" + (
+                ", elk" if rule.engine == "elastic" else ""
+            ),
+            "text": f"{label} {rule.identifier} {rule.code}",
+            "guide": "defensive/rules/README.html" in pages,
+        }
     return pages, copies
 
 
@@ -290,6 +305,7 @@ def export_site(root: Path, out: Path) -> dict:
             "type": page["type"],
             "platform": page.get("platform", ""),
             "status": page.get("status", ""),
+            "engine": page.get("engine", ""),
             "text": page["text"],
         }
         for relative, page in sorted(pages.items())

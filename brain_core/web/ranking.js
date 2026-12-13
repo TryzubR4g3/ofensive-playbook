@@ -35,7 +35,7 @@ const librarySearch = (() => {
     const words = [];
     const quoted = [];
     const ids = [];
-    const plain = query.replace(/\b(type|section|platform|status|tag|technology):("[^"]+"|\S+)/gi,
+    const plain = query.replace(/\b(type|section|platform|status|tag|technology|engine):("[^"]+"|\S+)/gi,
       (_, key, value) => {
         filters.push([key.toLowerCase(), normalize(value)]);
         return " ";
@@ -54,6 +54,7 @@ const librarySearch = (() => {
   function accepts(entry, [key, value]) {
     const {item} = entry;
     if (key === "technology" || key === "tag") return entry.tags.includes(value);
+    if (key === "engine" && value === "elk") return item.engine === "elastic";
     return normalize(item[key] || "") === value;
   }
 

@@ -21,6 +21,10 @@
 
 ### Defensive content
 
+- Added Snort 3 alerts, Wazuh Windows event rules and disabled Elastic
+  Security detections. Added rule previews, engine filters, policy
+  downloads and the `defense rules` command.
+
 - Added Suricata monitoring and optional inline policies, Windows Security
   event rules in Sigma, and YARA checks for staged files.
 - Added a glossary and an API permission comparison.

@@ -72,3 +72,11 @@ jobs:
           sudo suricata -T -S "$PWD/defensive/rules/suricata/inline-opt-in.rules"
       - name: Check Sigma and YARA fixtures
         run: python tests/validate_rules.py
+      - name: Load the HTTP policy in Snort 3
+        run: |
+          docker run --rm -v "$PWD/defensive/rules/snort:/policies:ro" alpine:3.23 sh -ec '
+            apk add --no-cache snort
+            config=$(find /etc /usr -name snort.lua -print -quit)
+            test -n "$config"
+            snort -T -c "$config" -R /policies/monitor.rules
+          '

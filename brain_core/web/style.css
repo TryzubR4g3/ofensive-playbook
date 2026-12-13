@@ -822,6 +822,57 @@ code, pre {
 .quick, .letters { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-block: 1rem; }
 .quick a { text-decoration: none; color: var(--text); font-weight: 500; }
 .quick a:hover { color: var(--accent); text-decoration: underline; }
+
+/* Preserve the engine, native ID and policy action on narrow screens. */
+.engines, .rule-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-block: 1.25rem;
+}
+.engines a {
+  padding: .35rem .7rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text);
+}
+.engines small { color: var(--secondary); margin-left: .35rem; }
+.engines a[aria-current], .engines a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--active);
+}
+.rule-list { list-style: none; padding: 0; border-top: 1px solid var(--border); }
+.rule-list a {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: .85rem .65rem;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--text);
+}
+.rule-list a:hover, .rule-list a:focus-visible { background: var(--hover); }
+.rule-list a:hover strong { text-decoration: underline; }
+.rule-list strong { font-weight: 600; }
+.rule-list code { display: block; font: .8rem/1.6 var(--mono); color: var(--secondary); }
+.rule-list span, .rule-meta { font-size: .86rem; color: var(--secondary); }
+.rule-list .mode, .rule-meta .mode {
+  font: .8rem/1.5 var(--mono);
+  color: var(--accent);
+  background: var(--active);
+  padding: .08rem .5rem;
+  border-radius: var(--radius);
+}
+.rule-list .drop, .rule-meta .drop { color: var(--warning); background: var(--surface); }
+@media (max-width: 62rem) {
+  .rule-list a { grid-template-columns: 1fr auto; gap: .35rem; }
+  .rule-list div { grid-column: 1 / -1; grid-row: 2; }
+}
 .letters a { font: 600 1rem var(--mono); padding: .375rem; }
 .listing small { display: block; color: var(--secondary); margin-top: .25rem; }
 .doc-meta, .hint, .saved-row small, .reading-settings { color: var(--secondary); font-size: .875rem; }

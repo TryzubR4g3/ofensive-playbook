@@ -1,24 +1,21 @@
 """Regression tests for links, orphans, context and completion."""
 
 import json
-import tempfile
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
-from pathlib import Path
 
 from brain_core import ROOT
 from brain_core.aliases import canonical, suggestions
 from brain_core.export import export_site
 from brain_core.legacy import _resolve_file
 from brain_core.links import check_links, orphan_notes
-from tests.support import CommandTestCase
+from tests.support import CommandTestCase, temporary_workspace
 
 
 class CatalogNavigationTests(unittest.TestCase):
     def test_defensive_landing_counts_and_links_to_exported_children(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+        with temporary_workspace() as root:
             for name in (
                 "playbooks/review.md", "tools/logs.md", "tools/api/spec.md",
                 "resources/guide.md", "overview.md",
@@ -45,8 +42,7 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(check_links(ROOT), [])
 
     def test_link_outside_the_repository_is_reported(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+        with temporary_workspace() as root:
             (root / "page.md").write_text(
                 "[outside](../../etc/passwd)\n", encoding="utf-8"
             )
@@ -57,8 +53,7 @@ class LinkTests(unittest.TestCase):
             )
 
     def test_broken_link_is_reported_with_position(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+        with temporary_workspace() as root:
             (root / "notes").mkdir()
             (root / "notes" / "good.md").write_text(
                 "# Good\n", encoding="utf-8"
@@ -76,8 +71,7 @@ class LinkTests(unittest.TestCase):
 
 class OrphanTests(unittest.TestCase):
     def test_linked_note_is_not_orphan_and_readme_is_not_a_source(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+        with temporary_workspace() as root:
             (root / "offensive" / "tools").mkdir(parents=True)
             (root / "offensive" / "writeups").mkdir()
             (root / "offensive" / "tools" / "linked.md").write_text(

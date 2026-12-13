@@ -3,11 +3,9 @@
 import json
 import html
 import re
-import tempfile
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
-from pathlib import Path
 
 from brain_core import ROOT
 from brain_core.cli import export_command
@@ -15,7 +13,7 @@ from brain_core.export import check_site, export_site
 from brain_core.web_markdown import render_markdown
 from brain_core.paths import route_report, validate
 from brain_core.writeups import create_writeup, lint_file
-from tests.support import CommandTestCase
+from tests.support import CommandTestCase, temporary_workspace
 
 
 class PathTests(unittest.TestCase):
@@ -35,8 +33,7 @@ class PathTests(unittest.TestCase):
 
 class ExportTests(unittest.TestCase):
     def test_citations_and_unresolved_sections_survive_export(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+        with temporary_workspace() as root:
             docs = root / "docs"
             docs.mkdir()
             (docs / "guide.md").write_text(
@@ -72,8 +69,7 @@ class ExportTests(unittest.TestCase):
         self.assertIn('&lt;b&gt;literal&lt;/b&gt;', body)
 
     def test_export_protects_sources_and_indexes_public_documents(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+        with temporary_workspace() as root:
             directory = root / "defensive" / "tools"
             directory.mkdir(parents=True)
             (directory / "report.md").write_text(
@@ -101,9 +97,9 @@ class ExportTests(unittest.TestCase):
             )
 
     def test_pages_links_search_index_and_assets(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp) / "repo"
-            out = Path(temp) / "site"
+        with temporary_workspace() as workspace:
+            root = workspace / "repo"
+            out = workspace / "site"
             (root / "offensive" / "tools").mkdir(parents=True)
             (root / "offensive" / "scripts").mkdir()
             (root / "offensive" / "tools" / "a.md").write_text(
@@ -165,9 +161,9 @@ class ExportTests(unittest.TestCase):
             self.assertNotIn("__VERSION__", script)
 
     def test_asset_version_changes_with_search_content(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp) / "repo"
-            out = Path(temp) / "site"
+        with temporary_workspace() as workspace:
+            root = workspace / "repo"
+            out = workspace / "site"
             (root / "offensive" / "tools").mkdir(parents=True)
             note = root / "offensive" / "tools" / "a.md"
             note.write_text("# A\n\nFirst.\n", encoding="utf-8")
@@ -189,9 +185,9 @@ class ExportTests(unittest.TestCase):
             self.assertIn(f"search-index.json?v={version()}", script)
 
     def test_heading_anchors_code_labels_and_list_wrapping(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp) / "repo"
-            out = Path(temp) / "site"
+        with temporary_workspace() as workspace:
+            root = workspace / "repo"
+            out = workspace / "site"
             (root / "offensive" / "tools").mkdir(parents=True)
             (root / "offensive" / "tools" / "a.md").write_text(
                 "# A\n\n<!-- hidden -->\n\n"
@@ -214,9 +210,9 @@ class ExportTests(unittest.TestCase):
 
 class ExportCommandTests(unittest.TestCase):
     def test_clean_removes_stale_pages_and_check_reports_breakage(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp) / "repo"
-            out = Path(temp) / "site"
+        with temporary_workspace() as workspace:
+            root = workspace / "repo"
+            out = workspace / "site"
             (root / "offensive" / "tools").mkdir(parents=True)
             (root / "offensive" / "tools" / "a.md").write_text(
                 "# A\n\nSee [B](b.md).\n", encoding="utf-8"
@@ -257,8 +253,7 @@ class ExportCommandTests(unittest.TestCase):
 
 class WriteupTests(unittest.TestCase):
     def test_scaffold_and_lint(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+        with temporary_workspace() as root:
             note = (
                 root / "defensive" / "techniques" / "input-boundaries.md"
             )

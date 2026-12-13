@@ -5,9 +5,18 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@contextmanager
+def temporary_workspace() -> Iterator[Path]:
+    """Provide a canonical root even when Windows TEMP uses a short alias."""
+    with tempfile.TemporaryDirectory() as temp:
+        yield Path(temp).resolve()
 
 
 class CommandTestCase(unittest.TestCase):

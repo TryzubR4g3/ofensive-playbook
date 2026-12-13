@@ -7,7 +7,6 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import replace
 from io import StringIO
-from pathlib import Path
 from unittest.mock import patch
 
 from brain_core import ROOT
@@ -16,7 +15,7 @@ from brain_core.audit import audit_writeups
 from brain_core.catalog import check_notes, load_notes, normalize, rank_notes
 from brain_core.cli import main
 from brain_core.markdown import relative_links
-from tests.support import CommandTestCase
+from tests.support import CommandTestCase, temporary_workspace
 
 
 class CatalogTests(unittest.TestCase):
@@ -96,8 +95,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(rank_notes([alias, note], "RELEASE review")[0], note)
 
     def test_duplicate_ids_fail_validation(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+        with temporary_workspace() as root:
             for folder in ("tools", "techniques"):
                 directory = root / "defensive" / folder
                 directory.mkdir(parents=True)

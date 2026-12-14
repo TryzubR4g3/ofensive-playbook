@@ -62,13 +62,10 @@ defensive checks and mitigations to catalog notes.
 
 ## Review snapshot
 
-The local audit on 10 December 2026 validated 110 report blocks, including 23
-PortSwigger writeups. The writeups retain the original text, links, screenshots,
-commands and captured output.
-
-Nine sources were marked `Limited detail` in that snapshot. They are placeholders
-or stop before the author records an outcome; the audit reports their current
-paths.
+On 14 December 2026, `brain defense audit` validated all 110 report blocks.
+Eight writeups had `Limited detail` status. Of the 23 PortSwigger reports,
+21 were `Documented` and two had `Limited detail` status. The password
+change lab now records the successful sign-in and lab completion.
 
 An earlier link review recorded eight unresolved relative references in Silentium (1), Checkpoint (2), res (2), VulnNet Internal (1) and Marketplace (2). The current audit reports no unresolved legacy links; the report headers provide the current defensive references. Run `brain defense audit --json` for current counts and paths.
 
@@ -89,7 +86,7 @@ An earlier link review recorded eight unresolved relative references in Silentiu
 | Four-digit 2FA code brute force | [Attack analysis](../offensive/techniques/creds/2fa-step-bypass.md) and [defensive controls](../defensive/techniques/login-throttling.md) | Code entropy, attempt limits and partial-session handling |
 | Password reset token replay with a client-supplied username | [Attack analysis](../offensive/techniques/creds/password-reset-flaws.md) and [defensive controls](../defensive/techniques/web-access-control.md) | Token-to-account binding, single-use expiry and uniform responses |
 | Password reset poisoning through a forwarding header | [Attack analysis](../offensive/techniques/creds/password-reset-flaws.md) and [defensive controls](../defensive/techniques/web-access-control.md) | Canonical link host, trusted proxy header handling and token lifetime |
-| Password change brute force | [Attack analysis](../offensive/techniques/creds/password-reset-flaws.md) and [defensive controls](../defensive/techniques/login-throttling.md) | Current-password check, rate limits and generic failures |
+| [Password change brute force](../offensive/writeups/PortSwigger/Authentication-vulnerabilities/Password-brute-force-via-password-change.md) | [Account binding](../offensive/techniques/creds/password-reset-flaws.md), [controls](../defensive/techniques/login-throttling.md#password-change-controls), [regression checks](../defensive/playbooks/login-query-review.md#review-password-changes) and [Caido evidence review](../defensive/tools/caido-http-history.md) | Verify session ownership, failure handling and throttling. Distinguish account access from a password update. |
 | Stay-logged-in cookie brute force | [Web authorization and account recovery](../defensive/techniques/web-access-control.md) and [credential exposure prevention](../defensive/techniques/secret-handling.md) | Opaque server-side session tokens, password-derived cookie risk and rate limits |
 | Offline password cracking through XSS | [Input and interpreter boundaries](../defensive/techniques/input-boundaries.md) and [credential exposure prevention](../defensive/techniques/secret-handling.md) | Context-aware output encoding, `HttpOnly` cookies and cookie contents |
 | File upload validation | [Upload validation and isolation](../defensive/techniques/file-upload.md) | File validation and storage outside executable paths |

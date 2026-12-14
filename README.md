@@ -114,6 +114,8 @@ to examine the evidence. Pass a result's ID to `defense show`.
 | Find controls and review procedures | `python brain.py defense search "file upload"` |
 | Read the control | `python brain.py defense show file-upload` |
 | Open the review checklist | `python brain.py defense show file-upload-review` |
+| Find [password change controls](defensive/techniques/login-throttling.md#password-change-controls), tests and review tools | `python brain.py defense search --tag "password change"` |
+| Read the [Caido HTTP history guide](defensive/tools/caido-http-history.md) | `python brain.py defense show caido-http-history` |
 | Find a Wireshark workflow | `python brain.py defense search wireshark --type tool` |
 | Show up to three API playbooks | `python brain.py defense search api --type playbook --limit 3` |
 | Find technical notes by exact tag | `python brain.py defense search --tag CWE-915 --type technique` |
@@ -189,6 +191,7 @@ to narrow the results.
 | Playbooks with an exact tag | `type:playbook tag:"file upload"` |
 | Notes tagged with a technology | `technology:OpenAPI` |
 | A defensive tool workflow | `section:defense type:tool wireshark` |
+| The Caido workflow for the [PortSwigger password change lab](offensive/writeups/PortSwigger/Authentication-vulnerabilities/Password-brute-force-via-password-change.md) | `type:tool tag:"password change"` |
 | Rules marked for inline blocking | `type:rule status:drop` |
 
 Use **↑** and **↓** to select a result, **Enter** to open it and **Esc**

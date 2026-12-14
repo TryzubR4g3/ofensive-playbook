@@ -37,6 +37,11 @@ A password change must also require the current password and apply throttling.
 Without a limit, an attacker can test candidate passwords through the change
 form.
 
+For a signed-in change, compare the account named by the form with the
+session owner recorded by the application. In the PortSwigger case, the
+successful sign-in confirmed account access. Establishing that the password
+itself changed would require a separate record of a successful update.
+
 ## Payload / Steps
 
 1. Request a reset for the test account and inspect the link for account fields.
@@ -80,5 +85,6 @@ both flows per account and per client.
 - [Password reset poisoning via middleware](../../writeups/PortSwigger/Authentication-vulnerabilities/Password-reset-poisoning-via-middleware.md)
 - [Password brute-force via password change](../../writeups/PortSwigger/Authentication-vulnerabilities/Password-brute-force-via-password-change.md)
 - [Web authorization and account recovery](../../../defensive/techniques/web-access-control.md)
+- [Password change regression checks](../../../defensive/playbooks/login-query-review.md#review-password-changes)
 - [Credential exposure prevention](../../../defensive/techniques/secret-handling.md)
 - [Login query security review](../../../defensive/playbooks/login-query-review.md)

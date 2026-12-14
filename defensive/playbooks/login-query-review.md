@@ -1,8 +1,8 @@
 # Login query security review
 
-<!-- tags: login flow, login security, authentication, SQL injection, credential checks, sessions, regression testing -->
+<!-- tags: login flow, login security, authentication, password change, SQL injection, credential checks, sessions, regression testing -->
 
-Review account lookup, credential verification and session creation as separate checks in the login flow.
+Review account lookup, credential verification and session creation at sign-in. Check that the same account owns the session and the credential in a self-service password change.
 
 ## Review checks
 
@@ -23,8 +23,30 @@ Review account lookup, credential verification and session creation as separate 
 2. With two synthetic accounts, verify that each failed sign-in updates the expected counter and that a successful sign-in on one account leaves the other account's failure state unchanged.
 3. Check that nonexistent, active, and locked accounts produce the same public failure response. Review timing samples collected under the same conditions, and compare the distributions alongside server-side traces.
 
+## Review password changes
+
+Use synthetic accounts and a test credential store. Record the credential
+version for each account before the test so you can check for writes without
+copying password hashes into the report.
+
+| Test fixture | Expected decision | Evidence to verify |
+|---|---|---|
+| Missing or expired session | Reject the change | No credential lookup or write |
+| Form account differs from the session owner | Reject the conflicting identity | No check against the other account, no write and no change to its failure counter |
+| Current password check fails | Deny the change and count the failure | The session owner's counter advances and the credential version stays the same |
+| New password confirmation fails | Reject the update | Neither account's credential version changes |
+| Attempt limit already reached | Enforce the limit | A limit decision appears in the audit trail and no password changes |
+| All checks pass | Allow the change | Only the session owner's credential version advances |
+
+Confirm that changing the state of an unrelated account cannot affect the
+public status, redirect or message for a rejected request. Correlate each
+response with the authorization decision and the final credential version.
+Record a successful sign-in separately from a password update.
+
 ## References
 
+- [Password change controls](../techniques/login-throttling.md#password-change-controls)
+- [Caido HTTP history for evidence review](../tools/caido-http-history.md)
 - [SQL injection in login queries](../techniques/sql-login-query.md)
 - [Username enumeration through authentication responses](../techniques/username-enumeration.md)
 - [Login throttling and trusted client identity](../techniques/login-throttling.md)

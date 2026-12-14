@@ -127,6 +127,7 @@ References section, and the search ranks title and tag matches above prose.
 | `defense search "OpenAPI" --type tool --json` | Search tool notes and return structured results |
 | `defense search CWE-434 --type technique --limit 5` | Find up to five technique notes by CWE, title or keyword |
 | `defense search --tag CWE-915 --json` | Require an exact catalog tag, ignoring case and punctuation |
+| `defense search --tag "password change"` | Find session ownership checks, regression tests and the [Caido traffic review](../defensive/tools/caido-http-history.md) |
 | `defense show api-function-authorization` | Read the Markdown note for a search result ID |
 | `defense rules --engine snort` | Show Snort 3 alerts and policy paths |
 | `defense rules --engine wazuh 4697 --json` | Find rules mentioning an event in a Wazuh policy |
@@ -386,10 +387,10 @@ a citation. Verifying effectiveness requires a separate control review.
 
 ## Coverage snapshot
 
-Counts from `brain stats` over this checkout on 10 December 2026: 87 tools, 107
-exploits, 39 privilege-escalation notes, 44 techniques, 16 playbooks, 22
-payloads, 41 scripts, 30 defensive catalog notes and 110 writeups. Run the
-command to refresh them.
+On 14 December 2026, `brain stats` counted 87 tools, 107 exploits,
+39 privilege-escalation notes, 44 techniques, 16 playbooks, 22 payloads,
+41 scripts and 110 writeups in this checkout. `brain defense check` counted
+31 catalog notes and 60 detection rules. Run both commands for current counts.
 
 ## Maintaining the repository
 

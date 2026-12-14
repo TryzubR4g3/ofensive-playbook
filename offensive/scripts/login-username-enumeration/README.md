@@ -48,6 +48,7 @@ expired.
 
 | Writeup | Recorded material | What it shows |
 |---|---|---|
+| [Password brute-force via password change](../../writeups/PortSwigger/Authentication-vulnerabilities/Password-brute-force-via-password-change.md) | HTTP captures, an HTML warning, a Caido HTTPQL filter and form data | The sign-in confirmed account access. The captured exchanges and filter remain with the lab evidence. |
 | [Username enumeration via response timing](../../writeups/PortSwigger/Authentication-vulnerabilities/Username-enumeration-via-response-timing.md) | Burp Intruder record and HTTP request example | Failed sign-ins differed in response time. The request shows the `X-Forwarded-For` header the case varied to avoid the login limit. |
 | [Username enumeration via different responses](../../writeups/PortSwigger/Authentication-vulnerabilities/Username-enumeration-via-different-responses.md) | HTTP request, HTML response, and Burp result notes | A different error body revealed that a username existed before authentication. |
 | [Username enumeration via subtly different responses](../../writeups/PortSwigger/Authentication-vulnerabilities/Username-enumeration-via-subtly-different-response.md) | Burp result notes | An exact-text discrepancy exposed account existence. |

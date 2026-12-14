@@ -100,7 +100,14 @@ class CommandTests(CommandTestCase):
         report = json.loads(self.invoke("check", "--json"))
         self.assertTrue(report["ok"])
         self.assertEqual(report["broken_links"], [])
-        self.assertEqual(report["notes"], 30)
+        catalog = ROOT / "defensive"
+        expected_notes = sum(
+            1
+            for folder in ("techniques", "playbooks", "tools")
+            for path in (catalog / folder).glob("*.md")
+            if path.is_file()
+        )
+        self.assertEqual(report["notes"], expected_notes)
         self.assertEqual(
             report["reports"],
             len(list((ROOT / "offensive" / "writeups").rglob("*.md"))),

@@ -23,13 +23,15 @@ Find and read notes
                             defense, docs or writeups
   search --json <terms>     Structured results: section, path, matches
   search <terms> -C N       Show N context lines (-A/-B for one side)
-  cmd <terms>               Search fenced command blocks only
-  tool|exploit|technique|payload|script|writeup <name> [--json]
-                            Read a note; JSON lists every matching path
+  cmd <terms>               Search code blocks and marked command lines
+  <collection> [name] [--json]
+                            List entries or read a named file with tool,
+                            technique, exploit, payload, privesc, playbook,
+                            script, writeup or doc. JSON lists matches.
   <topic> [keyword]         Search one phase scope (recon, privesc, web, ...)
   topics                    List every topic scope
   list <section|all>        List the files in a section
-  open <path>               Print or open a note with $EDITOR
+  open <path>               Open with $EDITOR or $VISUAL, or print the file
   guide                     Show worked examples for both halves
 
 Explore the repository
@@ -39,7 +41,6 @@ Explore the repository
   machine --list [--json]   List every machine with its note count
   coverage [--json] [--missing]
                             Offensive families against defensive notes
-  path [name] [--json]      Curated study routes: oscp, cpts, web, ad
   cve <CVE-ID> [--json]     Every note and writeup that cites a CVE
   cwe <CWE-ID> [--json]     Every note that cites a CWE
   code <language> <terms>   Search extracted scripts by language
@@ -48,7 +49,9 @@ Explore the repository
 
 Repository maintenance
   stats [--json]            Count files by section, topics and machines
-  check [--json]            Validate links, catalog notes and reports
+  check [--editorial] [--json]
+                            Check links, notes and reports. Add --editorial
+                            for duplicate titles and unlinked notes.
   completion <shell>        Print completion for bash, zsh or PowerShell
   scripts check [--json]    Syntax-check the extracted scripts
   export [--out DIR]        Build the HTML edition; --clean removes old

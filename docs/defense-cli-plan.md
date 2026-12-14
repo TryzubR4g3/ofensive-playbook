@@ -132,7 +132,6 @@ the wrapper.
 | `brain_core/coverage.py` | Compare offensive families with defensive catalog notes |
 | `brain_core/identifiers.py` | Index CVE/CWE references and add `ids:` metadata |
 | `brain_core/scripts.py` | Syntax-check the extracted scripts with local tools |
-| `brain_core/paths.py` | Curated study routes over existing notes |
 | `brain_core/export.py` | Render the HTML edition with sidebar search, heading anchors, labelled code blocks and source viewers |
 | `brain_core/writeups.py` | Scaffold report blocks and lint writeup structure |
 | `brain_core/legacy.py`, `brain_core/legacy_topics.py` | Unified search over every section, note and script display, topic scopes and back-references |
@@ -163,8 +162,8 @@ compares each directory under `offensive/exploits/` and `offensive/techniques/` 
 catalog: a direct link marks the family `covered`, shared tags mark it
 `inferred`, and no overlap marks it `missing`. `brain cve` and `brain cwe`
 index identifiers across every section, and `brain scripts check` runs the
-available Python, Bash, Node and PHP syntax checkers. `brain path` prints the
-four curated routes. `brain export` writes `dist/brain` with a page per
+available Python, Bash, Node and PHP syntax checkers.
+`brain export` writes `dist/brain` with a page per
 Markdown note, script and plain-text document, plus the browser search index.
 `brain serve` previews that export on localhost. `brain new` and
 `brain lint` scaffold and validate writeup report blocks. The linter reports
@@ -190,7 +189,6 @@ note commands; this table covers the maintenance and audit commands.
 | `coverage` | `--json`, `--missing` | `python brain.py coverage --missing` |
 | `cve` | `<CVE-ID>`, `--json` | `python brain.py cve CVE-2014-6287` |
 | `cwe` | `<CWE-ID\|number>`, `--json` | `python brain.py cwe 434 --json` |
-| `path` | `[name]`, `--json` | `python brain.py path oscp --json` |
 | `orphans` | `--json`, `--section SECTION` | `python brain.py orphans --section techniques` |
 | `code` | `<language> <terms>` | `python brain.py code python requests` |
 | `defense search` | `--type`, `--limit`, `--json` | `python brain.py defense search CWE-434 --type technique --limit 5` |

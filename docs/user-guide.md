@@ -302,17 +302,16 @@ and press `Ctrl+C` to stop the server. The `dist/` directory is ignored by Git.
 | `search --json <terms>` | Structured results: section, path, line and text |
 | `find <terms>` | Alias for `search` across every section |
 | `search <terms> -C N` | Search with N context lines (`-A`/`-B` for one side only) |
-| `cmd <terms>` | Search fenced command blocks only |
+| `cmd <terms>` | Search fenced code blocks and marked command lines |
 | `<topic> [keyword]` | Search one phase scope such as `recon`, `privesc` or `web` |
 | `topics` | List every phase scope |
-| `tool`, `technique`, `exploit`, `payload`, `playbook`, `script`, `writeup` | Open one note, or list the section when no name is given |
+| `tool`, `technique`, `exploit`, `payload`, `privesc`, `playbook`, `script`, `writeup`, `doc` | Open one note, or list the section when no name is given |
 | `list [section\|all]` | List the files in a section |
 | `used-on <machine>` | Notes tagged with one machine |
 | `backrefs <note>` | Writeups that link to a note |
 | `orphans [--json] [--section X]` | Notes that no Markdown file links to (README indexes excluded) |
 | `machine <name> [--json]` | Notes, writeup and scripts used on one machine (`--list` for all; `--list --json` for structured rows) |
 | `coverage [--json] [--missing]` | Offensive families against the defensive catalog |
-| `path [name] [--json]` | Curated study route: `oscp`, `cpts`, `web` or `ad` |
 | `cve <CVE-ID> [--json]` | Every note, writeup and command that cites a CVE |
 | `cwe <CWE-ID> [--json]` | Every note that cites a CWE |
 | `code <language> <terms>` | Search extracted scripts by language |
@@ -321,10 +320,10 @@ and press `Ctrl+C` to stop the server. The `dist/` directory is ignored by Git.
 | `serve [--out DIR] [--port N]` | Preview an existing export on the loopback interface (defaults to `dist/brain` and port 8000) |
 | `new writeup <path>` | Scaffold a Ra-style lab or web writeup |
 | `lint <file\|--all> [--json]` | Validate report blocks, fences, links and `Used on` |
-| `check [--json]` | Validate relative links, catalog notes and report headers |
+| `check [--editorial] [--json]` | Validate relative links, catalog notes and report headers. Add `--editorial` for duplicate titles and unlinked notes. |
 | `completion <shell>` | Print completion for bash, zsh or PowerShell |
 | `stats [--json]` | File counts for every section, the file total, topics and tracked machines |
-| `open <path>` | Print or open a note with `$EDITOR` |
+| `open <path>` | Open with `EDITOR` or `VISUAL`, or print the file if neither is set |
 | `defense search\|show\|rules\|advisory\|audit\|check` | Defensive catalog commands |
 | `guide` | Worked examples for both halves |
 
@@ -437,7 +436,6 @@ bash brain cwe CWE-434                 # every note that cites a CWE
 bash brain orphans --section techniques  # unlinked technique notes
 bash brain code python requests        # search only Python extracts
 bash brain scripts check               # syntax-check the extracted scripts
-bash brain path oscp                   # ordered study route across the notes
 bash brain export --out dist/brain     # static site with client-side search
 bash brain new writeup TRY/Medium/NewBox --difficulty Medium
 bash brain new writeup PortSwigger/Web/NewLab --template web

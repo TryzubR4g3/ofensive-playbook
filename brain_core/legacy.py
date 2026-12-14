@@ -24,7 +24,7 @@ Usage
                                  scripts, defense, docs, writeups.
   brain search --json <query>    Machine-readable results
                                  (section, path, matches).
-  brain cmd    <query>           Grep inside fenced ``` code blocks only.
+  brain cmd    <query>           Search fenced code blocks.
                                  Lines below `Command:`, `CLI:` or
                                  `<!-- brain:command -->` also count.
 
@@ -40,11 +40,11 @@ Usage
                                          (or list all).
   brain tool      <name> --json        All matching note paths as JSON.
   brain script    [name]                Show a script extract (or list all).
-  brain list    [tools|exploits|payloads|scripts|defense|docs|writeups|all]
+  brain list    [section|all]           List the files in a collection.
 
   brain used-on <Machine>        Every note tagged "Used on: <Machine>".
   brain backrefs <note>          Every writeup that links to <note>.
-  brain open    <path>           Open in $EDITOR (falls back to cat).
+  brain open    <path>           Use $EDITOR or $VISUAL, or print the file.
 
   brain check                    Validate Markdown links, notes and reports.
   brain orphans [--json]         Notes with no inbound link.
@@ -53,7 +53,6 @@ Usage
   brain coverage                 Offensive families against controls.
   brain cve <CVE-ID>             Notes and writeups that cite a CVE.
   brain cwe <CWE-ID>             Notes that cite a CWE.
-  brain path [name]              Curated study routes.
   brain code <language> <term>  Search native script extracts.
   brain export [--out DIR]       Build the HTML edition; --clean and --check
                                  manage stale output and generated links.
@@ -1702,55 +1701,6 @@ def cmd_code(argv: list[str]) -> int:
     return 0
 
 
-def cmd_path(argv: list[str]) -> int:
-    """Show the curated study routes."""
-    from .paths import ROUTES, names, route_report
-
-    argv = list(argv)
-    json_out = "--json" in argv
-    argv = [a for a in argv if a != "--json"]
-    if not argv:
-        if json_out:
-            print(
-                json.dumps(
-                    [route.metadata() for route in ROUTES.values()],
-                    indent=2,
-                    ensure_ascii=False,
-                )
-            )
-            return 0
-        for name, route in ROUTES.items():
-            print(
-                f"  {cyan(name):10}  {route.title}  "
-                f"{dim(f'({len(route.steps)} steps)')}"
-            )
-            print(f"              {dim(route.summary)}")
-        print(dim("\nRun: brain path <name> [--json]"))
-        return 0
-    if len(argv) > 1:
-        print(red("usage: brain path [name] [--json]"))
-        return 2
-
-    report = route_report(ROOT, argv[0])
-    if json_out:
-        print(json.dumps(report, indent=2, ensure_ascii=False))
-        return 0 if report["found"] else 1
-    if not report["found"]:
-        print(red(f"Unknown path '{argv[0]}'."))
-        if report["suggestions"]:
-            print(dim("  Did you mean: " + " · ".join(report["suggestions"])))
-        print(dim("  available: " + ", ".join(names())))
-        return 1
-
-    print(bold(report["title"]))
-    print(dim(report["summary"]))
-    for number, step in enumerate(report["steps"], 1):
-        print(f"\n  {number}. {bold(step['title'])}")
-        print(f"     {cyan(step['path'])}")
-        print(f"     {step['why']}")
-    return 0
-
-
 def cmd_open(argv: list[str]) -> int:
     """Open one repository file in the editor."""
     if not argv:
@@ -1789,7 +1739,6 @@ FIXED_COMMANDS = {
     "buscar": lambda a: cmd_search(a, code_only=False),
     "search": lambda a: cmd_search(a, code_only=False),
     "machine": cmd_machine,
-    "path": cmd_path,
     "coverage": cmd_coverage,
     "cve": lambda a: cmd_identifier(a, "cve"),
     "cwe": lambda a: cmd_identifier(a, "cwe"),

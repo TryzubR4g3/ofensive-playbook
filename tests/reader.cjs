@@ -14,6 +14,19 @@ for (const query of ["resume", "CWE-79", 'type:technique "résumé"', "tag:api"]
   assert.deepEqual(ranking.rank(sample, ranking.parse(query)).map(hit => hit.item.url), ["one.html"]);
 }
 
+// Read the examples from the exported guide so they cannot drift from the index.
+async function checkDocumentedQueries(page) {
+  const cells = await page.locator("article table td:last-child code").allTextContents();
+  const queries = cells.filter(text => ranking.parse(text).filters.length);
+  assert(queries.length, "No browser queries found in the README");
+  for (const query of queries) {
+    await page.fill("#q", query);
+    await page.locator(".result-status").filter({hasText: /match|unavailable/i}).waitFor();
+    assert(await page.locator("#matches a").count(), "No results for " + query);
+    await page.keyboard.press("Escape");
+  }
+}
+
 async function run() {
   const server = spawn(process.env.PYTHON || "python", ["-B", "-c",
     "from pathlib import Path; from brain_core.preview import serve; serve(Path('dist/brain'), 0)"]);
@@ -29,6 +42,8 @@ async function run() {
     page.on("pageerror", error => errors.push(error.message));
     await page.route("**/*", route => route.request().url().startsWith(url)
       ? route.continue() : route.abort());
+    await page.goto(url + "README.html");
+    await checkDocumentedQueries(page);
     for (const width of [320, 768, 1440]) {
       await page.setViewportSize({width, height: 900});
       for (const mode of ["dark", "light"]) {

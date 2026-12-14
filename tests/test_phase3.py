@@ -1,34 +1,19 @@
-"""Regression tests for study paths, export, scaffolding and writeup lint."""
+"""Regression tests for library navigation, export, scaffolding and lint."""
 
-import json
 import html
+import json
 import re
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
+from unittest.mock import patch
 
-from brain_core import ROOT
 from brain_core.cli import export_command
+from brain_core.completion import COMMANDS
 from brain_core.export import check_site, export_site
 from brain_core.web_markdown import render_markdown
-from brain_core.paths import route_report, validate
 from brain_core.writeups import create_writeup, lint_file
-from tests.support import CommandTestCase, temporary_workspace
-
-
-class PathTests(unittest.TestCase):
-    def test_every_curated_step_exists(self):
-        self.assertEqual(validate(ROOT), [])
-        report = route_report(ROOT, "oscp")
-        self.assertTrue(report["found"])
-        self.assertGreaterEqual(len(report["steps"]), 4)
-        self.assertTrue(all(step["exists"] for step in report["steps"]))
-        self.assertTrue(route_report(ROOT, "htb")["found"])
-
-    def test_unknown_path_suggests_a_route(self):
-        report = route_report(ROOT, "oscpp")
-        self.assertFalse(report["found"])
-        self.assertIn("oscp", report["suggestions"])
+from tests.support import ROOT, CommandTestCase, temporary_workspace
 
 
 class ExportTests(unittest.TestCase):
@@ -319,13 +304,26 @@ class WriteupTests(unittest.TestCase):
 
 class CommandTests(CommandTestCase):
 
-    def test_path_commands(self):
-        listing = self.invoke("--color=never", "path")
-        self.assertIn("oscp", listing)
-        payload = json.loads(self.invoke("path", "oscp", "--json"))
-        self.assertTrue(payload["found"])
-        misspelled = self.invoke("--color=never", "path", "oscpp", expected=1)
-        self.assertIn("Did you mean", misspelled)
+    def test_readme_has_an_example_for_each_command(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        examples = re.findall(r"\bpython brain\.py ([a-z][\w-]*)", readme)
+        self.assertEqual(set(COMMANDS).difference(examples), set())
+
+    def test_path_is_not_a_command(self):
+        self.assertNotIn("path", COMMANDS)
+        self.assertNotRegex(self.invoke("--help"), r"(?m)^  path\b")
+        output = self.invoke("--color=never", "path", expected=2)
+        self.assertIn("Unknown command or topic: path", output)
+
+    def test_topic_shortcut_finds_tool_reference(self):
+        self.assertIn("stego", self.invoke("topics"))
+        output = self.invoke("--color=never", "stego", "exiftool")
+        self.assertIn("exiftool.md", output.casefold())
+
+    @patch.dict("os.environ", EDITOR="", VISUAL="")
+    def test_open_prints_a_file_without_an_editor(self):
+        output = self.invoke("--color=never", "open", "docs/glossary.md")
+        self.assertIn("Security glossary", output)
 
     def test_lint_all_and_single_file(self):
         report = json.loads(self.invoke("lint", "--all", "--json"))
@@ -336,10 +334,10 @@ class CommandTests(CommandTestCase):
         )
         self.invoke("lint", "missing.md", expected=2)
 
-    def test_completion_includes_path_and_lint(self):
+    def test_completion_includes_navigation_and_maintenance(self):
         script = self.invoke("completion", "bash")
-        for word in ("path", "export", "lint"):
-            self.assertIn(word, script)
+        for word in ("topics", "stego", "open", "export", "lint"):
+            self.assertIn(word, script.split())
 
     def test_new_writeup_help_shows_template_choice(self):
         output = self.invoke("new", "writeup", "--help")

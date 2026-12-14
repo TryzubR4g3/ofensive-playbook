@@ -19,7 +19,7 @@ of truth. Readers can use the library without an account or a hosted API.
 
 ## Repeatable checks
 
-Follow the [quick start](../README.md#quick-start) from a fresh checkout.
+Follow the [quick start](user-guide.md#quick-start) from a fresh checkout.
 Search for `CWE-915` and confirm that the technique on API mass assignment
 is easy to find. Compare the result with
 `python brain.py defense search --tag CWE-915 --type technique`.

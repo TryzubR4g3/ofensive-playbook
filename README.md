@@ -1,28 +1,36 @@
 # Breach & Bastion
 
-Security lab writeups, detection rules and fixes in one searchable library.
-Read a case on GitHub or run the web reader offline.
+Explore security labs, find the notes behind each writeup and look up
+detection rules and fixes. Browse on GitHub or use the [offline reader](docs/user-guide.md#browse-the-html-edition).
 
 [Hack The Box](offensive/writeups/HTB/) · [TryHackMe](offensive/writeups/TRY/) · [PortSwigger](offensive/writeups/PortSwigger/) · [All labs](offensive/writeups/) · [Detection rules](defensive/rules/README.md)
 
-## Start with a case
+Run the commands below from the project folder with Python 3.11 or later.
+In Bash, you can replace `python brain.py` with `bash brain`.
 
-**A customer got a discount the store never offered. How would you catch it?**
+## Offensive CLI
 
-1. [Read the PortSwigger lab](offensive/writeups/PortSwigger/api/Exploiting-a-mass-assignment-vulnerability.md) to see what happened at checkout.
-2. [See what to log](defensive/rules/application-audit.md#signals-and-case-evidence) to tell who set the discount.
-3. [Fix the API](defensive/techniques/api-mass-assignment.md#mitigation) and verify that the server calculates the final price.
+| Task | Command |
+|---|---|
+| List all lab writeups | `python brain.py list writeups` |
+| Find labs that mention file uploads | `python brain.py search writeups "file upload"` |
+| Read a lab by name | `python brain.py writeup Vulnversity` |
+| Find notes linked to that lab | `python brain.py machine Vulnversity` |
 
-## Quick start
+To search a different collection, replace `writeups` with `tools`,
+`techniques` or `playbooks`.
 
-Open a terminal in the project folder. All you need is Python 3.11 or later.
+## Defensive CLI
 
-```sh
-python brain.py export --check
-python brain.py serve
-```
+| Task | Command |
+|---|---|
+| Find controls for file uploads | `python brain.py defense search "file upload"` |
+| Read the review checklist | `python brain.py defense show file-upload-review` |
+| Find a YARA rule for uploaded images | `python brain.py defense rules --engine yara image` |
+| Check writeup coverage by platform | `python brain.py defense audit` |
 
-Open [the reader](http://127.0.0.1:8000/), press **Ctrl+K** or **⌘K** and search for `API mass assignment` to find the lab and the fix.
+Use the ID from `defense search` with `defense show`. To search all
+engines, omit `--engine yara`.
 
 ---
 
